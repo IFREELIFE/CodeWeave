@@ -2,6 +2,10 @@
 
 在任意本机项目打开新对话，Codex 会根据全局指令优先检索[个人技能索引](INDEX.md)。需要明确指定时，可输入 `$manage-personal-skills 检查技能库和索引是否一致`。
 
+## 前端开发
+
+可直接描述网页任务，也可以输入 `$modern-web-guidance 帮我检查这个弹窗的键盘操作和焦点恢复`。需要扫描整个项目时可说“检查旧的前端写法，只报告，不改代码”。[技能入口](skills/modern-web-guidance/SKILL.md) 使用本地 Node.js 22+ 与 [固定版本的离线资源](vendor/modern-web-guidance/UPSTREAM.md)。迁移技能库时请一起保留 `vendor/`。
+
 ## 技能如何积累
 
 1. 先按用途查重。有合适的技能就复用，个人流程有变化时更新原技能。

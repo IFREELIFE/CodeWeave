@@ -1,0 +1,4 @@
+# Preserve the upstream release byte-for-byte, including its search vectors.
+vendor/modern-web-guidance/** -text
+vendor/modern-web-guidance/**/gen/** -diff
+vendor/modern-web-guidance/**/legacy-scan.mjs -diff
