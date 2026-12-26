@@ -24,10 +24,14 @@ py -3 -X utf8 scripts\run-tests.py
 
 ## 代码审查和公开资料
 
+维护时用 `scripts/check-updates.py --online` 只读比较两个 GitHub 发布页和 npm 版本。无参数时离线列出固定版本。常规体检不联网。需要真实检索验收时使用 `scripts/run-tests.py --online`，仅请求五个固定公开样例，不使用账号或付费服务。
+
+[权限配置](config/policies.yaml) 限制公开检索渠道和分页上限。其余安全约束由体检核对，不能替代操作系统权限。依赖记录、恢复、上游核对与回滚步骤见 [工具维护](vendor/TOOLS.md)。
+
 - [委托审查](skills/open-code-review-delegate/SKILL.md) 可用 `$open-code-review-delegate 审查当前工作区，只报告不改代码`。本机 OCR 解析 Git 差异范围及规则，当前 Codex 负责审查。无需另配 OCR 模型密钥，仍消耗当前模型额度。交付前检查由技能指令触发，没有添加 Git 钩子。
 - [公开资料](skills/agent-reach/SKILL.md) 可用 `$agent-reach 读取 V2EX 的 Python 节点最新三个帖子`。个人入口仅开放 GitHub、V2EX、B 站、YouTube 和网页五类只读操作。仅提交公开内容，网页检索会使用 Exa 或 Jina。联网受限时需要按当前环境授权。
 - 在本目录运行 `py -3 -X utf8 scripts\check-tools.py` 可离线检查技能索引、新工具的版本和基本功能。需要 Python 3.11+ 和 PyYAML。若 Windows 启动器找不到 Python，请直接使用已安装的 Python 可执行文件。
-- 两项工具的运行文件和临时状态位于 `.runtime/`，不进入 Git。上游说明及许可保留在 `vendor/`。更换电脑或回滚版本时，按[安装记录](vendor/TOOLS.md)恢复匹配的程序。
+- 两项工具的运行文件位于 `.runtime/`。公开检索的临时状态保存在系统临时目录，二者均不进入 Git。上游说明及许可保留在 `vendor/`。更换电脑或回滚版本时，按[安装记录](vendor/TOOLS.md)恢复匹配的程序。
 
 ## 技能如何积累
 

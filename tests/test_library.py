@@ -9,6 +9,7 @@ import unittest
 
 from doctor import ROOT, command, manifest, markdown, review_files
 from index import catalog
+from releases import policies
 
 
 class Library(unittest.TestCase):
@@ -48,7 +49,8 @@ class Library(unittest.TestCase):
                                 ROOT / "skills/agent-reach/scripts/public.py", channel, action, "sample"],
                                capture_output=True, timeout=10)
             self.assertEqual(p.returncode, 2)
-            self.assertIn(b"Allowed actions", p.stderr)
+            allowed = channel in policies()["agent-reach"]["channels"]
+            self.assertIn(b"Allowed actions" if allowed else b"invalid choice", p.stderr)
 
     def test_web(self):
         cli = ROOT / "skills/modern-web-guidance/scripts/mwg.mjs"

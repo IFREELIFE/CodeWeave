@@ -11,6 +11,7 @@ import tempfile
 
 import yaml
 from index import ROOT, catalog
+import releases
 
 
 def command(*args, cwd=ROOT, timeout=60):
@@ -97,6 +98,8 @@ def discovery():
 
 
 def web_check():
+    # Don't execute a vendor bundle if even one of its pinned files has drifted.
+    releases.vendor_check()
     cli = ROOT / "skills/modern-web-guidance/scripts/mwg.mjs"
     pkg = ROOT / "vendor/modern-web-guidance/skills/modern-web-guidance"
     if int(command("node", "-p", "process.versions.node.split('.')[0]")) < 22:
@@ -118,7 +121,9 @@ def main():
     parser.add_argument("--review", action="store_true", help="另列出人工审查范围")
     args = parser.parse_args()
     checks = [("清单与资源", lambda: len(manifest(ROOT))), ("索引、格式与链接", check_index),
-              ("全局接入", host), ("Web 离线检索", web_check),
+              ("全局接入", host), ("固定上游资源", releases.vendor_check),
+              ("依赖版本", releases.dependencies), ("权限约束", lambda: bool(releases.policies())),
+              ("Web 离线检索", web_check),
               ("委托审查与公开检索", lambda: runpy.run_path(str(ROOT / "scripts/check-tools.py"))["check_tools"]())]
     if args.discovery:
         checks.append(("库外 Codex 发现", discovery))

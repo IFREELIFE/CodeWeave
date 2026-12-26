@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 from urllib.parse import urlsplit
+import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNTIME = ROOT / ".runtime"
@@ -21,7 +22,7 @@ ACTIONS = {
 
 def isolate():
     if Path(sys.prefix).resolve() != (RUNTIME / "reach").resolve() or not sys.flags.isolated:
-        sys.exit("Use D:\\MySkills\\.runtime\\reach\\Scripts\\python.exe -I with this script")
+        sys.exit(f"Use {RUNTIME / 'reach/Scripts/python.exe'} -I with this script")
     home = Path(tempfile.gettempdir()).resolve() / "MySkills-Reach-public-v2"
     home.mkdir(mode=0o700, exist_ok=True)
     if home.resolve() != home:
@@ -41,14 +42,25 @@ def isolate():
                       PYTHONUTF8="1", PYTHONNOUSERSITE="1", AGENT_REACH_NO_CLOUD_HINT="1")
 
 
+def permissions(path):
+    policy = yaml.safe_load(path.read_text(encoding="utf8"))["agent-reach"]
+    if (policy["authentication"] != "disabled" or policy["paid_transcription"] is not False
+            or not isinstance(policy["channels"], list) or not set(policy["channels"]) <= ACTIONS.keys()
+            or any(type(policy[key]) is not int for key in ("default_pages", "max_pages"))
+            or not 1 <= policy["default_pages"] <= policy["max_pages"] <= 10):
+        raise ValueError("Unsupported Agent Reach policy")
+    return policy
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("channel", choices=ACTIONS)
+    policy = permissions(ROOT / "config/policies.yaml")
+    parser.add_argument("channel", choices=policy["channels"])
     parser.add_argument("action")
     parser.add_argument("value", nargs="?")
     parser.add_argument("--limit", type=int, choices=range(1, 21))
     parser.add_argument("--lang")
-    parser.add_argument("--max-pages", type=int, choices=range(1, 11))
+    parser.add_argument("--max-pages", type=int, choices=range(1, policy["max_pages"] + 1))
     args = parser.parse_args()
     if args.action not in ACTIONS[args.channel]:
         parser.error("Allowed actions: " + ", ".join(ACTIONS[args.channel]))
@@ -76,7 +88,7 @@ def main():
     if discussion:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from discussion import reader
-        channel._api_read = reader(args.channel, args.max_pages or 5)
+        channel._api_read = reader(args.channel, args.max_pages or policy["default_pages"])
     action = dispatch.find_action(channel, args.action)
     params = {p.name: args.value for p in action.params if p.required}
     for flag in ("limit", "lang"):

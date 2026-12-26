@@ -1,0 +1,17 @@
+# 只能缩小公开检索入口的权限。增加能力需要单独审查代码。
+agent-reach:
+  channels: [github, v2ex, bilibili, youtube, web]
+  authentication: disabled
+  paid_transcription: false
+  max_pages: 10
+  default_pages: 5
+open-code-review-delegate:
+  mode: delegate
+  publish: false
+modern-web-guidance:
+  telemetry: false
+maintenance:
+  auto_install: false
+  auto_update: false
+  git_push: false
+  statistics: false

@@ -1,5 +1,5 @@
 """Offline checks for the Windows personal skill library. No remote model calls."""
-import hashlib
+from releases import settings, artifact, verify
 import json
 from pathlib import Path
 import subprocess
@@ -8,7 +8,8 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 runtime = root / ".runtime"
-ocr = runtime / "ocr-1.15.2.exe"
+config = settings()
+ocr = runtime / artifact("open-code-review-delegate", config["open-code-review-delegate"])[0]
 python = runtime / "reach/Scripts/python.exe"
 public = root / "skills/agent-reach/scripts/public.py"
 
@@ -20,17 +21,14 @@ def run(*args, cwd=root, expected=0):
     return result.stdout
 
 
-def verify(file, digest):
-    with file.open("rb") as fp:
-        if hashlib.file_digest(fp, "sha256").hexdigest() != digest:
-            raise ValueError(f"Unexpected release file: {file}")
-
-
 def check_tools():
     run(sys.executable, "-X", "utf8", root / "scripts/index.py", "--check")
     print("OK  skill index")
-    verify(ocr, "1f9c646d9623c4250b714679387bfc743bde5754d70365687c380940038a35cd")
-    verify(runtime / "agent-reach-1.6.3.zip", "6a6753a511f53756d61d197d93e77b385d49979e9dbca44f2c76257754ccf12f")
+    for name in ("open-code-review-delegate", "agent-reach"):
+        item = config[name]
+        verify(runtime / artifact(name, item)[0], item["sha256"])
+    if "v" + config["open-code-review-delegate"]["version"] not in run(ocr, "--version").decode().split():
+        raise RuntimeError("OCR version mismatch")
     print("OK  release hashes")
     with tempfile.TemporaryDirectory(prefix="review-check-") as tmp:
         run("git", "init", "-q", cwd=tmp)
@@ -47,8 +45,9 @@ def check_tools():
             raise RuntimeError("Missing review file or rules")
     print("OK  OCR delegation and rule matching")
     run(python, "-I", "-m", "pip", "--disable-pip-version-check", "check")
-    run(python, "-I", "-c", "import agent_reach, PIL, yt_dlp, bili_cli.auth, bilibili_api\n"
-        "from importlib.metadata import version\nraise SystemExit(version('agent-reach') != '1.6.3')")
+    run(python, "-I", "-c", "import agent_reach, PIL, yt_dlp, bili_cli.auth, bilibili_api, sys\n"
+        "from importlib.metadata import version\nraise SystemExit(version('agent-reach') != sys.argv[1])",
+        config["agent-reach"]["version"])
     run(python, "-I", "-c", """
 import subprocess, sys, os, runpy
 runpy.run_path(sys.argv[1])['isolate']()

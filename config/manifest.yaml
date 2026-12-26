@@ -4,6 +4,7 @@ skills:
     category: research
     source: Panniantong/Agent-Reach
     version: 1.6.3
+    sha256: 6a6753a511f53756d61d197d93e77b385d49979e9dbca44f2c76257754ccf12f
     network: public
     dependencies: [reach]
     resources:
@@ -15,7 +16,17 @@ skills:
   manage-personal-skills:
     category: core
     dependencies: [python, git]
-    resources: [scripts/index.py, scripts/doctor.py, scripts/check-tools.py, scripts/run-tests.py, templates/skill.md]
+    resources:
+      - scripts/index.py
+      - scripts/doctor.py
+      - scripts/check-tools.py
+      - scripts/run-tests.py
+      - templates/skill.md
+      - scripts/check-updates.py
+      - scripts/releases.py
+      - scripts/restore.py
+      - config/policies.yaml
+      - config/vendor.sha256
   modern-web-guidance:
     category: development
     source: GoogleChrome/modern-web-guidance
@@ -23,6 +34,7 @@ skills:
     dependencies: [node]
     resources:
       - skills/modern-web-guidance/scripts/mwg.mjs
+      - vendor/modern-web-guidance/UPSTREAM.md
       - vendor/modern-web-guidance/LICENSE
       - vendor/modern-web-guidance/THIRD_PARTY_NOTICES
       - vendor/modern-web-guidance/package.json
@@ -33,6 +45,7 @@ skills:
     category: quality
     source: alibaba/open-code-review
     version: 1.15.2
+    sha256: 1f9c646d9623c4250b714679387bfc743bde5754d70365687c380940038a35cd
     dependencies: [git, ocr]
     resources: [vendor/open-code-review/LICENSE, vendor/open-code-review/open-code-review-delegate/SKILL.md]
   study-by-date:

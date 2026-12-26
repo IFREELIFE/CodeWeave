@@ -8,8 +8,10 @@ description: 用 Agent Reach 补充公开资料检索。适用于 GitHub 仓库�
 优先使用已有的搜索、浏览器和专用连接器。用户点名 Agent Reach 或需要结构化结果、公开字幕、完整讨论时按需调用以下入口。用自然语言说明需要的内容即可，命令示例为 PowerShell。
 
 ```powershell
-$python = 'D:\MySkills\.runtime\reach\Scripts\python.exe'
-$reach = 'D:\MySkills\skills\agent-reach\scripts\public.py'
+# 未配置目录联接的独立副本可直接将 $lib 设为副本根目录
+$lib = Split-Path -Parent (Get-Item -LiteralPath "$HOME\.agents\skills").Target
+$python = Join-Path $lib '.runtime\reach\Scripts\python.exe'
+$reach = Join-Path $lib 'skills\agent-reach\scripts\public.py'
 & $python -I $reach github read 'alibaba/open-code-review'
 & $python -I $reach v2ex node python --limit 3
 & $python -I $reach bilibili search 'Python 入门' --limit 3
