@@ -5,3 +5,4 @@
 - [manage-personal-skills](skills/manage-personal-skills/SKILL.md) — 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技能，或检查技能索引和跨项目发现。适用于把可复用流程沉淀为技能，以及维护个人库。
 - [modern-web-guidance](skills/modern-web-guidance/SKILL.md) — 开发或审查 HTML、CSS、浏览器端 JavaScript 和框架中的前端交互时，离线检索现代 Web 实践。适用于响应式布局、弹窗、表单、动画、无障碍、性能、浏览器兼容与旧网页改造。纯后端、构建配置、文案修改和普通问答无需触发。
 - [study-by-date](skills/study-by-date/SKILL.md) — 已有按日期安排的学习计划，用户报出日期想上当天的课，约定按日期上课或结合新试题调整进度时使用。普通日期问答、考试时间通知、日程提醒不触发。
+- [windows-ethernet-check](skills/windows-ethernet-check/SKILL.md) — 在 Windows 上只读排查以太网未识别、协商速率异常、网口间歇断连。适用于热点与有线并用时单独验通有线，或比较直连、墙口和维修后复测。纯 Wi-Fi 信号问题无需触发。
