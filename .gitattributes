@@ -2,3 +2,5 @@
 vendor/modern-web-guidance/** -text
 vendor/modern-web-guidance/**/gen/** -diff
 vendor/modern-web-guidance/**/legacy-scan.mjs -diff
+vendor/open-code-review/** -text
+vendor/agent-reach/** -text

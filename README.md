@@ -6,6 +6,13 @@
 
 可直接描述网页任务，也可以输入 `$modern-web-guidance 帮我检查这个弹窗的键盘操作和焦点恢复`。需要扫描整个项目时可说“检查旧的前端写法，只报告，不改代码”。[技能入口](skills/modern-web-guidance/SKILL.md) 使用本地 Node.js 22+ 与 [固定版本的离线资源](vendor/modern-web-guidance/UPSTREAM.md)。迁移技能库时请一起保留 `vendor/`。
 
+## 代码审查和公开资料
+
+- [委托审查](skills/open-code-review-delegate/SKILL.md) 可用 `$open-code-review-delegate 审查当前工作区，只报告不改代码`。本机 OCR 解析 Git 差异范围及规则，当前 Codex 负责审查。无需另配 OCR 模型密钥，仍消耗当前模型额度。交付前检查由技能指令触发，没有添加 Git 钩子。
+- [公开资料](skills/agent-reach/SKILL.md) 可用 `$agent-reach 读取 V2EX 的 Python 节点最新三个帖子`。个人入口仅开放 GitHub、V2EX、B 站、YouTube 和网页五类只读操作。仅提交公开内容，网页检索会使用 Exa 或 Jina。联网受限时需要按当前环境授权。
+- 在本目录运行 `py -3 -X utf8 scripts\check-tools.py` 可离线检查技能索引、新工具的版本和基本功能。需要 Python 3.11+ 和 PyYAML。若 Windows 启动器找不到 Python，请直接使用已安装的 Python 可执行文件。
+- 两项工具的运行文件和临时状态位于 `.runtime/`，不进入 Git。上游说明及许可保留在 `vendor/`。更换电脑或回滚版本时，按[安装记录](vendor/TOOLS.md)恢复匹配的程序。
+
 ## 技能如何积累
 
 1. 先按用途查重。有合适的技能就复用，个人流程有变化时更新原技能。
