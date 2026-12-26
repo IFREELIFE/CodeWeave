@@ -32,6 +32,19 @@ def catalog(root):
                 or "<" in desc or ">" in desc or desc.startswith("[TODO:")):
             raise ValueError(f"{entry} 描述缺失、未完成、过长或含尖括号")
         lines.append(f"- [{name}](skills/{name}/SKILL.md) — {' '.join(desc.split())}")
+    if (root / "config/manifest.yaml").exists():
+        from route import describe, workflows
+        from usage import enabled, OUTCOMES
+        lines += ["", "## 选择与协作", "",
+                  "先核对用户点名、限制和项目规则。按任务选主技能，阅读相应入口。只在满足条件时加入协作技能，同一环节只执行一次。可用项目或插件能力按需补充。流程未命中时按上方描述判断。", ""]
+        lines.extend("- " + describe(row) for row in workflows(root))
+        lines += ["", "交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。"]
+        if enabled(root):
+            lines.append("允许留存且可写时，每项实际使用的个人技能按本任务最终结果计一次。运行库内 "
+                         "`scripts/usage.py --record 技能名 结果`，结果限 " +
+                         "、".join(OUTCOMES) + "。失败时跳过。")
+        else:
+            lines.append("使用统计已关闭，无需记录。")
     return "\n".join(lines) + "\n"
 
 

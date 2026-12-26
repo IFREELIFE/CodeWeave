@@ -11,6 +11,7 @@ import tempfile
 
 import yaml
 from index import ROOT, catalog
+from route import workflows
 import releases
 
 
@@ -55,11 +56,12 @@ def markdown(root):
 
 
 def review_files(root):
-    files = list(root.glob("*.md"))
+    files = [*root.glob("*.md"), root / "vendor/TOOLS.md", root / "VERSION"]
     for folder in ("skills", "scripts", "config", "templates", "tests"):
         files.extend((root / folder).rglob("*"))
     return sorted(f.relative_to(root).as_posix() for f in files
-                  if f.is_file() and f.suffix in {".md", ".py", ".mjs", ".yaml", ".ps1"})
+                  if f.is_file() and (f.name == "VERSION" or
+                                      f.suffix in {".md", ".py", ".mjs", ".yaml", ".ps1", ".sha256"}))
 
 
 def check_index():
@@ -121,7 +123,8 @@ def main():
     parser.add_argument("--review", action="store_true", help="另列出人工审查范围")
     args = parser.parse_args()
     checks = [("清单与资源", lambda: len(manifest(ROOT))), ("索引、格式与链接", check_index),
-              ("全局接入", host), ("固定上游资源", releases.vendor_check),
+              ("协作流程", lambda: len(workflows())), ("全局接入", host),
+              ("固定上游资源", releases.vendor_check),
               ("依赖版本", releases.dependencies), ("权限约束", lambda: bool(releases.policies())),
               ("Web 离线检索", web_check),
               ("委托审查与公开检索", lambda: runpy.run_path(str(ROOT / "scripts/check-tools.py"))["check_tools"]())]

@@ -27,6 +27,11 @@ skills:
       - scripts/restore.py
       - config/policies.yaml
       - config/vendor.sha256
+      - config/workflows.yaml
+      - scripts/route.py
+      - scripts/usage.py
+      - templates/experience.md
+      - skills/manage-personal-skills/references/lessons.md
   modern-web-guidance:
     category: development
     source: GoogleChrome/modern-web-guidance

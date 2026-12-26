@@ -11,8 +11,14 @@ description: 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技�
 
 1. 确认触发条件、需要的输入和验收方式。优先完善最接近的个人技能。新建时参考 `templates\skill.md`，在 `skills\<英文短名>\SKILL.md` 写入最小可用流程。遵循可用的 skill-creator 指引。
 2. 先保存，再读取并应用到当前任务。根据实际结果修正流程。只在确有复用价值时增加脚本、参考资料或模板。脚本使用非敏感样本测试。
-3. 新增或归档时同步 `config/manifest.yaml` 的分类、来源、依赖和资源，保留其他条目。用 `scripts/doctor.py --review` 检查所有入口，补读 Markdown。用 `scripts/run-tests.py` 跑离线回归测试。从库根目录运行 `py -3 -X utf8 scripts\index.py` 更新索引，运行 `py -3 -X utf8 scripts\index.py --check` 复核。若可用，对改动的技能运行 skill-creator 的 `scripts\quick_validate.py`。在 `CHANGELOG.md` 简述日期、技能名、改动和验证情况。
+3. 新增或归档时同步 `config/manifest.yaml` 的分类、来源、依赖和资源，检查 `config/workflows.yaml` 中的主技能与协作引用。保留其他条目。从库根目录运行 `py -3 -X utf8 scripts\index.py` 更新索引，加 `--check` 复核。用 `scripts/doctor.py --review` 检查入口和资源，补读 Markdown。体检会在可用时调用 skill-creator 的校验器。用 `scripts/run-tests.py` 跑离线回归。在 `CHANGELOG.md` 简述日期、技能名、改动和验证情况。
 4. 检查本次改动，排除原始对话、项目私有数据、密钥与临时文件。只将本次已验证的技能库改动纳入本地版本记录，保留用户其他改动。不向远程发布。
+
+## 复用经验
+
+出现可重复的问题、验证有效的修复或用户明确的长期偏好时，先核对现有流程与[已验证经验](references/lessons.md)。通用步骤直接更新对应技能。较长案例按库内 `templates/experience.md` 精简后放入相应技能的 references 并从入口引用。优先用脱敏样例补回归。不要保留原始输入、日志和一次性细节，普通问答无需建档。
+
+选择不明确时用 `scripts/route.py` 对脱敏短语检查候选。调整规则时同时补正例和排除例。统计开关遵循 `config/policies.yaml`，变动后刷新索引。统计不作为修改或删除技能的自动依据。
 
 ## 归档和排查
 

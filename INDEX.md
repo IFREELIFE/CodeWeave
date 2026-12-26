@@ -8,3 +8,17 @@
 - [open-code-review-delegate](skills/open-code-review-delegate/SKILL.md) — 在 Git 项目审查工作区、提交、分支差异或 PR。完整功能、大范围修改、重构以及权限、支付、数据处理逻辑改动完成后，在交付前主动使用。委托 Codex 审查，无需独立模型密钥。仅改文案、颜色或格式时可跳过，除非用户要求审查。
 - [study-by-date](skills/study-by-date/SKILL.md) — 已有按日期安排的学习计划，用户报出日期想上当天的课，约定按日期上课或结合新试题调整进度时使用。普通日期问答、考试时间通知、日程提醒不触发。
 - [windows-ethernet-check](skills/windows-ethernet-check/SKILL.md) — 在 Windows 上只读排查以太网未识别、协商速率异常、网口间歇断连。适用于热点与有线并用时单独验通有线，或比较直连、墙口和维修后复测。纯 Wi-Fi 信号问题无需触发。
+
+## 选择与协作
+
+先核对用户点名、限制和项目规则。按任务选主技能，阅读相应入口。只在满足条件时加入协作技能，同一环节只执行一次。可用项目或插件能力按需补充。流程未命中时按上方描述判断。
+
+- 个人库维护 → manage-personal-skills。查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。 配合 open-code-review-delegate（改动脚本时审查差异，并补读 Markdown）。
+- 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。
+- 前端开发 → modern-web-guidance。查本地指南，按项目规范实现，验证交互和兼容性。 配合 open-code-review-delegate（完整功能、重构或高风险改动交付前复核）。
+- 公开仓库与讨论 → agent-reach。常规渠道不足或点名时再用。核对来源和分页，明确缺失内容。 配合 manage-personal-skills（明确要求接入个人库时先查重和评估权限）。 配合 open-code-review-delegate（需要审查且有本地差异时使用）。
+- 按计划上课 → study-by-date。根据已有计划和指定日期选课，独立练习后按原题号反馈。
+- 有线排查 → windows-ethernet-check。保留现有联网方式，区分物理网卡，在同一路径上复测。
+
+交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
+使用统计已关闭，无需记录。

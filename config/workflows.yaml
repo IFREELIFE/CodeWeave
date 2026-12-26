@@ -1,0 +1,37 @@
+# 每组命中一个词，所有组均需命中。按优先顺序列出建议，具体适用性以技能正文为准。
+- title: 个人库维护
+  match: [[技能库, 个人技能, skills库, skills 库, 技能索引, 沉淀技能, 创建技能]]
+  primary: manage-personal-skills
+  steps: 查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。
+  follow:
+    open-code-review-delegate: 改动脚本时审查差异，并补读 Markdown。
+- title: 代码审查
+  match: [[审查, 评审, review, 审核], [代码, git, 提交, 差异, 分支, pr, 工作区, 重构, 前端]]
+  primary: open-code-review-delegate
+  steps: 确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。
+  follow:
+    modern-web-guidance: 涉及浏览器交互时核对对应指南。
+- title: 前端开发
+  match: [[前端, html, css, 弹窗, 响应式布局, 无障碍, 网页表单, 浏览器兼容, 键盘焦点]]
+  exclude: [只改文案, 仅改文案, 只改颜色, 纯后端]
+  primary: modern-web-guidance
+  steps: 查本地指南，按项目规范实现，验证交互和兼容性。
+  follow:
+    open-code-review-delegate: 完整功能、重构或高风险改动交付前复核。
+- title: 公开仓库与讨论
+  match: [[github, v2ex, youtube, b站, b 站, 公开网页, 公开仓库]]
+  exclude: [私有, 私人, 内网, 需登录, 不联网, 禁止联网, 离线]
+  primary: agent-reach
+  steps: 常规渠道不足或点名时再用。核对来源和分页，明确缺失内容。
+  follow:
+    manage-personal-skills: 明确要求接入个人库时先查重和评估权限。
+    open-code-review-delegate: 需要审查且有本地差异时使用。
+- title: 按计划上课
+  match: [[上课, 上今天的课, 当天的课, 按日期学习, 复习计划, 调整进度, 按计划学习]]
+  exclude: [只设提醒, 考试时间通知]
+  primary: study-by-date
+  steps: 根据已有计划和指定日期选课，独立练习后按原题号反馈。
+- title: 有线排查
+  match: [[以太网, 网口, 网线, 有线网络, 墙口, 有线网卡]]
+  primary: windows-ethernet-check
+  steps: 保留现有联网方式，区分物理网卡，在同一路径上复测。

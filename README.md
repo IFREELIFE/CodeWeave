@@ -18,6 +18,22 @@ py -3 -X utf8 scripts\run-tests.py
 
 在任意本机项目打开新对话，Codex 会根据全局指令优先检索[个人技能索引](INDEX.md)。需要明确指定时，可输入 `$manage-personal-skills 检查技能库和索引是否一致`。
 
+## 技能选择与协作
+
+索引从[协作流程](config/workflows.yaml)生成主技能、操作顺序和可选的协作条件。先按用户点名、任务目标和限制判断，再读对应入口。评估公开仓库时只查资料，要求接入时再检查库内重复项和工具权限。开发前端功能时先查指南，完成实现和验证后再审查差异。
+
+在库根目录可用脱敏短语预览规则。命令只显示候选，不能识别所有否定语义，也不会安装工具、联网或执行技能。命令行可能被终端保存到历史记录，请勿输入原始对话或项目资料。
+
+```powershell
+py -3 -X utf8 scripts\route.py '实现一个支持键盘操作的弹窗'
+py -3 -X utf8 scripts\route.py '检查以太网协商速率'
+py -3 -X utf8 scripts\usage.py --show
+```
+
+**使用统计默认关闭。** 要启用时，将 [权限配置](config/policies.yaml) 中的 `maintenance.statistics` 改为 `true`，重新生成索引并体检。关闭时改回 `false` 并刷新索引。开启后按照索引提示，在任务结束时按每个实际使用的技能计一次。没有后台监控，跨项目不可写、用户要求只读或不留存时跳过，因此统计可能不完整。
+
+计数命令示例为 `py -3 -X utf8 scripts\usage.py --record modern-web-guidance success`。结果仅允许 success、dependency、permission、network、incomplete、other，分别表示成功、缺依赖、权限不足、网络错误、结果不完整和其他失败。只在本机 `.runtime/usage.sqlite3` 保存技能名、结果类别和累计次数。关闭后不再读写，原有计数保留。数据库不纳入 Git。
+
 ## 前端开发
 
 可直接描述网页任务，也可以输入 `$modern-web-guidance 帮我检查这个弹窗的键盘操作和焦点恢复`。需要扫描整个项目时可说“检查旧的前端写法，只报告，不改代码”。[技能入口](skills/modern-web-guidance/SKILL.md) 使用本地 Node.js 22+ 与 [固定版本的离线资源](vendor/modern-web-guidance/UPSTREAM.md)。迁移技能库时请一起保留 `vendor/`。
@@ -37,7 +53,8 @@ py -3 -X utf8 scripts\run-tests.py
 
 1. 先按用途查重。有合适的技能就复用，个人流程有变化时更新原技能。
 2. 有新的可复用流程时，参考[模板](templates/skill.md)写入 `skills/<英文短名>/SKILL.md`，保存后在任务中验证。只保留通用方法和个人偏好。
-3. 在本目录运行下列命令生成并复核索引，依赖 Python 3 和 PyYAML。将实际变化记入[更新记录](CHANGELOG.md)，检查后用本地 Git 保存版本。
+3. 验证过的修复优先写回原技能和回归测试。较长的经验按[经验模板](templates/experience.md)记录适用条件、处理方法和复测标准。可参考[维护经验](skills/manage-personal-skills/references/lessons.md)。
+4. 在本目录运行下列命令生成并复核索引，依赖 Python 3 和 PyYAML。将实际变化记入[更新记录](CHANGELOG.md)，检查后用本地 Git 保存版本。
 
 ```powershell
 py -3 -X utf8 scripts\index.py
