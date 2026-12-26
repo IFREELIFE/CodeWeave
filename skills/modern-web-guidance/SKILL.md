@@ -24,4 +24,4 @@ node $mwg retrieve "dialog"
 
 ## 本地维护
 
-使用 Node.js 22 或更高版本。只通过本技能的入口运行 CLI，不调用上游在线安装命令。版本、许可及更新方式见 [来源记录](../../vendor/modern-web-guidance/UPSTREAM.md)。
+使用 Node.js 22 或更高版本。只通过本技能的入口运行 CLI，不调用上游在线安装命令。版本、许可及更新方式见 [来源记录](D:/MySkills/vendor/modern-web-guidance/UPSTREAM.md)。

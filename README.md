@@ -1,5 +1,21 @@
 # 我的 Codex 技能库
 
+## 维护入口
+
+在库根目录执行，使用带 PyYAML 的 Python 3.11+。本机可用 `.\.runtime\reach\Scripts\python.exe` 代替 `py -3`。当前版本见 [VERSION](VERSION)。
+
+```powershell
+py -3 -X utf8 scripts\doctor.py
+py -3 -X utf8 scripts\doctor.py --review
+py -3 -X utf8 scripts\doctor.py --discovery
+py -3 -X utf8 scripts\run-tests.py
+```
+
+- 普通检查覆盖清单、索引、入口、资源、全局联接、离线搜索、委托审查和检索权限。旧入口 check-tools.py 也会执行统一检查。
+- review 另列人工审查文件，包含 OCR 默认忽略的 Markdown。discovery 在临时目录启动本机 Codex 检查跨项目发现，不提交模型任务。
+- 回归测试使用临时样例和模拟分页数据。按日期学习、以太网排查另需实际场景验收。测试不会登录账号或发起真实网站查询。
+- [技能清单](config/manifest.yaml) 维护来源、版本、资源和依赖，名称与描述以各 SKILL.md 为准。新增或归档时同步维护清单和索引。
+
 在任意本机项目打开新对话，Codex 会根据全局指令优先检索[个人技能索引](INDEX.md)。需要明确指定时，可输入 `$manage-personal-skills 检查技能库和索引是否一致`。
 
 ## 前端开发

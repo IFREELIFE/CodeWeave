@@ -11,7 +11,7 @@ description: 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技�
 
 1. 确认触发条件、需要的输入和验收方式。优先完善最接近的个人技能。新建时参考 `templates\skill.md`，在 `skills\<英文短名>\SKILL.md` 写入最小可用流程。遵循可用的 skill-creator 指引。
 2. 先保存，再读取并应用到当前任务。根据实际结果修正流程。只在确有复用价值时增加脚本、参考资料或模板。脚本使用非敏感样本测试。
-3. 从库根目录运行 `py -3 -X utf8 scripts\index.py` 更新索引，运行 `py -3 -X utf8 scripts\index.py --check` 复核。若可用，对改动的技能运行 skill-creator 的 `scripts\quick_validate.py`。在 `CHANGELOG.md` 简述日期、技能名、改动和验证情况。
+3. 新增或归档时同步 `config/manifest.yaml` 的分类、来源、依赖和资源，保留其他条目。用 `scripts/doctor.py --review` 检查所有入口，补读 Markdown。用 `scripts/run-tests.py` 跑离线回归测试。从库根目录运行 `py -3 -X utf8 scripts\index.py` 更新索引，运行 `py -3 -X utf8 scripts\index.py --check` 复核。若可用，对改动的技能运行 skill-creator 的 `scripts\quick_validate.py`。在 `CHANGELOG.md` 简述日期、技能名、改动和验证情况。
 4. 检查本次改动，排除原始对话、项目私有数据、密钥与临时文件。只将本次已验证的技能库改动纳入本地版本记录，保留用户其他改动。不向远程发布。
 
 ## 归档和排查

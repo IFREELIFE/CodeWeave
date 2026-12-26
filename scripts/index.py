@@ -28,8 +28,9 @@ def catalog(root):
                 or len(name) > 63 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name)):
             raise ValueError(f"{entry} 技能名无效或与目录不符")
         desc = data.get("description")
-        if not isinstance(desc, str) or not desc.strip():
-            raise ValueError(f"{entry} 缺少使用场景描述")
+        if (not isinstance(desc, str) or not desc.strip() or len(desc) > 1024
+                or "<" in desc or ">" in desc or desc.startswith("[TODO:")):
+            raise ValueError(f"{entry} 描述缺失、未完成、过长或含尖括号")
         lines.append(f"- [{name}](skills/{name}/SKILL.md) — {' '.join(desc.split())}")
     return "\n".join(lines) + "\n"
 
@@ -45,7 +46,10 @@ def main():
     elif args.check:
         sys.exit("技能索引需要更新")
     else:
-        target.write_text(content, encoding="utf-8")
+        from tempfile import NamedTemporaryFile
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=ROOT, delete=False) as out:
+            out.write(content)
+        Path(out.name).replace(target)
         print("已更新技能索引")
 
 

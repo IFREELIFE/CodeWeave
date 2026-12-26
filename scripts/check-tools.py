@@ -26,7 +26,7 @@ def verify(file, digest):
             raise ValueError(f"Unexpected release file: {file}")
 
 
-def main():
+def check_tools():
     run(sys.executable, "-X", "utf8", root / "scripts/index.py", "--check")
     print("OK  skill index")
     verify(ocr, "1f9c646d9623c4250b714679387bfc743bde5754d70365687c380940038a35cd")
@@ -66,4 +66,5 @@ if probe.returncode == 0 or b'Agent Reach does not let tools read' not in probe.
 
 
 if __name__ == "__main__":
-    main()
+    run_args = [sys.executable, "-B", "-X", "utf8", root / "scripts/doctor.py", *sys.argv[1:]]
+    sys.exit(subprocess.call(run_args))
