@@ -13,6 +13,20 @@ skills:
       - vendor/agent-reach/skill/SKILL.md
       - vendor/agent-reach/LICENSE
       - vendor/agent-reach/dependencies-win-x64.txt
+  automated-testing:
+    category: quality
+    source: Jeffallan/claude-skills
+    version: "2a775921812cc1621a104c29adc2a72d0d243b9d"
+    network: offline
+    resources:
+      - skills/automated-testing/agents/openai.yaml
+      - vendor/jeffallan/LICENSE
+      - vendor/jeffallan/playwright-expert/references/api-mocking.md
+      - vendor/jeffallan/playwright-expert/references/debugging-flaky.md
+      - vendor/jeffallan/playwright-expert/references/selectors-locators.md
+      - vendor/jeffallan/test-master/references/e2e-testing.md
+      - vendor/jeffallan/test-master/references/integration-testing.md
+      - vendor/jeffallan/test-master/references/unit-testing.md
   backend-architecture:
     category: development
     source: Jeffallan/claude-skills
@@ -24,6 +38,19 @@ skills:
       - vendor/jeffallan/LICENSE
       - vendor/jeffallan/architecture-designer/SKILL.md
       - vendor/jeffallan/api-designer/SKILL.md
+  database-engineering:
+    category: development
+    source: Jeffallan/claude-skills
+    version: "2a775921812cc1621a104c29adc2a72d0d243b9d"
+    network: offline
+    resources:
+      - skills/database-engineering/agents/openai.yaml
+      - vendor/jeffallan/LICENSE
+      - vendor/jeffallan/database-optimizer/references/index-strategies.md
+      - vendor/jeffallan/database-optimizer/references/query-optimization.md
+      - vendor/jeffallan/sql-pro/references/database-design.md
+      - vendor/jeffallan/sql-pro/references/dialect-differences.md
+      - vendor/jeffallan/sql-pro/references/window-functions.md
   manage-personal-skills:
     category: core
     dependencies: [python, git]
@@ -67,6 +94,16 @@ skills:
     resources: [vendor/open-code-review/LICENSE, vendor/open-code-review/open-code-review-delegate/SKILL.md]
   study-by-date:
     category: education
+  systematic-debugging:
+    category: quality
+    source: Jeffallan/claude-skills
+    version: "2a775921812cc1621a104c29adc2a72d0d243b9d"
+    network: offline
+    resources:
+      - skills/systematic-debugging/agents/openai.yaml
+      - vendor/jeffallan/LICENSE
+      - vendor/jeffallan/debugging-wizard/references/common-patterns.md
+      - vendor/jeffallan/debugging-wizard/references/strategies.md
   ui-ux-pro-max:
     category: design
     source: nextlevelbuilder/ui-ux-pro-max-skill

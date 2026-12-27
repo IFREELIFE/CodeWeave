@@ -3,7 +3,23 @@
 ## 设计与架构资料
 
 - [UI/UX Pro Max 固定提交](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/6ee57c6a2942d0ab868b022229f5a20c306e9f9a) 的 LICENSE、src/ui-ux-pro-max/data、scripts 下的 search.py、core.py、design_system.py、reasoning_contract.py 和 preview.py 保存在 ui-ux-pro-max 下。入口原文与 references/pro-rules.md 来自 .claude/skills/ui-ux-pro-max，references/quick-reference.md 对应 src/ui-ux-pro-max/templates/base/quick-reference.md。保留 [MIT 许可](ui-ux-pro-max/LICENSE) 与数据来源。只从个人库 design.py 调用，预览模块仅作为固定源码保留。
-- [Jeffallan 固定提交](https://github.com/Jeffallan/claude-skills/tree/2a775921812cc1621a104c29adc2a72d0d243b9d) 的 plugin/skills/architecture-designer 和 plugin/skills/api-designer 分别完整保存在 jeffallan 同名目录中，附 [MIT 许可](jeffallan/LICENSE)。两个上游入口仅作参考。只注册个人技能 backend-architecture。
+- [Jeffallan 固定提交](https://github.com/Jeffallan/claude-skills/tree/2a775921812cc1621a104c29adc2a72d0d243b9d) 的 plugin/skills/architecture-designer 和 plugin/skills/api-designer 分别完整保存在 jeffallan 同名目录中，附 [MIT 许可](jeffallan/LICENSE)。两个模块合用个人入口 backend-architecture。
+
+### 调试、测试与数据库参考资料
+
+与后端架构共用上述固定提交和 MIT 许可。保留上游 `plugin/skills/<模块>/references/<文件>.md` 到 `jeffallan/<模块>/references/<文件>.md`。仅登记以下 13 份 Markdown。上游示例不代表执行授权。未引入新脚本、插件入口、依赖、钩子或服务配置。
+
+| 个人入口 | 模块 | 文件名，省略 .md |
+|---|---|---|
+| systematic-debugging | debugging-wizard | common-patterns、strategies |
+| automated-testing | test-master | unit-testing、integration-testing、e2e-testing |
+| automated-testing | playwright-expert | selectors-locators、api-mocking、debugging-flaky |
+| database-engineering | database-optimizer | query-optimization、index-strategies |
+| database-engineering | sql-pro | database-design、dialect-differences、window-functions |
+
+common-patterns 与 unit-testing 完整保留。其余只保留文件标题和本地可见的同名二级章节，依本地顺序拼接，末尾保留一个换行。排除了清表、调用共享重置接口、外部工具初始化等内容。涉及 DDL 和执行计划的示例只供离线分析，按入口要求复核方言、锁和副作用。
+
+更新前核对同一提交的许可和全部所选章节，审查内容后再修改清单及相应文件的 SHA-256。四个个人入口共享同一上游提交，在线检查仅查询一次该仓库。体检对照入口链接、清单、界面提示和实际目录，防止文件遗漏或引入其他类型文件。
 
 上述文件由 Git 直接跟踪。在独立副本中从相同提交恢复即可，不依赖运行目录中的安装暂存文件。更新时检查所选路径及其引用，对照 GitHub 提交树验证文件并重建相关指纹。复核只读参数、中文检索、对比度、API 示例与版本兼容，然后验证索引、体检、回归和库外发现。不要直接运行上游安装器覆盖个人入口。
 

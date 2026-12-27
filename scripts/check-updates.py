@@ -15,14 +15,19 @@ def main():
     names = [*BUNDLES, WEB, *SNAPSHOTS]
     failed = False
     with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = {name: pool.submit(latest, name) for name in names} if args.online else {}
+        jobs = {}
+        if args.online:
+            for name in names:
+                source = SNAPSHOTS.get(name, name)
+                if source not in jobs:
+                    jobs[source] = pool.submit(latest, name)
         for name in names:
             local = config[name]["version"]
-            if name not in jobs:
+            if not args.online:
                 print(name, local, "离线，未查询上游")
                 continue
             try:
-                remote = jobs[name].result()
+                remote = jobs[SNAPSHOTS.get(name, name)].result()
                 if name in SNAPSHOTS:
                     print(name, local[:12], remote[:12], "已匹配" if remote == local else "上游提交不同，需审查所选模块")
                     continue

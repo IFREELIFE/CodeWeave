@@ -134,6 +134,37 @@ def architecture_check(root=ROOT):
     return f"{len(files)} 份参考资料"
 
 
+def reference_check(root=ROOT):
+    """Check the selected Markdown modules against both the entries and manifest."""
+    cfg = releases.settings(root)
+    total = 0
+    for name, modules in releases.REFERENCE_MODULES.items():
+        entry = root / "skills" / name / "SKILL.md"
+        links = re.findall(r"\]\(\.\./\.\./(vendor/jeffallan/[^)\n]+)\)", entry.read_text(encoding="utf8"))
+        selected = set()
+        for module in modules:
+            base = root / "vendor/jeffallan" / module
+            docs = [p for p in base.rglob("*") if p.is_file()]
+            if not docs:
+                raise ValueError(f"缺少参考模块 {module}")
+            for path in docs:
+                if path.parent != base / "references" or path.suffix != ".md":
+                    raise ValueError(f"参考模块包含额外文件 {path}")
+                body = path.read_text(encoding="utf8")
+                if not body.startswith("# ") or "\n## " not in body or body.count(chr(96) * 3) % 2:
+                    raise ValueError(f"参考资料章节或代码块不完整 {path}")
+                selected.add(path.relative_to(root).as_posix())
+        interface = f"skills/{name}/agents/openai.yaml"
+        expected = selected | {interface, "vendor/jeffallan/LICENSE"}
+        if set(links) != selected or set(cfg[name]["resources"]) != expected:
+            raise ValueError(f"入口、清单和参考资料不一致 {name}")
+        prompt = yaml.safe_load((root / interface).read_text(encoding="utf8"))["interface"]["default_prompt"]
+        if not re.search(r"\$" + re.escape(name) + r"(?![a-z0-9-])", prompt):
+            raise ValueError(f"默认提示未引用本技能 {name}")
+        total += len(selected)
+    return f"{total} 份参考资料"
+
+
 def design_check():
     app = ROOT / "skills/ui-ux-pro-max/scripts/design.py"
     with tempfile.TemporaryDirectory() as tmp:
@@ -160,6 +191,7 @@ def main():
               ("依赖版本", releases.dependencies), ("权限约束", lambda: bool(releases.policies())),
               ("Web 离线检索", web_check),
               ("UI 离线设计", design_check), ("后端架构与接口", architecture_check),
+              ("调试、测试与数据库", reference_check),
               ("委托审查与公开检索", lambda: runpy.run_path(str(ROOT / "scripts/check-tools.py"))["check_tools"]())]
     if args.discovery:
         checks.append(("库外 Codex 发现", discovery))

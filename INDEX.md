@@ -3,11 +3,14 @@
 由 `scripts/index.py` 根据技能定义生成。
 
 - [agent-reach](skills/agent-reach/SKILL.md) — 用 Agent Reach 补充公开资料检索。适用于 GitHub 仓库与 Issue、V2EX 讨论、B 站公开视频信息、YouTube 字幕或普通搜索无法完整读取的公开网页。只读，不用于私人链接、登录、发帖或付费转录。
+- [automated-testing](skills/automated-testing/SKILL.md) — 编写或改进单元测试、集成测试、端到端测试、Playwright 用例，制定测试策略，补回归、分析覆盖缺口与不稳定用例。单纯运行已有测试、人工试用产品和测速无需触发。默认沿用项目工具。
 - [backend-architecture](skills/backend-architecture/SKILL.md) — 设计或评审后台服务、系统架构、后端模块、存储选型、事务与幂等、REST API 契约、OpenAPI、系统扩容和架构决策。适合新系统或重要改造。单纯调用现有接口、后台界面样式修改、普通代码审查无需触发。
+- [database-engineering](skills/database-engineering/SKILL.md) — 设计关系数据库表结构与约束，编写和改进 SQL，离线分析慢查询与已有执行计划，评估索引、数据迁移、校验与回滚。存储选型、服务边界和 API 契约由后端架构技能主导。默认不连库。
 - [manage-personal-skills](skills/manage-personal-skills/SKILL.md) — 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技能，或检查技能索引和跨项目发现。适用于审查和维护个人技能库（skill 库、skills 库）、沉淀可复用流程。
 - [modern-web-guidance](skills/modern-web-guidance/SKILL.md) — 开发或审查 HTML、CSS、浏览器端 JavaScript 和框架中的前端交互时，离线检索现代 Web 实践。适用于响应式布局、弹窗、表单、动画、无障碍、性能、浏览器兼容与旧网页改造。纯后端、构建配置、文案修改和普通问答无需触发。
 - [open-code-review-delegate](skills/open-code-review-delegate/SKILL.md) — 在 Git 项目审查代码、工作区、提交、分支差异或 PR。完整功能、大范围修改、重构以及权限、支付、数据处理逻辑改动完成后，在交付前主动使用。委托 Codex 审查，无需独立模型密钥。纯视觉评审由 UI 技能主导，仅改文案、颜色或格式可跳过，除非用户明确要求代码审查。
 - [study-by-date](skills/study-by-date/SKILL.md) — 已有按日期安排的学习计划，用户报出日期想上当天的课，约定按日期上课或结合新试题调整进度时使用。普通日期问答、考试时间通知、日程提醒不触发。
+- [systematic-debugging](skills/systematic-debugging/SKILL.md) — 排查程序报错、测试失败、偶发故障、并发重复写入、版本回归和异常行为。用最小复现和对照实验定位根因，并在获准修复时验证。只审查代码差异、只补测试或诊断有线连接时使用对应技能。
 - [ui-ux-pro-max](skills/ui-ux-pro-max/SKILL.md) — 离线设计或评估 Web、移动和桌面界面的视觉系统。用于后台管理界面、仪表盘、电商、个人主页、页面改版、UI/UX 评审、配色、字体、图表、信息密度、主题及设计令牌。后台服务、系统架构、纯文案、单纯浏览器 API 或非界面图片创作无需触发。
 - [windows-ethernet-check](skills/windows-ethernet-check/SKILL.md) — 在 Windows 上只读排查以太网未识别、协商速率异常、网口间歇断连。适用于热点与有线并用时单独验通有线，或比较直连、墙口和维修后复测。纯 Wi-Fi 信号问题无需触发。
 
@@ -16,10 +19,13 @@
 先由 Codex 读完整请求，确认权限、交付对象与排除项，逐项选择主技能，再读入口。只在需要时加入协作技能，同一环节只执行一次。候选脚本仅用于交叉检查。离线或私有任务禁止公开检索，含点名技能，检查时使用 --offline。按原始需求验收实际结果。
 
 - 个人库维护 → manage-personal-skills。查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。 配合 open-code-review-delegate（改动脚本时审查差异，并补读 Markdown）。
-- 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。 配合 backend-architecture（涉及服务边界、数据一致性或接口契约变更时复核设计）。
+- 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。 配合 backend-architecture（涉及服务边界、数据一致性或接口契约变更时复核设计）。 配合 automated-testing（发现缺少回归断言时说明用例，获准补测试后再写入）。
+- 系统化调试 → systematic-debugging。用最小输入和正常对照定位首次偏差，逐项验证假设。只读时给证据和下一步。 配合 automated-testing（把已复现的条件固定为回归测试）。 配合 backend-architecture（涉及幂等、重试或跨服务一致性时核对边界）。 配合 database-engineering（涉及并发约束和查询计划时核对数据层）。
+- 自动化测试 → automated-testing。按风险选择测试层级，核对隔离条件，报告实际运行、失败、跳过和重试。只补测试时保留业务代码。 配合 systematic-debugging（测试失败需要定位原因时复现）。 配合 modern-web-guidance（浏览器交互和无障碍行为需要确认时核对）。
+- 数据库工程 → database-engineering。按方言和已有计划核对语义、索引代价、迁移与回滚。默认离线，不连库或执行 SQL。 配合 backend-architecture（存储选择、数据归属或事务边界发生变化时复核）。 配合 automated-testing（需要验证查询语义或迁移兼容性时准备隔离用例）。
 - UI 视觉设计 → ui-ux-pro-max。确认用户要操作的具体页面，区分默认、可切换和禁用主题，明确传入页面类型和主题，再核对实际布局与配色。 配合 modern-web-guidance（落地网页交互、响应式和无障碍时核对）。 配合 backend-architecture（全栈任务需要设计数据和接口时协同）。
-- 后端架构与 API → backend-architecture。根据交付对象判断架构与接口任务。提到管理后台不代表要画页面，调用已有接口也可能同时需要新架构。只要求设计时不执行变更。 配合 open-code-review-delegate（有本地实现差异且需要审查时按范围复核）。
-- 前端开发 → modern-web-guidance。查本地指南，按项目规范实现，验证交互和兼容性。 配合 ui-ux-pro-max（需要新视觉方案或调整设计系统时先确定视觉规范）。 配合 open-code-review-delegate（完整功能、重构或高风险改动交付前复核）。
+- 后端架构与 API → backend-architecture。根据交付对象判断架构与接口任务。提到管理后台不代表要画页面，调用已有接口也可能同时需要新架构。只要求设计时不执行变更。 配合 database-engineering（需要具体表结构、约束、索引、SQL 或迁移方案时协同）。 配合 automated-testing（需要验证接口契约和幂等行为时补充测试）。 配合 open-code-review-delegate（有本地实现差异且需要审查时按范围复核）。
+- 前端开发 → modern-web-guidance。查本地指南，按项目规范实现，验证交互和兼容性。 配合 ui-ux-pro-max（需要新视觉方案或调整设计系统时先确定视觉规范）。 配合 automated-testing（需要浏览器回归用例时选择关键用户路径）。 配合 open-code-review-delegate（完整功能、重构或高风险改动交付前复核）。
 - 公开仓库与讨论 → agent-reach。用户限制联网或涉及私有资料时跳过公开检索，即使点名也遵守限制。其余情况按需使用，核对来源和分页。 配合 manage-personal-skills（明确要求接入个人库时先查重和评估权限）。 配合 open-code-review-delegate（需要审查且有本地差异时使用）。
 - 按计划上课 → study-by-date。根据已有计划和指定日期选课，独立练习后按原题号反馈。
 - 有线排查 → windows-ethernet-check。保留现有联网方式，区分物理网卡，在同一路径上复测。

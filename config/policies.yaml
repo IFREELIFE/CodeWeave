@@ -16,6 +16,12 @@ ui-ux-pro-max:
   html_preview: false
 backend-architecture:
   mode: reference_only
+systematic-debugging:
+  mode: reference_only
+automated-testing:
+  mode: reference_only
+database-engineering:
+  mode: reference_only
 maintenance:
   auto_install: false
   auto_update: false

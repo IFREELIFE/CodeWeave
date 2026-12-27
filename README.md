@@ -54,6 +54,18 @@ py -3 -X utf8 scripts\usage.py --show
 
 计数命令示例为 `py -3 -X utf8 scripts\usage.py --record modern-web-guidance success`。结果仅允许 success、dependency、permission、network、incomplete、other，分别表示成功、缺依赖、权限不足、网络错误、结果不完整和其他失败。只在本机 `.runtime/usage.sqlite3` 保存技能名、结果类别和累计次数。关闭后不再读写，原有计数保留。数据库不纳入 Git。
 
+## 调试、测试与数据库
+
+v2.4.0 共有 11 个个人技能。可以直接描述任务，也可以点名技能。以下三个入口用本地参考文档，不安装上游插件，不自动连接服务。路由脚本只预览候选，执行范围以完整请求为准。
+
+| 可以这样提问 | 主要结果 |
+|---|---|
+| [$systematic-debugging](skills/systematic-debugging/SKILL.md) 订单偶尔重复写入，先查原因，只读 | 给出复现条件、正常对照、根因证据及待验证项。幂等边界由后端架构协助核对 |
+| [$automated-testing](skills/automated-testing/SKILL.md) 只补重试的回归测试，不改业务代码 | 验证返回值和实际写入次数，报告失败、跳过和未运行项。测试暴露缺陷时保留失败证据 |
+| [$database-engineering](skills/database-engineering/SKILL.md) 根据这份执行计划分析慢查询，评估索引和回滚 | 离线分析行数、过滤、排序和索引读写代价，给出验证方法。缺实测时不承诺加速 |
+
+组合请求可以说“查明重复写入的原因，补回归测试，再检查租户唯一约束”。需要实际修复时说明允许的修改范围。只审查现有 Git 差异时继续由代码审查技能主导。资料来源和筛选方式见[工具记录](vendor/TOOLS.md)。
+
 ## UI 设计与后端架构
 
 - [UI/UX Pro Max](skills/ui-ux-pro-max/SKILL.md) 适合“给中文订单后台设计统一的深色主题”。先核对产品类别，再分别选择风格、颜色、字体和图表。保留已有品牌规范，后台按操作流程组织，不直接套用落地页模板。网页实现再用现代 Web 指南，重要改动交付前审查。

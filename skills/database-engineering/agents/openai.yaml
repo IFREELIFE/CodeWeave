@@ -1,0 +1,4 @@
+interface:
+  display_name: "数据库工程"
+  short_description: "根据表结构和已有执行计划分析慢查询，评估索引、迁移和回滚方案"
+  default_prompt: "用 $database-engineering 离线分析这份查询计划，解释索引代价和验证方法。"

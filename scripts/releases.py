@@ -15,8 +15,14 @@ BUNDLES = {
     "open-code-review-delegate": ("alibaba/open-code-review", "opencodereview-windows-amd64.exe", "ocr-{}.exe"),
 }
 WEB = "modern-web-guidance"
+REFERENCE_MODULES = {
+    "systematic-debugging": ("debugging-wizard",),
+    "automated-testing": ("test-master", "playwright-expert"),
+    "database-engineering": ("database-optimizer", "sql-pro"),
+}
+JEFFALLAN = ("backend-architecture", *REFERENCE_MODULES)
 SNAPSHOTS = {"ui-ux-pro-max": "nextlevelbuilder/ui-ux-pro-max-skill",
-             "backend-architecture": "Jeffallan/claude-skills"}
+             **dict.fromkeys(JEFFALLAN, "Jeffallan/claude-skills")}
 
 
 def check_pins(config):
@@ -24,6 +30,11 @@ def check_pins(config):
         item = config[name]
         if item["source"] != repo or not re.fullmatch("[0-9a-f]{40}", item["version"]):
             raise ValueError(f"来源或固定提交无效 {name}")
+    if len({config[name]["version"] for name in JEFFALLAN}) != 1:
+        raise ValueError("Jeffallan 各模块需要使用同一份固定快照")
+    for name in JEFFALLAN:
+        if config[name].get("network") != "offline":
+            raise ValueError(f"参考资料必须离线使用 {name}")
 
 
 def settings(root=ROOT):
@@ -138,7 +149,7 @@ def policies(root=ROOT):
                                 ("ui-ux-pro-max", "mode", "offline_stdout"),
                                 ("ui-ux-pro-max", "overwrite", False),
                                 ("ui-ux-pro-max", "html_preview", False),
-                                ("backend-architecture", "mode", "reference_only"),
+                                *((name, "mode", "reference_only") for name in JEFFALLAN),
                                 *(("maintenance", key, False) for key in ("auto_install", "auto_update", "git_push"))]:
         if type(config[name][key]) is not type(expected) or config[name][key] != expected:
             raise ValueError(f"不支持放宽 {name}.{key}")

@@ -54,11 +54,12 @@ LOCAL_ONLY = re.compile(
     r"保密|机密|非公开|内部资料|内部仓库|私有|私人|内网|离线|"
     r"(?:不(?:得|许|要|准|能|可|需要|允许|用)?|严禁|禁止|别|无需|避免)\s*"
     r"(?:使用|访问|连接|请求|调用|进行|向)?(?:任何|外部的?)?(?:网络|外网|联网|外联|上网|在线检索|在线搜索)|"
-    r"(?:只|仅)(?:允许|使用|用|看|查看|检查|分析|审查|访问|读取|限|在)?本地|"
+    r"(?:只|仅)(?:允许|使用|用|看|查看|检查|分析|审查|访问|读取|读查询|查询|限|在)?本地|"
     r"(?<![a-z])(?:private|confidential|internal[ -]only|non[ -]public|do not (?:access|use) (?:the )?(?:internet|network)|"
     r"no (?:internet|network|web)|offline|local[ -]only)(?![a-z])")
 BACKEND_OBJECT = re.compile(
-    r"架构|接口|(?<![a-z0-9])api(?![a-z0-9])|后端|数据库|服务拆分|服务端|事务|幂等|存储选型")
+    r"架构|接口|(?<![a-z0-9])(?:api|sql)(?![a-z0-9])|后端|数据库|服务拆分|服务端|事务|幂等|存储选型|"
+    r"表结构|慢查询|查询计划|索引设计|测试|单测|重复写入|报错|故障|排查|调试|异常")
 VISUAL_OBJECT = re.compile(
     r"界面|页面|设计稿|视觉|配色|色彩|布局|主题|[深浅暗]色模式|登录页|注册页|详情页|列表页|表单|改版|"
     r"仪表盘|看板|设计系统|全栈|(?<![a-z0-9])ui(?![a-z0-9])")
@@ -84,6 +85,33 @@ def design_intents(text):
             clause += " 界面设计"
         visual.append(clause)
     return " ".join(backend), " ".join(visual)
+
+
+def engineering_intent(text):
+    # Normalize actions locally so "不要补单测，改写这条 SQL" keeps its second request.
+    text = re.sub(r"(?:只|仅)(?:审查|评审|审核)[^。;.!?]{0,12}(?:代码|提交|分支|差异|diff|pr)[^。;.!?]*",
+                  " ", text)
+    text = re.sub(r"列表结构|图表结构|报表结构|(?<=[订表])单(?=测试)", " ", text)
+    text = re.sub(r"(?:排查|修复|复现|定位)(?:一下)?(?:这个|这次|程序|应用|线上|服务)?"
+                  r"(?:报错|异常|崩溃|错误|bug(?![a-z0-9]))", "排查报错", text)
+    text = re.sub(r"(优化|分析|改写|写)(?:一下)?(?:这[个条段份]|一[个条段份]|以下|下面的?)?sql(?![a-z0-9])",
+                  r"\1sql", text)
+    text = re.sub(r"(?:不(?:要|用|必|需要|做|涉及)?|无需|禁止|别)(?:再|做|进行|新增|编写|写|补充?|增加|运行|跑|修改|改)?"
+                  r"(?:任何|新的?)?(?:(?:自动化|单元|集成|端到端|回归|e2e)?测试(?:用例)?|单测|调试|"
+                  r"排查(?:报错|故障|异常|bug|根因)?|定位根因|(?:优化|分析|改写|写)sql|sql优化|设计索引|"
+                  r"数据库迁移|表结构|慢查询)", " ", text)
+    text = re.sub(r"(?<![a-z])(?:do not|don't|no) (?:write |add |run )?(?:unit |regression |integration )?"
+                  r"(?:tests?|debugging|debug)(?![a-z])", " ", text)
+    text = re.sub(r"(?:运行|跑)(?:一下)?(?:现有|已有|原有)?的?(?:(?:单元|集成|回归|端到端|自动化)?测试|单测)(?!失败)",
+                  " ", text)
+    text = re.sub(r"(?:以太网|有线网络|网速|网口|网线|网络)(?:连接|速度)?测试失败", " ", text)
+    if re.search(r"(?:排查|修复|复现|定位)[^,。;.!?]{0,12}(?:报错|异常|崩溃|故障|bug(?![a-z0-9]))", text):
+        text += " 排查报错"
+    if re.search(r"(?:设计|规划|优化|检查)[^,。;.!?]{0,12}数据库表(?!结构)", text):
+        text += " 设计数据库表"
+    if re.search(r"(?:sql|sqlite|数据库)[^,。;.!?]{0,12}(?:执行计划|索引)", text):
+        text += " 数据库工程"
+    return text
 
 
 def suggest(task, root=ROOT, *, offline=False):
@@ -113,6 +141,8 @@ def suggest(task, root=ROOT, *, offline=False):
         visual += " 界面设计"
     review = re.sub(r"(?:不要|不做|无需|不用|不)(?:审查|评审|审核)(?:前端|后端)?代码", "", text)
     candidates = {"backend-architecture": backend, "ui-ux-pro-max": visual, "open-code-review-delegate": review}
+    engineering = engineering_intent(text)
+    candidates.update(dict.fromkeys(("systematic-debugging", "automated-testing", "database-engineering"), engineering))
     matches = []
     for row in eligible:
         candidate = candidates.get(row["primary"], text)

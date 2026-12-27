@@ -1,0 +1,4 @@
+interface:
+  display_name: "自动化测试"
+  short_description: "为关键行为补充单元、集成或端到端测试，报告实际执行结果与覆盖缺口"
+  default_prompt: "用 $automated-testing 给订单重试补回归测试，只改测试并报告实际运行结果。"

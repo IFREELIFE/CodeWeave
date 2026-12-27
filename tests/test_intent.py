@@ -41,7 +41,7 @@ class ReleaseContracts(unittest.TestCase):
             "为库存管理后台设计 REST API": {BACK},
             "设计用户管理后台的后端架构": {BACK},
             "评审订单管理后台的服务拆分方案": {BACK},
-            "设计订单管理后台的数据库表": {BACK},
+            "设计订单管理后台的数据库表": {BACK, "database-engineering"},
             "审查用户管理后台的后端代码": {OCR},
             "只设计后端架构，不做 UI 设计": {BACK},
             "仅评审 UI，不要审查代码": {UI},

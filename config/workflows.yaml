@@ -12,6 +12,32 @@
   follow:
     modern-web-guidance: 涉及浏览器交互时核对对应指南。
     backend-architecture: 涉及服务边界、数据一致性或接口契约变更时复核设计。
+    automated-testing: 发现缺少回归断言时说明用例，获准补测试后再写入。
+- title: 系统化调试
+  match: [[系统化调试, 程序报错, 排查报错, 排查异常, 定位异常, 排查故障, 故障定位, 定位故障, 定位根因, 查根因, 查找根因, 分析根因, 最小复现, 复现问题, 复现错误, 复现bug, 修复bug, 排查bug, 测试失败, 偶发失败, 偶发报错, 间歇失败, 重复写入, 重复扣款, 并发错误, 排查崩溃, debug, debugging, root cause, reproduce a bug, failing test, failing tests]]
+  exclude: [只审查代码, 只评审代码, 只改文案, 仅改文案, 只补测试, 只写测试, 仅补测试, 只运行现有测试]
+  primary: systematic-debugging
+  steps: 用最小输入和正常对照定位首次偏差，逐项验证假设。只读时给证据和下一步。
+  follow:
+    automated-testing: 把已复现的条件固定为回归测试。
+    backend-architecture: 涉及幂等、重试或跨服务一致性时核对边界。
+    database-engineering: 涉及并发约束和查询计划时核对数据层。
+- title: 自动化测试
+  match: [[自动化测试, 改测试, 单元测试, 单测, 集成测试, 端到端测试, E2E测试, E2E用例, 测试策略, 测试覆盖率, 覆盖缺口, 回归测试, 补回归, 补测试, 补充测试, 写测试, 测试用例, Playwright用例, Playwright测试, 不稳定用例, unit test, unit tests, integration test, integration tests, end-to-end tests, regression tests, test coverage, playwright tests, flaky test, flaky tests]]
+  exclude: [只审查代码, 只评审代码, 只改文案, 仅改文案, 只运行现有测试, 仅运行已有测试, 只跑现有测试]
+  primary: automated-testing
+  steps: 按风险选择测试层级，核对隔离条件，报告实际运行、失败、跳过和重试。只补测试时保留业务代码。
+  follow:
+    systematic-debugging: 测试失败需要定位原因时复现。
+    modern-web-guidance: 浏览器交互和无障碍行为需要确认时核对。
+- title: 数据库工程
+  match: [[数据库工程, 表结构, 建表语句, 设计数据库表, 数据库约束, 唯一约束, 外键约束, 主外键, 写SQL, SQL查询, SQL优化, 优化SQL, 改写SQL, 分析SQL, 慢查询, 慢SQL, 查询计划, 查询执行计划, SQL执行计划, 数据库执行计划, 索引设计, 设计索引, 联合索引, 复合索引, 数据库索引, 索引优化, 数据库迁移, 数据迁移, SQL迁移脚本, 窗口函数, explain analyze, query plan, slow query, database schema, database migration, sql optimization, optimize sql]]
+  exclude: [只审查代码, 只评审代码, 只改文案, 仅改文案]
+  primary: database-engineering
+  steps: 按方言和已有计划核对语义、索引代价、迁移与回滚。默认离线，不连库或执行 SQL。
+  follow:
+    backend-architecture: 存储选择、数据归属或事务边界发生变化时复核。
+    automated-testing: 需要验证查询语义或迁移兼容性时准备隔离用例。
 - title: UI 视觉设计
   match: [[UI设计, UI/UX, 界面设计, 界面改版, 美化页面, 美化界面, 视觉设计, 视觉系统, 视觉风格, 界面风格, 设计系统, 设计规范, 网站配色, 主题配色, 字体搭配, 设计令牌, 深色模式, 暗色模式, 浅色模式, 深色主题, 暗色主题, 浅色主题, 极简个人主页, 设计个人主页, 电商网站设计, 设计一个网站, 设计一个后台, 设计后台, 后台改版, 管理后台, 管理界面, 后台界面, 后台页面, 前端设计稿, 开发一个网站, 开发一个电商网站, design system, ui design, 全栈开发]]
   exclude: [只改文案, 仅改文案, 纯后端, 只做后端, 不改界面, 不涉及界面, 不做UI设计, 不涉及任何页面]
@@ -26,6 +52,8 @@
   primary: backend-architecture
   steps: 根据交付对象判断架构与接口任务。提到管理后台不代表要画页面，调用已有接口也可能同时需要新架构。只要求设计时不执行变更。
   follow:
+    database-engineering: 需要具体表结构、约束、索引、SQL 或迁移方案时协同。
+    automated-testing: 需要验证接口契约和幂等行为时补充测试。
     open-code-review-delegate: 有本地实现差异且需要审查时按范围复核。
 - title: 前端开发
   match: [[前端, html, css, 弹窗, 响应式布局, 无障碍, 网页表单, 浏览器兼容, 键盘焦点]]
@@ -34,6 +62,7 @@
   steps: 查本地指南，按项目规范实现，验证交互和兼容性。
   follow:
     ui-ux-pro-max: 需要新视觉方案或调整设计系统时先确定视觉规范。
+    automated-testing: 需要浏览器回归用例时选择关键用户路径。
     open-code-review-delegate: 完整功能、重构或高风险改动交付前复核。
 - title: 公开仓库与讨论
   match: [[github, v2ex, youtube, b站, b 站, 公开网页, 公开仓库]]
