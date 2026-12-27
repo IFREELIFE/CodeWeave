@@ -1,0 +1,4 @@
+interface:
+  display_name: "后端架构与 API 设计"
+  short_description: "规划系统边界、存储与事务，比较架构方案并定义可验证的接口契约"
+  default_prompt: "用 $backend-architecture 设计订单和库存模块的事务边界及 API。"

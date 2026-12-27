@@ -117,6 +117,35 @@ def web_check():
     return f"{len(ids)} 条指南"
 
 
+def architecture_check(root=ROOT):
+    files = set()
+    for name in ("architecture-designer", "api-designer"):
+        folder = root / "vendor/jeffallan" / name
+        content = (folder / "SKILL.md").read_text(encoding="utf8")
+        refs = set(re.findall(r"`(references/[a-z-]+\.md)`", content))
+        if not refs or refs != {p.relative_to(folder).as_posix() for p in (folder / "references").glob("*.md")}:
+            raise ValueError(f"{name} 引用和实际资料不匹配")
+        for ref in refs:
+            path = folder / ref
+            if not path.read_text(encoding="utf8").strip():
+                raise ValueError(f"空白参考文档 {path}")
+            files.add(path)
+    return f"{len(files)} 份参考资料"
+
+
+def design_check():
+    app = ROOT / "skills/ui-ux-pro-max/scripts/design.py"
+    with tempfile.TemporaryDirectory() as tmp:
+        result = json.loads(command(sys.executable, "-I", "-B", "-X", "utf8", app,
+                                    "分析仪表盘 深色模式", "--design-system", "--lang", "zh-Hans",
+                                    "--json", cwd=tmp))
+        design = result["design_system"]
+        if (design["category"] != "Analytics Dashboard" or design["color_mode"] != "dark"
+                or result["persistence"] is not None or any(Path(tmp).iterdir())):
+            raise ValueError("UI 离线设计结果或写入行为异常")
+    return design["typography"]["body"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--discovery", action="store_true")
@@ -127,6 +156,7 @@ def main():
               ("固定上游资源", releases.vendor_check),
               ("依赖版本", releases.dependencies), ("权限约束", lambda: bool(releases.policies())),
               ("Web 离线检索", web_check),
+              ("UI 离线设计", design_check), ("后端架构与接口", architecture_check),
               ("委托审查与公开检索", lambda: runpy.run_path(str(ROOT / "scripts/check-tools.py"))["check_tools"]())]
     if args.discovery:
         checks.append(("库外 Codex 发现", discovery))

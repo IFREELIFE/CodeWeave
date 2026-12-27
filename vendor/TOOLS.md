@@ -1,5 +1,12 @@
 # 审查与资料检索工具
 
+## 设计与架构资料
+
+- [UI/UX Pro Max 固定提交](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/6ee57c6a2942d0ab868b022229f5a20c306e9f9a) 的 LICENSE、src/ui-ux-pro-max/data、scripts 下的 search.py、core.py、design_system.py、reasoning_contract.py 和 preview.py 保存在 ui-ux-pro-max 下。入口原文与 references/pro-rules.md 来自 .claude/skills/ui-ux-pro-max，references/quick-reference.md 对应 src/ui-ux-pro-max/templates/base/quick-reference.md。保留 [MIT 许可](ui-ux-pro-max/LICENSE) 与数据来源。只从个人库 design.py 调用，预览模块仅作为固定源码保留。
+- [Jeffallan 固定提交](https://github.com/Jeffallan/claude-skills/tree/2a775921812cc1621a104c29adc2a72d0d243b9d) 的 plugin/skills/architecture-designer 和 plugin/skills/api-designer 分别完整保存在 jeffallan 同名目录中，附 [MIT 许可](jeffallan/LICENSE)。两个上游入口仅作参考。只注册个人技能 backend-architecture。
+
+上述文件由 Git 直接跟踪。在独立副本中从相同提交恢复即可，不依赖运行目录中的安装暂存文件。更新时检查所选路径及其引用，对照 GitHub 提交树验证文件并重建相关指纹。复核只读参数、中文检索、对比度、API 示例与版本兼容，然后验证索引、体检、回归和库外发现。不要直接运行上游安装器覆盖个人入口。
+
 ## 恢复和升级
 
 以下命令在库根目录运行，管理脚本需要独立的 Python 3.11+ 与 PyYAML。恢复环境优先用同版本 Python 3.14 x64。首先核对本机 Git 与 Node，迁移时另行核对 README 中的目录联接和全局指令。

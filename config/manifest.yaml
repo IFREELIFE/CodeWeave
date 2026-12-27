@@ -13,6 +13,17 @@ skills:
       - vendor/agent-reach/skill/SKILL.md
       - vendor/agent-reach/LICENSE
       - vendor/agent-reach/dependencies-win-x64.txt
+  backend-architecture:
+    category: development
+    source: Jeffallan/claude-skills
+    version: "2a775921812cc1621a104c29adc2a72d0d243b9d"
+    network: offline
+    resources:
+      - skills/backend-architecture/agents/openai.yaml
+      - skills/backend-architecture/references/decisions.md
+      - vendor/jeffallan/LICENSE
+      - vendor/jeffallan/architecture-designer/SKILL.md
+      - vendor/jeffallan/api-designer/SKILL.md
   manage-personal-skills:
     category: core
     dependencies: [python, git]
@@ -55,6 +66,25 @@ skills:
     resources: [vendor/open-code-review/LICENSE, vendor/open-code-review/open-code-review-delegate/SKILL.md]
   study-by-date:
     category: education
+  ui-ux-pro-max:
+    category: design
+    source: nextlevelbuilder/ui-ux-pro-max-skill
+    version: "6ee57c6a2942d0ab868b022229f5a20c306e9f9a"
+    dependencies: [python]
+    network: offline
+    resources:
+      - skills/ui-ux-pro-max/agents/openai.yaml
+      - skills/ui-ux-pro-max/scripts/design.py
+      - vendor/ui-ux-pro-max/LICENSE
+      - vendor/ui-ux-pro-max/SKILL.md
+      - vendor/ui-ux-pro-max/references/quick-reference.md
+      - vendor/ui-ux-pro-max/references/pro-rules.md
+      - vendor/ui-ux-pro-max/data/catalog-summary.json
+      - vendor/ui-ux-pro-max/scripts/search.py
+      - vendor/ui-ux-pro-max/scripts/design_system.py
+      - vendor/ui-ux-pro-max/scripts/core.py
+      - vendor/ui-ux-pro-max/scripts/reasoning_contract.py
+      - vendor/ui-ux-pro-max/scripts/preview.py
   windows-ethernet-check:
     category: system
     dependencies: [powershell]

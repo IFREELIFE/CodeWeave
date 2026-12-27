@@ -3,10 +3,12 @@
 由 `scripts/index.py` 根据技能定义生成。
 
 - [agent-reach](skills/agent-reach/SKILL.md) — 用 Agent Reach 补充公开资料检索。适用于 GitHub 仓库与 Issue、V2EX 讨论、B 站公开视频信息、YouTube 字幕或普通搜索无法完整读取的公开网页。只读，不用于私人链接、登录、发帖或付费转录。
+- [backend-architecture](skills/backend-architecture/SKILL.md) — 规划或评审后端架构、服务边界、存储选型、事务与幂等、REST API 契约、OpenAPI、系统扩容和架构决策。适合新系统或重要改造。单纯调用现有接口、样式修改、普通代码审查无需触发。
 - [manage-personal-skills](skills/manage-personal-skills/SKILL.md) — 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技能，或检查技能索引和跨项目发现。适用于把可复用流程沉淀为技能，以及维护个人库。
 - [modern-web-guidance](skills/modern-web-guidance/SKILL.md) — 开发或审查 HTML、CSS、浏览器端 JavaScript 和框架中的前端交互时，离线检索现代 Web 实践。适用于响应式布局、弹窗、表单、动画、无障碍、性能、浏览器兼容与旧网页改造。纯后端、构建配置、文案修改和普通问答无需触发。
 - [open-code-review-delegate](skills/open-code-review-delegate/SKILL.md) — 在 Git 项目审查工作区、提交、分支差异或 PR。完整功能、大范围修改、重构以及权限、支付、数据处理逻辑改动完成后，在交付前主动使用。委托 Codex 审查，无需独立模型密钥。仅改文案、颜色或格式时可跳过，除非用户要求审查。
 - [study-by-date](skills/study-by-date/SKILL.md) — 已有按日期安排的学习计划，用户报出日期想上当天的课，约定按日期上课或结合新试题调整进度时使用。普通日期问答、考试时间通知、日程提醒不触发。
+- [ui-ux-pro-max](skills/ui-ux-pro-max/SKILL.md) — 离线设计或评估 Web、移动和桌面界面的视觉系统。用于中文后台、仪表盘、电商、个人主页、页面改版、UI/UX 评审、配色、字体、图表、信息密度、深色模式及设计令牌。纯文案、纯后端、单纯浏览器 API 或非界面图片创作无需触发。
 - [windows-ethernet-check](skills/windows-ethernet-check/SKILL.md) — 在 Windows 上只读排查以太网未识别、协商速率异常、网口间歇断连。适用于热点与有线并用时单独验通有线，或比较直连、墙口和维修后复测。纯 Wi-Fi 信号问题无需触发。
 
 ## 选择与协作
@@ -14,8 +16,10 @@
 先核对用户点名、限制和项目规则。按任务选主技能，阅读相应入口。只在满足条件时加入协作技能，同一环节只执行一次。可用项目或插件能力按需补充。流程未命中时按上方描述判断。
 
 - 个人库维护 → manage-personal-skills。查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。 配合 open-code-review-delegate（改动脚本时审查差异，并补读 Markdown）。
-- 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。
-- 前端开发 → modern-web-guidance。查本地指南，按项目规范实现，验证交互和兼容性。 配合 open-code-review-delegate（完整功能、重构或高风险改动交付前复核）。
+- 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。 配合 backend-architecture（涉及服务边界、数据一致性或接口契约变更时复核设计）。
+- UI 视觉设计 → ui-ux-pro-max。先核对品牌和现有组件，离线选取配色、字体和布局，再用真实内容验收。 配合 modern-web-guidance（落地网页交互、响应式和无障碍时核对）。 配合 backend-architecture（全栈任务需要设计数据和接口时协同）。
+- 后端架构与 API → backend-architecture。按需分析模块、存储、事务和接口，列出备选方案、代价、故障验证与回滚条件。只要求设计时不执行变更。 配合 open-code-review-delegate（有本地实现差异且需要审查时按范围复核）。
+- 前端开发 → modern-web-guidance。查本地指南，按项目规范实现，验证交互和兼容性。 配合 ui-ux-pro-max（需要新视觉方案或调整设计系统时先确定视觉规范）。 配合 open-code-review-delegate（完整功能、重构或高风险改动交付前复核）。
 - 公开仓库与讨论 → agent-reach。常规渠道不足或点名时再用。核对来源和分页，明确缺失内容。 配合 manage-personal-skills（明确要求接入个人库时先查重和评估权限）。 配合 open-code-review-delegate（需要审查且有本地差异时使用）。
 - 按计划上课 → study-by-date。根据已有计划和指定日期选课，独立练习后按原题号反馈。
 - 有线排查 → windows-ethernet-check。保留现有联网方式，区分物理网卡，在同一路径上复测。

@@ -15,6 +15,15 @@ BUNDLES = {
     "open-code-review-delegate": ("alibaba/open-code-review", "opencodereview-windows-amd64.exe", "ocr-{}.exe"),
 }
 WEB = "modern-web-guidance"
+SNAPSHOTS = {"ui-ux-pro-max": "nextlevelbuilder/ui-ux-pro-max-skill",
+             "backend-architecture": "Jeffallan/claude-skills"}
+
+
+def check_pins(config):
+    for name, repo in SNAPSHOTS.items():
+        item = config[name]
+        if item["source"] != repo or not re.fullmatch("[0-9a-f]{40}", item["version"]):
+            raise ValueError(f"来源或固定提交无效 {name}")
 
 
 def settings(root=ROOT):
@@ -37,6 +46,13 @@ def artifact(name, item):
 
 
 def latest(name):
+    if name in SNAPSHOTS:
+        url = f"https://api.github.com/repos/{SNAPSHOTS[name]}/commits/HEAD"
+        with urlopen(Request(url, headers={"User-Agent": "MySkills-release-check"}), timeout=18) as res:
+            sha = json.loads(res.read(4_000_000))["sha"]
+        if not re.fullmatch("[0-9a-f]{40}", sha):
+            raise ValueError("提交号无效")
+        return sha
     url = ("https://registry.npmjs.org/modern-web-guidance/latest" if name == WEB else
            f"https://api.github.com/repos/{BUNDLES[name][0]}/releases/latest")
     with urlopen(Request(url, headers={"User-Agent": "MySkills-release-check"}), timeout=18) as res:
@@ -106,6 +122,7 @@ def dependencies(root=ROOT):
     subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "exit 0"],
                    check=True, timeout=15)
     config = settings(root)
+    check_pins(config)
     used = {d for item in config.values() for d in item.get("dependencies", [])}
     unknown = used - {"python", "git", "node", "powershell", "reach", "ocr"}
     if unknown:
@@ -118,8 +135,12 @@ def policies(root=ROOT):
     for name, key, expected in [("open-code-review-delegate", "mode", "delegate"),
                                 ("open-code-review-delegate", "publish", False),
                                 ("modern-web-guidance", "telemetry", False),
+                                ("ui-ux-pro-max", "mode", "offline_stdout"),
+                                ("ui-ux-pro-max", "overwrite", False),
+                                ("ui-ux-pro-max", "html_preview", False),
+                                ("backend-architecture", "mode", "reference_only"),
                                 *(("maintenance", key, False) for key in ("auto_install", "auto_update", "git_push"))]:
-        if config[name][key] != expected:
+        if type(config[name][key]) is not type(expected) or config[name][key] != expected:
             raise ValueError(f"不支持放宽 {name}.{key}")
     if type(config["maintenance"]["statistics"]) is not bool:
         raise ValueError("statistics 必须为布尔值")

@@ -10,6 +10,12 @@ open-code-review-delegate:
   publish: false
 modern-web-guidance:
   telemetry: false
+ui-ux-pro-max:
+  mode: offline_stdout
+  overwrite: false
+  html_preview: false
+backend-architecture:
+  mode: reference_only
 maintenance:
   auto_install: false
   auto_update: false

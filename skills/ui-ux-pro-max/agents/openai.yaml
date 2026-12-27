@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI/UX 设计系统"
+  short_description: "为中文界面设计配色、排版、组件状态和视觉规范，离线检索并验证"
+  default_prompt: "用 $ui-ux-pro-max 为中文订单后台设计统一的视觉系统。"

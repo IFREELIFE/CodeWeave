@@ -34,13 +34,31 @@ py -3 -X utf8 scripts\usage.py --show
 
 计数命令示例为 `py -3 -X utf8 scripts\usage.py --record modern-web-guidance success`。结果仅允许 success、dependency、permission、network、incomplete、other，分别表示成功、缺依赖、权限不足、网络错误、结果不完整和其他失败。只在本机 `.runtime/usage.sqlite3` 保存技能名、结果类别和累计次数。关闭后不再读写，原有计数保留。数据库不纳入 Git。
 
+## UI 设计与后端架构
+
+- [UI/UX Pro Max](skills/ui-ux-pro-max/SKILL.md) 适合“给中文订单后台设计统一的深色主题”。先核对产品类别，再分别选择风格、颜色、字体和图表。保留已有品牌规范，后台按操作流程组织，不直接套用落地页模板。网页实现再用现代 Web 指南，重要改动交付前审查。
+- [后端架构与接口](skills/backend-architecture/SKILL.md) 适合“为订单和库存设计后端架构，处理断网重试与并发扣减”。系统和接口两个模块按需读取，形成一个入口。设计任务交付架构、取舍、契约和验收方法，无需连接数据库或部署。相关接口状态供 UI 设计使用。
+
+直接用自然语言或点名 `$ui-ux-pro-max`、`$backend-architecture`。新建完整网站时按任务需要组合使用。下列命令在库根运行，仅向终端输出。
+
+```powershell
+$python = '.\.runtime\reach\Scripts\python.exe'
+$ui = 'skills\ui-ux-pro-max\scripts\design.py'
+& $python -I -B -X utf8 $ui '分析仪表盘 深色模式' --design-system --lang zh-Hans --json
+& $python -I -B -X utf8 $ui 'minimalism swiss' --domain style --json
+& $python -I -B -X utf8 $ui --contrast '#60A5FA' '#111827'
+& $python -I -B -X utf8 scripts/route.py '设计订单和库存的后端架构'
+```
+
+入口保留上游的只读查询、设计系统、CSS 与 DTCG 输出。持久化、强制覆盖及 HTML 预览开关关闭。需要保存时先核验结果，再按项目约定写入指定位置。字体索引和示例 URL 仅供参考，本地检索不下载字体。
+
 ## 前端开发
 
 可直接描述网页任务，也可以输入 `$modern-web-guidance 帮我检查这个弹窗的键盘操作和焦点恢复`。需要扫描整个项目时可说“检查旧的前端写法，只报告，不改代码”。[技能入口](skills/modern-web-guidance/SKILL.md) 使用本地 Node.js 22+ 与 [固定版本的离线资源](vendor/modern-web-guidance/UPSTREAM.md)。迁移技能库时请一起保留 `vendor/`。
 
 ## 代码审查和公开资料
 
-维护时用 `scripts/check-updates.py --online` 只读比较两个 GitHub 发布页和 npm 版本。无参数时离线列出固定版本。常规体检不联网。需要真实检索验收时使用 `scripts/run-tests.py --online`，仅请求五个固定公开样例，不使用账号或付费服务。
+维护时用 `scripts/check-updates.py --online` 只读比较两个 GitHub 发布页、npm 版本和两个仓库的默认分支提交。分支变动不代表本地使用的文件有变化。无参数时离线列出固定版本。常规体检不联网。需要真实检索验收时使用 `scripts/run-tests.py --online`，仅请求五个固定公开样例，不使用账号或付费服务。
 
 [权限配置](config/policies.yaml) 限制公开检索渠道和分页上限。其余安全约束由体检核对，不能替代操作系统权限。依赖记录、恢复、上游核对与回滚步骤见 [工具维护](vendor/TOOLS.md)。
 
