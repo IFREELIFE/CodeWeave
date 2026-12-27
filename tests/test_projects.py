@@ -18,6 +18,7 @@ import releases
 from route import suggest
 
 READ, NEW, PLAN = "project-intelligence", "project-creation", "project-planning"
+REF = "reference-project-development"
 SCAN = ROOT / "skills" / READ / "scripts/inspect_project.py"
 CHECK = ROOT / "skills" / NEW / "scripts/check_target.py"
 inspect_project = runpy.run_path(str(SCAN))["inspect_project"]
@@ -33,13 +34,13 @@ class ProjectRoutes(unittest.TestCase):
         cases = {
             "接手混合仓库、识别技术栈和模块依赖": [READ],
             "从零创建可运行的库存系统": [NEW],
-            "用 Java、Vue、TS 新建进销存系统": [NEW],
-            "参考本地样例用 Python 独立开发同类工具": [NEW, "python-engineering"],
+            "用 Java、Vue、TS 新建进销存系统": [NEW, "java-engineering", "javascript-typescript", "vue-engineering"],
+            "参考本地样例用 Python 独立开发同类工具": [NEW, REF, "python-engineering"],
             "接着做上次的库存预警": [PLAN, "project-continuity"],
             "改库存字段前评估调用方": [READ, "change-impact-analysis"],
             "制定分阶段实施计划": [PLAN],
-            "新建有单元测试的 Rust 命令行工具": [NEW, "automated-testing"],
-            "参考 GitHub 项目用 Kotlin 开发类似应用": [NEW, "agent-reach", "kotlin-engineering"],
+            "新建有单元测试的 Rust 命令行工具": [NEW, "automated-testing", "rust-engineering"],
+            "参考 GitHub 项目用 Kotlin 开发类似应用": [NEW, "agent-reach", REF, "kotlin-engineering"],
             "只改 README 的错别字": [],
             "接手这个仓库，梳理模块依赖并拆解开发任务": [READ, PLAN],
             "继续上次未完成的库存预警功能": [PLAN, "project-continuity"],
@@ -61,15 +62,16 @@ class ProjectRoutes(unittest.TestCase):
                      "create an app, plan only", "制定开发计划，不写代码"]:
             with self.subTest(task=task):
                 self.assertEqual(names(task), [PLAN])
-        for task in ["只读分析原项目，另在新目录创建类似应用", "用 Python 创建同类项目，不改参考项目",
+        self.assertEqual(names("用 Python 创建同类项目，不改参考项目"), [NEW, "python-engineering"])
+        for task in ["只读分析原项目，另在新目录创建类似应用",
                      "创建项目，参考仓库只读",
                      "从只读的样例创建一个应用", "参考示例开发同类项目，下一步只做规划"]:
             with self.subTest(task=task):
-                self.assertEqual(names(task), [NEW])
+                self.assertEqual(names(task), [NEW, REF])
         self.assertEqual(names("$agent-reach $project-creation 只读分析", offline=True), [])
         self.assertEqual(names("$project-creation 只读分析项目"), [])
         self.assertEqual(names("$project-planning $project-intelligence 私有项目"), [PLAN, READ])
-        self.assertEqual(names("离线参考 GitHub 项目用 Kotlin 开发类似应用"), [NEW, "kotlin-engineering"])
+        self.assertEqual(names("离线参考 GitHub 项目用 Kotlin 开发类似应用"), [NEW, REF, "kotlin-engineering"])
 
     def test_unrelated_work(self):
         for task in ["只修改已有服务的校验逻辑", "修正文案", "Java 和 Rust 怎么选", "不要新建项目",

@@ -1,27 +1,30 @@
 """Preview skill suggestions locally. Never run skills or log the input."""
 import argparse
+import json
 import re
 import sys
 import unicodedata
+from functools import lru_cache
 
 import yaml
 
 from releases import ROOT, settings
 
 
-def workflows(root=ROOT):
+def workflows(root=ROOT, *, config=None):
     rows = yaml.safe_load((root / "config/workflows.yaml").read_text(encoding="utf8"))
-    names = set(settings(root))
-    titles = set()
+    names = set(settings(root) if config is None else config)
+    titles, seen = set(), set()
     if not isinstance(rows, list) or not rows:
         raise ValueError("协作流程为空")
     for row in rows:
         title, primary, groups = row["title"], row["primary"], row["match"]
         follow = row.get("follow", {})
-        if (not title or title in titles or primary not in names or primary in follow
+        if (not title or title in titles or primary in seen or primary not in names or primary in follow
                 or not set(follow) <= names):
             raise ValueError(f"流程重名或技能引用有误 {title}")
         titles.add(title)
+        seen.add(primary)
         if not isinstance(groups, list) or not groups:
             raise ValueError(f"缺少匹配条件 {title}")
         for words in [*groups, row.get("exclude", [])]:
@@ -30,6 +33,8 @@ def workflows(root=ROOT):
         if any(not g for g in groups) or not all(isinstance(v, str) and v.strip()
                                                 for v in [title, row["steps"], *follow.values()]):
             raise ValueError(f"条件或说明为空 {title}")
+    if seen != names:
+        raise ValueError(f"技能缺少主流程 {sorted(names - seen)}")
     return rows
 
 
@@ -39,21 +44,24 @@ def normalize(text):
     return re.sub(r"(?<=[一-鿿]) (?=[a-z0-9])|(?<=[a-z0-9]) (?=[一-鿿])", "", text)
 
 
+@lru_cache(maxsize=2048)
+def keyword(word):
+    # Only fixed rule words are cached, never task text.
+    key = normalize(word)
+    left = r"(?<![a-z0-9])" if key[0].isascii() and key[0].isalnum() else ""
+    right = r"(?![a-z0-9])" if key[-1].isascii() and key[-1].isalnum() else ""
+    return re.compile(left + re.escape(key) + right)
+
+
 def contains(text, words):
-    for word in words:
-        key = normalize(word)
-        left = r"(?<![a-z0-9])" if key[0].isascii() and key[0].isalnum() else ""
-        right = r"(?![a-z0-9])" if key[-1].isascii() and key[-1].isalnum() else ""
-        if re.search(left + re.escape(key) + right, text):
-            return True
-    return False
+    return any(keyword(word).search(text) for word in words)
 
 
 # A limit covers all clauses, including an explicitly named network skill.
 LOCAL_ONLY = re.compile(
-    r"保密|机密|非公开|内部资料|内部仓库|私有|私人|内网|离线|"
+    r"保密|机密|非公开|内部资料|内部仓库|私有|私人|内网|离线|断网|需登录|do not browse|without internet|"
     r"(?:不(?:得|许|要|准|能|可|需要|允许|用)?|严禁|禁止|别|无需|避免)\s*"
-    r"(?:使用|访问|连接|请求|调用|进行|向)?(?:任何|外部的?)?(?:网络|外网|联网|外联|上网|在线检索|在线搜索)|"
+    r"(?:使用|访问|连接|请求|调用|进行|向)?(?:任何|外部的?)?(?:网络|外网|公网|互联网|联网|外联|上网|在线检索|在线搜索)|"
     r"(?:只|仅)(?:允许|使用|用|看|查看|检查|分析|审查|访问|读取|读查询|查询|限|在)?本地|"
     r"(?<![a-z])(?:private|confidential|internal[ -]only|non[ -]public|do not (?:access|use) (?:the )?(?:internet|network)|"
     r"no (?:internet|network|web)|offline|local[ -]only)(?![a-z])")
@@ -81,7 +89,7 @@ def design_intents(text):
         combined = re.search(r"(?:管理后台|管理系统|后台)(?:与|和|及|以及|、)(?:后端|接口|api|数据库)", clause)
         if BACKEND_OBJECT.search(target) and not (VISUAL_OBJECT.search(clause) or combined):
             continue
-        if re.search(r"(?:设计|规划|改版|美化).{0,12}(?:后台|管理系统)", clause):
+        if re.search(r"(?:设计|规划|改版|美化).{0,12}(?:后台|管理系统|仪表盘|看板)", clause):
             clause += " 界面设计"
         visual.append(clause)
     return " ".join(backend), " ".join(visual)
@@ -98,6 +106,7 @@ def engineering_intent(text):
                   r"\1sql", text)
     text = re.sub(r"(?:不(?:要|用|必|需要|做|涉及)?|无需|禁止|别)(?:再|做|进行|新增|编写|写|补充?|增加|运行|跑|修改|改)?"
                   r"(?:任何|新的?)?(?:(?:自动化|单元|集成|端到端|回归|e2e)?测试(?:用例)?|单测|调试|"
+                  r"(?:边界|异常|兼容性|并发)(?:测试|用例)|"
                   r"排查(?:报错|故障|异常|bug|根因)?|定位根因|(?:优化|分析|改写|写)sql|sql优化|设计索引|"
                   r"数据库迁移|表结构|慢查询)", " ", text)
     text = re.sub(r"(?<![a-z])(?:do not|don't|no) (?:write |add |run )?(?:unit |regression |integration )?"
@@ -111,6 +120,8 @@ def engineering_intent(text):
         text += " 设计数据库表"
     if re.search(r"(?:sql|sqlite|数据库)[^,。;.!?]{0,12}(?:执行计划|索引)", text):
         text += " 数据库工程"
+    if re.search(r"(?:补充?|编写|增加|设计)(?:一组|一些)?(?:边界|异常|兼容性|并发)(?:测试|用例)", text):
+        text += " 补测试"
     return text
 
 
@@ -121,6 +132,7 @@ def project_intents(text):
     identify = request
     if re.search(r"(?:接手|接管|梳理|摸清|熟悉|了解)[^,。;!?]{0,14}(?:项目|仓库|工程|代码库|技术栈|模块结构)"
                  r"|(?:识别|分析|查看|检查)[^,。;!?]{0,14}(?:技术栈|工程结构|项目结构|模块依赖|调用链)"
+                 r"|只读(?:分析|检查|了解)[^,。;!?]{0,12}(?<!原)(?<!参考)(?<!源)(?:项目|仓库|工程|代码库)"
                  r"|(?:分析|评估|梳理|查找)[^,。;!?]{0,18}调用方", request):
         identify += " 接手工程"
 
@@ -128,7 +140,9 @@ def project_intents(text):
     product = r"(?:项目|工程|应用|系统|工具|服务(?!器)|程序|网站|客户端|(?<![a-z])(?:app|cli)(?![a-z]))"
     create = re.sub(product + r"的?(?=单元测试|测试用例|文档|说明|配置文件|目录结构|开发计划|实施计划|建议|readme)",
                     " ", request)
+    create = create.replace("设计系统", "设计规范")
     if re.search(r"(?:新建|创建|搭建|初始化|从零开发|从头开发)[^,。;!?]{0,28}" + product +
+                 r"|(?:做|写|开发|实现)一(?:个|套|款)[^,。;!?]{0,16}(?:项目|应用|系统|网站|工具|客户端)"
                  r"|(?:实现|开发|做|写)[^,。;!?]{0,12}(?:同类|类似|相似)(?:的)?(?:项目|工程|系统|服务|工具|应用|程序)"
                  r"|\b(?:create|scaffold|bootstrap|build) (?:a |an |new ){1,2}[^,.;!?]{0,24}\b(?:project|app|cli|service)\b", create):
         create += " 创建独立工程"
@@ -137,12 +151,13 @@ def project_intents(text):
     plan_only = re.search(r"(?:只|仅)(?:需要?|要|给出?|做|提供)?(?:开发|实施|项目)?(?:计划|规划|方案)|\bplan only\b", scope)
     if plan_only and re.search(r"项目|工程|应用|开发|系统|程序|服务|工具|\b(?:project|app|cli|service)\b", text):
         planning += " 项目规划"
-    if re.search(r"(?:继续|接着|接续)(?:做|完成)(?:上次|昨天|之前|未完成)"
+    if re.search(r"继续项目开发|持续开发|(?:继续|接着|接续)(?:做|完成)(?:上次|昨天|之前|未完成)"
                  r"|(?:继续|接着|接续)(?:上次|昨天|之前|未完成)[^,。;!?]{0,16}(?:功能|项目|开发|工程|实现|工作)"
                  r"|(?:恢复|交接)[^,。;!?]{0,8}(?:开发|项目)?进度|拆解[^,。;!?]{0,10}开发任务", request):
         planning += " 项目规划"
     # A read-only reference can still be used to build a separate target.
     source = r"(?:原|参考|源)(?:项目|工程|目录|仓库|样例)"
+    scope = re.sub(r"(?:参考|参照|仿照|从|基于)只读的?[^,。;!?]{0,16}(?:样例|示例|项目|工程|仓库)", "", scope)
     scope = re.sub(r"(?:只读(?:分析|查看|的)?|不(?:要)?改动?)" + source + "|" + source + r"(?:保持)?只读"
                    r"|只读的?(?:样例|参考目录)|read[ -]only (?:reference|example)", "", scope)
     if (plan_only or re.search(r"只读|仅分析|只分析|不(?:要|用)?(?:写入|改动?|写代码|创建|新建|落地)"
@@ -151,12 +166,62 @@ def project_intents(text):
     return {"project-creation": create, "project-intelligence": identify, "project-planning": planning}
 
 
-def suggest(task, root=ROOT, *, offline=False):
-    rows = workflows(root)
+STACK_SKILLS = {"java-engineering", "rust-engineering", "python-engineering",
+                "javascript-typescript", "vue-engineering", "kotlin-engineering"}
+
+
+def specialist_inputs(text, rows, projects, names, stack):
+    """Keep product scope separate from code actions and inferred stack hints."""
+    practice = re.sub(r"(?:不改动?|不修改|保留)参考项目", " ", text)
+    practice = re.sub(r"(?:禁止|不用|不要|不做|无需|不需要)[^,。;!?但]{1,25}", " ", practice)
+    practice = re.sub(r"(?:只|仅)(?:改|修改|更新)[^,。;!?]{0,18}(?:文案|错别字|注释)", " ", practice)
+    inputs = {n: practice for n, cfg in names.items() if cfg.get("origin") == "personal"}
+    if re.search(r"(?:字段|接口|契约|配置|模块)[^,。;!?]{0,10}(?:变更|调整|改名|更名|重命名|删除)的?影响", practice):
+        inputs["change-impact-analysis"] = practice + " 变更影响"
+    if re.search(r"(?:继续|接着|接续)(?:做|完成)?(?:上次|昨天|之前|未完成)[^,。;!?]{0,16}"
+                 r"(?:功能|项目|开发|工程|实现|工作|任务)", practice):
+        inputs["project-continuity"] = practice + " 恢复开发"
+    if "依赖" in practice and re.search(r"(?:构建|发布|影响|执行|升级|改动|变更).{0,12}批次", practice):
+        inputs["multi-repo-delivery"] = practice + " 依赖图"
+    creation = next((r for r in rows if r["primary"] == "project-creation"), None)
+    creating = creation and all(contains(projects["project-creation"], g) for g in creation["match"])
+    if creating and re.search(r"(?:参考|参照|仿照|只读的?).{0,22}(?:工程|项目|样例|示例|仓库|系统|应用)", practice):
+        inputs["reference-project-development"] = practice + " 参考开发"
+
+    # Do not turn the language used by a reference into the target stack.
+    code = re.sub(r"(?:参考|参照|仿照|(?:从|基于)只读的?)(?:(?!新建|创建|搭建|开发|实现|使用|改用)[^,。;!?]){0,18}?"
+                  r"(?:项目|仓库|样例|示例|工程|应用|系统)",
+                  " ", practice)
+    if creating:
+        code += " 实现"
+    if (stack and (creating or not re.search(r"只读|仅分析|只分析|不写代码|计划|规划|方案|read[ -]only|plan only", text))
+            and re.search(r"实现|开发|编写|修复|排查|重构|优化|联调|编译|构建|debug|implement", code)):
+        if not any(contains(code, r["match"][0]) for r in rows if r["primary"] in STACK_SKILLS):
+            code += " 实现 " + " ".join(stack)
+    if re.search(r"(?:仅|只)(?:做|进行)?(?:代码审查|审查代码|评审代码|识别技术栈|读识别)", code):
+        code = ""
+    inputs.update(dict.fromkeys(STACK_SKILLS, code))
+    if contains(text, REVIEW) and not re.search("拆分|分拆|回退|提交到|冲突|分支合并", text):
+        inputs["git-delivery"] = ""
+    if not re.search(r"搜索|查找|查阅|查资料|检索|公开仓库|github\.com|搜寻", text):
+        inputs["agent-reach"] = re.sub(r"github actions(?![a-z0-9])", " ", text)
+    return inputs
+
+
+def suggest(task, root=ROOT, *, offline=False, stack=()):
     names = settings(root)
+    return select(task, workflows(root, config=names), names, offline=offline, stack=stack)
+
+
+def select(task, rows, names, *, offline=False, stack=()):
+    """Select from a single validated configuration, also used for batch evaluation."""
     # Preserve line breaks as clause separators before folding whitespace.
     task = normalize(";".join(task.splitlines()))
     offline = offline or bool(LOCAL_ONLY.search(task))
+    # Keep global access limits, but don't apply a copy-only instruction to independent work.
+    if contains(task, ["只改文案", "仅改文案"]) and "$" not in task:
+        clauses = re.split(r"[;。!?]|,?(?=另外|另行)", task)
+        task = ";".join(c for c in clauses if not contains(c, ["只改文案", "仅改文案"]))
     projects = project_intents(task)
     eligible = [r for r in rows if not contains(task, r.get("exclude", []))
                 and (r["primary"] != "project-creation" or projects["project-creation"])
@@ -168,8 +233,6 @@ def suggest(task, root=ROOT, *, offline=False):
             row = next((r for r in eligible if r["primary"] == name), None)
             if row:
                 selected.append(row)
-            elif not any(r["primary"] == name for r in rows) and not (offline and names[name].get("network") == "public"):
-                selected.append(dict(title="点名技能", primary=name, steps="核对入口和使用条件。"))
         return selected
 
     text = re.sub(r"后台(?=服务|进程|任务|作业|守护程序)", "后端", task)
@@ -181,15 +244,7 @@ def suggest(task, root=ROOT, *, offline=False):
     review = re.sub(r"(?:不要|不做|无需|不用|不)(?:审查|评审|审核)(?:前端|后端)?代码", "", text)
     candidates = {"backend-architecture": backend, "ui-ux-pro-max": visual, "open-code-review-delegate": review}
     candidates.update(projects)
-    practice = re.sub(r"(?:不改动?|不修改|保留)参考项目", " ", text)
-    if not re.search(r"搜索|查找|查阅|查资料|检索|公开仓库|github\.com|搜寻", text):
-        candidates["agent-reach"] = re.sub(r"github actions\b|github actions(?=[一-鿿])", " ", text)
-    if contains(text, REVIEW) and not re.search("拆分|分拆|回退|提交到|冲突|分支合并", text):
-        candidates["git-delivery"] = ""
-    practice = re.sub(r"(?:禁止|不用|不要|不做|无需|不需要)[^,。;!?但]{1,25}", " ", practice)
-    for name, info in names.items():
-        if info.get("origin") == "personal":
-            candidates.setdefault(name, practice)
+    candidates.update(specialist_inputs(text, eligible, projects, names, stack))
     engineering = engineering_intent(text)
     candidates.update(dict.fromkeys(("systematic-debugging", "automated-testing", "database-engineering"), engineering))
     matches = []
@@ -217,8 +272,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", nargs="?", help="仅输入脱敏短语，也可通过标准输入提供")
     parser.add_argument("--offline", action="store_true", help="禁止公开检索候选，包括点名技能")
+    parser.add_argument("--stack", action="append", type=normalize, default=[],
+                        choices=("java", "kotlin", "rust", "python", "py", "vue", "javascript", "typescript", "js", "ts"),
+                        help="已核实的目标模块技术栈，可重复。仅为未指定语言的实现工作补充线索")
+    parser.add_argument("--json", action="store_true", help="仅输出候选技能与相对入口，不回显请求")
     args = parser.parse_args()
-    matches = suggest(args.task if args.task is not None else sys.stdin.read(), offline=args.offline)
+    matches = suggest(args.task if args.task is not None else sys.stdin.read(), offline=args.offline, stack=args.stack)
+    if args.json:
+        print(json.dumps([{"name": r["primary"], "entry": f"skills/{r['primary']}/SKILL.md"}
+                          for r in matches], ensure_ascii=False))
+        return
     if not matches:
         print("未命中预设流程，按索引和实际任务判断。")
     for row in matches:

@@ -38,41 +38,12 @@
 
 ## 选择与协作
 
-先由 Codex 读完整请求，确认权限、交付对象与排除项，逐项选择主技能，再读入口。只在需要时加入协作技能，同一环节只执行一次。候选脚本仅用于交叉检查。离线或私有任务禁止公开检索，含点名技能，检查时使用 --offline。按原始需求验收实际结果。
+共 33 个入口。按交付对象选择主技能，逐项核对权限与排除项。只读、只要计划、不留存或仅审查时遵守对应边界。私有或离线任务禁止公开检索，包括点名技能。
 
-- 个人库维护 → manage-personal-skills。查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。 配合 open-code-review-delegate（改动脚本时审查差异，并补读 Markdown）。
-- 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。 配合 backend-architecture（涉及服务边界、数据一致性或接口契约变更时复核设计）。 配合 automated-testing（发现缺少回归断言时说明用例，获准补测试后再写入）。
-- 项目创建与参考开发 → project-creation。尊重指定技术栈，隔离参考目录并核对新目标。实现完整需求，分别验证构建、启动和业务行为。 配合 project-intelligence（有本地参考工程时先只读梳理）。 配合 reference-project-development（需要从参考实现提取行为和对照差异时使用）。 配合 project-planning（复杂需求分阶段验收，需要持续开发时交接进度）。 配合 automated-testing（新工程验证成功、失败和回归路径）。
-- 项目识别与接手 → project-intelligence。从清单和源码核对模块、入口、版本及测试线索，标注未知与扫描缺口。只读识别不运行项目。 配合 project-planning（接续长期项目时先核对任务和当前工作区）。 配合 backend-architecture（进一步设计服务边界和接口时协同）。
-- 项目规划与基础交接 → project-planning。按可验证的功能拆分依赖，继续开发先核对交接和实际代码。只要计划时仅回复方案。 配合 project-intelligence（现有项目依赖与入口不明确时只读检查）。 配合 project-creation（明确要求落地新工程时执行）。
-- 系统化调试 → systematic-debugging。用最小输入和正常对照定位首次偏差，逐项验证假设。只读时给证据和下一步。 配合 automated-testing（把已复现的条件固定为回归测试）。 配合 backend-architecture（涉及幂等、重试或跨服务一致性时核对边界）。 配合 database-engineering（涉及并发约束和查询计划时核对数据层）。
-- 自动化测试 → automated-testing。按风险选择测试层级，核对隔离条件，报告实际运行、失败、跳过和重试。只补测试时保留业务代码。 配合 systematic-debugging（测试失败需要定位原因时复现）。 配合 modern-web-guidance（浏览器交互和无障碍行为需要确认时核对）。
-- 数据库工程 → database-engineering。按方言和已有计划核对语义、索引代价、迁移与回滚。默认离线，不连库或执行 SQL。 配合 backend-architecture（存储选择、数据归属或事务边界发生变化时复核）。 配合 automated-testing（需要验证查询语义或迁移兼容性时准备隔离用例）。
-- UI 视觉设计 → ui-ux-pro-max。确认用户要操作的具体页面，区分默认、可切换和禁用主题，明确传入页面类型和主题，再核对实际布局与配色。 配合 modern-web-guidance（落地网页交互、响应式和无障碍时核对）。 配合 backend-architecture（全栈任务需要设计数据和接口时协同）。
-- 后端架构与 API → backend-architecture。根据交付对象判断架构与接口任务。提到管理后台不代表要画页面，调用已有接口也可能同时需要新架构。只要求设计时不执行变更。 配合 database-engineering（需要具体表结构、约束、索引、SQL 或迁移方案时协同）。 配合 automated-testing（需要验证接口契约和幂等行为时补充测试）。 配合 open-code-review-delegate（有本地实现差异且需要审查时按范围复核）。
-- 前端开发 → modern-web-guidance。查本地指南，按项目规范实现，验证交互和兼容性。 配合 ui-ux-pro-max（需要新视觉方案或调整设计系统时先确定视觉规范）。 配合 automated-testing（需要浏览器回归用例时选择关键用户路径）。 配合 open-code-review-delegate（完整功能、重构或高风险改动交付前复核）。
-- 公开仓库与讨论 → agent-reach。用户限制联网或涉及私有资料时跳过公开检索，即使点名也遵守限制。其余情况按需使用，核对来源和分页。 配合 manage-personal-skills（明确要求接入个人库时先查重和评估权限）。 配合 open-code-review-delegate（需要审查且有本地差异时使用）。
-- 按计划上课 → study-by-date。根据已有计划和指定日期选课，独立练习后按原题号反馈。
-- 有线排查 → windows-ethernet-check。保留现有联网方式，区分物理网卡，在同一路径上复测。
-- 参考项目分析与开发 → reference-project-development。从可观察行为提取验收场景，分清来源和目标，区分刻意变化和偏差。 配合 project-intelligence（阅读本地参考工程）。 配合 project-creation（在独立目录落地）。 配合 automated-testing（把对照样例固定为回归）。
-- 跨会话恢复开发 → project-continuity。复核工作区、分支和关键文件，保护已有改动，从可重现的结果续做。 配合 project-planning（对照后续任务与验收条件）。 配合 project-intelligence（只读确认模块和实际入口）。
-- 变更影响分析 → change-impact-analysis。按契约追踪生产者与消费者，修改后用真实差异查漏并验证兼容性。 配合 project-intelligence（核实真实入口和调用链）。 配合 database-engineering（判断迁移和回退）。 配合 automated-testing（新增能捕获遗漏的回归用例）。
-- Java 工程开发 → java-engineering。对齐 Java 工具链和模块，验证事务代理、并发写入和实际服务行为。 配合 backend-architecture（审视服务边界与契约）。 配合 database-engineering（核对数据库约束、锁和执行计划）。 配合 automated-testing（验证真实事务和错误回滚）。
-- Rust 与 Cargo 开发 → rust-engineering。核实 Cargo 成员、特性和所有权边界，验证失败、取消与资源释放。 配合 systematic-debugging（复现挂起、吞吐或内存回归）。 配合 automated-testing（覆盖错误分支和并发交错）。
-- Python 应用与服务 → python-engineering。确认解释器及依赖边界，隔离业务逻辑，复验异步异常与接口契约。 配合 automated-testing（测试参数化边界、依赖替身和真实入口）。 配合 backend-architecture（核查接口模型和并发一致性）。
-- JavaScript 与 TypeScript 工程 → javascript-typescript。核对执行宿主和模块解析，校验外部输入，分别检查类型与运行时行为。 配合 modern-web-guidance（涉及浏览器兼容与交互时）。 配合 automated-testing（覆盖取消、乱序和构建产物）。
-- Vue 应用开发 → vue-engineering。沿用现有 Vue 版本，梳理组件与状态所有权，验证路由、交互和构建。 配合 javascript-typescript（处理类型、异步和模块边界）。 配合 modern-web-guidance（核对原生语义、键盘与浏览器行为）。 配合 ui-ux-pro-max（设计视觉层级与交互反馈）。
-- Kotlin 与协程开发 → kotlin-engineering。区分 JVM 和 Android 目标，按协程归属验证取消、状态恢复与构建。 配合 java-engineering（仅在 JVM 互操作、共享服务或工具链相关时）。 配合 automated-testing（对照单元、设备与恢复测试）。
-- 跨语言契约与联调 → contract-integration。对照真实请求、响应和错误契约，在旧新版本组合中复验消费行为。 配合 change-impact-analysis（追踪上下游和迁移顺序）。 配合 backend-architecture（处理契约设计分歧）。 配合 automated-testing（把真实边界样本转成回归）。
-- Git 变更与版本管理 → git-delivery。核对工作区和提交边界，保护原有暂存内容，验证变更和回退路径。 配合 open-code-review-delegate（提交前按实际差异审查）。 配合 project-continuity（遇到历史记录与工作区冲突）。
-- 持续集成与发布 → delivery-pipeline。拆分构建、测试和发布权限，追踪同一工件并验证失败停止与回退。 配合 git-delivery（核对来源提交和发布范围）。 配合 automated-testing（设计失败可见的验证任务）。
-- 容器与 Linux 部署 → container-linux。核对镜像、服务依赖、权限和卷，分开验证配置、启动、健康和恢复。 配合 delivery-pipeline（构建和晋级镜像）。 配合 secure-development（检查凭据与运行权限）。
-- 应用安全与权限设计 → secure-development。按主体、对象、动作核实授权，验证拒绝时无副作用并保护敏感数据。 配合 automated-testing（隔离环境覆盖允许与拒绝）。 配合 open-code-review-delegate（复核权限变更的代码差异）。
-- 性能测量与优化 → performance-engineering。固定负载与正确性条件，复测尾延迟、吞吐、错误率及资源代价。 配合 systematic-debugging（定位性能退化的首次差异）。 配合 database-engineering（核对查询与锁等待）。
-- 服务可观测性 → service-observability。从关键用户路径定义指标和追踪，验证故障、告警恢复及脱敏字段。 配合 performance-engineering（分析延迟或饱和）。 配合 secure-development（核查遥测中的敏感数据）。
-- 分布式系统与消息一致性 → distributed-systems。明确数据归属和失败窗口，以重复、乱序和崩溃重放核对最终副作用。 配合 backend-architecture（确定服务边界、权威数据源与业务约束）。 配合 database-engineering（设计唯一约束和收发件箱事务）。 配合 service-observability（设置积压、失效和恢复观测）。
-- 多仓库与多模块协同 → multi-repo-delivery。核实依赖图和消费版本，计算变更传播、可并行批次与受阻节点。 配合 project-intelligence（逐仓定位清单、模块和构建入口）。 配合 contract-integration（检查版本组合）。 配合 git-delivery（各仓库独立提交与回退）。
-- 旧系统迁移与架构演进 → architecture-evolution。先固定旧行为，拆分可逆迁移步骤，用对账、回退与退役标准控制切换。 配合 change-impact-analysis（核查外部消费者和数据依赖）。 配合 contract-integration（验证兼容窗口）。 配合 delivery-pipeline（设计灰度、停止和恢复流程）。
+- 先读主技能，再按需读协作入口和相关章节。避免沿交叉引用递归加载。相同环节只做一次。
+- 续做先核对工作区和交接。参考开发先核实证据与未知项。新建工程确认独立目标。变更前后核对消费者。
+- 以目标模块的技术栈选择语言技能。按需补充架构、UI、数据库、测试与审查。构建、验证和实际发布分别报告。
+- [协作条件](config/workflows.yaml)按任务查阅。用脱敏短语运行 scripts/route.py，按需用 --offline、--stack 和 --json。工具只预览候选，最终以完整需求为准。
 
 交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
 使用统计已关闭，无需记录。

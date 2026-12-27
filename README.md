@@ -1,5 +1,24 @@
 # 我的 Codex 技能库
 
+当前为 **v3.0.0**。共 33 个个人技能，每个技能有独立入口和一条主流程。完整清单见[个人技能索引](INDEX.md)。从 v2.5.0 开始的实际演练、已修复的问题和未覆盖环境见[版本评审](REVIEW-v3.md)。
+
+## 如何开始一项工作
+
+在目标项目中直接描述任务即可。说清需要交付的结果、参考对象、目标技术栈和限制。下面三种请求可以分别使用。
+
+- **接手**　“只读接手这个仓库，找出下单入口、构建命令和库存扣减调用链。把库存字段更名的影响列到消费者和回归用例。”
+- **新建**　“参考只读 Java 样例的入库、出库行为，在空目录用 Rust 和 Vue、TS 创建同类项目。先跑通一条业务链，给出差异和启动方法。”
+- **续做**　“按交接继续开发低库存提醒。先检查分支和我改过的文件，保留本地改动，补边界测试并更新项目内进度。”
+
+| 需要处理的环节 | 对应能力 |
+|---|---|
+| 项目理解和推进 | 识别、创建、规划、参考对照、跨会话恢复、影响分析 |
+| 语言及联调 | Java、Rust、Python、JS 与 TS 共用入口、Vue、Kotlin、跨端契约 |
+| 设计和质量 | UI、现代 Web、后端架构、数据库、调试、自动化测试、代码审查 |
+| 交付和运行 | Git、CI/CD、Docker 与 Linux、应用安全、性能、可观测性 |
+| 复杂工程 | 分布式一致性、多仓库与多模块协同、旧系统迁移 |
+| 其他 | 个人库维护、公开资料检索、按日期学习、有线网络排查 |
+
 ## 维护入口
 
 在库根目录执行，使用带 PyYAML 的 Python 3.11+。本机可用 `.\.runtime\reach\Scripts\python.exe` 代替 `py -3`。当前版本见 [VERSION](VERSION)。
@@ -8,6 +27,7 @@
 py -3 -X utf8 scripts\doctor.py
 py -3 -X utf8 scripts\doctor.py --review
 py -3 -X utf8 scripts\doctor.py --discovery
+py -3 -X utf8 scripts\evaluate.py --json
 py -3 -X utf8 scripts\run-tests.py
 ```
 
@@ -34,7 +54,7 @@ py -3 -X utf8 scripts\review_coverage.py --from HEAD~1 --to HEAD
 
 ## 技能选择与协作
 
-索引从[协作流程](config/workflows.yaml)生成主技能、操作顺序和可选的协作条件。先按用户点名、任务目标和限制判断，再读对应入口。评估公开仓库时只查资料，要求接入时再检查库内重复项和工具权限。开发前端功能时先查指南，完成实现和验证后再审查差异。
+索引列出入口和选择原则。按需查看[协作流程](config/workflows.yaml)中的操作顺序和协作条件。先按用户点名、任务目标和限制判断，再读对应入口。评估公开仓库时只查资料，要求接入时再检查库内重复项和工具权限。开发前端功能时先查指南，完成实现和验证后再审查差异。
 
 在库根目录可用脱敏短语预览规则。命令只显示候选，不能识别所有否定语义，也不会安装工具、联网或执行技能。命令行可能被终端保存到历史记录，请勿输入原始对话或项目资料。
 
@@ -47,8 +67,11 @@ py -3 -X utf8 scripts\review_coverage.py --from HEAD~1 --to HEAD
 ```powershell
 py -3 -X utf8 scripts\route.py '实现一个支持键盘操作的弹窗'
 py -3 -X utf8 scripts\route.py '检查以太网协商速率'
+py -3 -X utf8 scripts\route.py --offline --stack vue --stack ts --json '按上次交接记录继续开发库存功能'
 py -3 -X utf8 scripts\usage.py --show
 ```
+
+`--stack` 仅填已核实的目标技术栈，可重复传入。实现任务已明确语言时以任务为准。`--json` 只返回技能名和相对入口。`evaluate.py` 核验固定场景的命中、排除、点名和组合顺序。新增技能时同步[单项场景](tests/scenarios.yaml)与[组合场景](tests/combinations.yaml)，再用独立输入验证实际行为。
 
 **使用统计默认关闭。** 要启用时，将 [权限配置](config/policies.yaml) 中的 `maintenance.statistics` 改为 `true`，重新生成索引并体检。关闭时改回 `false` 并刷新索引。开启后按照索引提示，在任务结束时按每个实际使用的技能计一次。没有后台监控，跨项目不可写、用户要求只读或不留存时跳过，因此统计可能不完整。
 
@@ -56,16 +79,18 @@ py -3 -X utf8 scripts\usage.py --show
 
 ## 接手、创建和持续开发
 
-v2.5.0 共有 14 个个人技能。以下三个入口可单独使用，也可与架构、UI、数据库、测试和审查组合使用。
+按当前任务选用以下入口。项目技术栈按模块分别核对，按需补充具体语言、架构、UI、数据库、测试和审查。
 
 | 可以这样提问 | 交付与边界 |
 |---|---|
 | [$project-intelligence](skills/project-intelligence/SKILL.md) 只读接手这个仓库，梳理模块和下单调用链 | 按模块列出技术栈、入口、测试和证据。静态识别不执行项目脚本，调用链需要再核对源码 |
 | [$project-creation](skills/project-creation/SKILL.md) 参考这个本地样例，用 Python 在另一个目录实现同类工具，补测试和运行说明 | 只读参考，检查目标，独立实现并对照业务行为。也可从空目录开始，无需参考工程 |
 | [$project-planning](skills/project-planning/SKILL.md) 为库存系统制定分阶段实施计划，先不改代码 | 列出依赖、责任分工、可观察结果、失败条件和验证方法。只要方案时不写文件 |
-| [$project-planning](skills/project-planning/SKILL.md) 按上次交接继续开发，保留当前改动 | 核对实际文件与进度，按最新要求实现、回归并更新交接 |
+| [$reference-project-development](skills/reference-project-development/SKILL.md) 对照两个项目的业务行为 | 分出一致、差异和未知项。对照脚本只报告场景编号 |
+| [$project-continuity](skills/project-continuity/SKILL.md) 按上次交接继续开发，保留当前改动 | 核对实际文件与进度，按最新要求实现、回归并更新交接 |
+| [$change-impact-analysis](skills/change-impact-analysis/SKILL.md) 改字段前检查受影响范围 | 找直接与间接消费者、兼容期、验证命令和回退条件 |
 
-首批识别覆盖 Java、Kotlin、Rust、Python、Vue、JavaScript 和 TypeScript。已有工程沿用原栈，新项目以用户要求为先。只读脚本需要 Python 3.11+。在库根可用以下命令单独检查，参数使用真实目录路径。
+识别覆盖 Java、Kotlin、Rust、Python、Vue、JavaScript 和 TypeScript。已有工程沿用原栈，新项目以用户要求为先。只读脚本需要 Python 3.11+。在库根可用以下命令单独检查，参数使用真实目录路径。
 
 ```powershell
 py -3 -I -B -X utf8 skills\project-intelligence\scripts\inspect_project.py $project

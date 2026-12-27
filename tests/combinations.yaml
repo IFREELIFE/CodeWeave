@@ -1,0 +1,87 @@
+# Exact ordered candidates. These public examples are never sent to a search service.
+- task: "用 Java、Vue、TypeScript 创建库存管理系统"
+  expect: [project-creation, java-engineering, javascript-typescript, vue-engineering]
+- task: "参考 Java 项目，用 Rust 开发同类工具"
+  expect: [project-creation, reference-project-development, rust-engineering]
+- task: "只读对比参考项目和现有实现的功能差异"
+  expect: [reference-project-development]
+- task: "分支切换后核对交接记录是否过期"
+  expect: [project-continuity]
+- task: "库存字段从 qty 改为 available，列出影响范围和回归计划"
+  expect: [change-impact-analysis]
+- task: "不要做压测，但请设计监控指标"
+  expect: [service-observability]
+- task: "给项目加 CI，Docker 打包后发布到 Linux"
+  expect: [delivery-pipeline, container-linux]
+- task: "只读检查 GitHub Actions 流水线配置"
+  expect: [delivery-pipeline]
+- task: "只改这个 Vue 组件的文案"
+  expect: []
+- task: "评估多仓库兼容迁移"
+  expect: [multi-repo-delivery, architecture-evolution]
+- task: "按上次交接记录继续开发库存功能"
+  stack: [vue, ts]
+  expect: [project-planning, project-continuity, javascript-typescript, vue-engineering]
+- task: "实现批量导入"
+  stack: [java]
+  expect: [java-engineering]
+- task: "用 Kotlin 实现客户端"
+  stack: [java]
+  expect: [kotlin-engineering]
+- task: "只读识别技术栈，不写代码"
+  stack: [java, vue]
+  expect: [project-intelligence]
+- task: "$agent-reach $project-planning 私有仓库"
+  expect: [project-planning]
+- task: "$project-creation 只给计划"
+  expect: []
+- task: "$agent-reach $rust-engineering $rust-engineering"
+  offline: true
+  expect: [rust-engineering]
+- task: "上次库存迁移已中断，从中断处继续，分析变更影响"
+  expect: [project-continuity, change-impact-analysis]
+- task: "按已有复习计划上课"
+  stack: [python]
+  expect: [study-by-date]
+- task: "审查 Git 提交中的代码差异"
+  expect: [open-code-review-delegate]
+- task: "参考 Java 工程的出库行为，在空目录新建 Rust 项目。"
+  expect: [project-creation, reference-project-development, rust-engineering]
+- task: "参考 Java 工程的出库行为，在空目录新建项目。"
+  stack: [rust]
+  expect: [project-creation, reference-project-development, rust-engineering]
+- task: "新建项目。"
+  stack: [rust]
+  expect: [project-creation, rust-engineering]
+- task: "只改文案，把标题改为库存。\n另外给订单服务补单元测试。"
+  expect: [automated-testing]
+- task: "禁止使用公网，只改文案。\n另外查 GitHub 上的公开仓库。"
+  expect: []
+- task: "继续昨天未完成的功能，修复导入超时。"
+  expect: [project-planning, project-continuity]
+- task: "客户端和结算依赖库存模块，列出最小影响范围和构建批次"
+  expect: [change-impact-analysis, multi-repo-delivery]
+- task: "请用 $agent-reach 看 GitHub；禁止使用公网。"
+  expect: []
+- task: "$agent-reach 查 GitHub 全程断网"
+  expect: []
+- task: "参考只读的 Java 样例，用 Python 新建同类项目"
+  expect: [project-creation, reference-project-development, python-engineering]
+- task: "用 py 新建订单服务"
+  expect: [project-creation, python-engineering]
+- task: "用 Python、Rust 和 Vue3 做一个库存管理系统"
+  expect: [project-creation, rust-engineering, python-engineering, vue-engineering]
+- task: "只读分析这个 Rust 项目，评估重构影响"
+  expect: [project-intelligence, change-impact-analysis, rust-engineering]
+- task: "给中文订单后台做一套统一的视觉设计系统"
+  expect: [ui-ux-pro-max]
+- task: "只读分析原项目，另在新目录创建类似应用"
+  expect: [project-creation, reference-project-development]
+- task: "只读接手这个仓库，找出下单入口、构建命令和库存扣减调用链。把库存字段更名的影响列到消费者和回归用例。"
+  expect: [project-intelligence, change-impact-analysis]
+- task: "参考只读 Java 样例的入库、出库行为，在空目录用 Rust 和 Vue、TS 创建同类项目。先跑通一条业务链，给出差异和启动方法。"
+  expect: [project-creation, reference-project-development, rust-engineering, javascript-typescript, vue-engineering]
+- task: "按交接继续开发低库存提醒。先检查分支和我改过的文件，保留本地改动，补边界测试并更新项目内进度。"
+  expect: [project-planning, automated-testing, project-continuity]
+- task: "不补边界测试，只分析接口更名的影响"
+  expect: [change-impact-analysis]

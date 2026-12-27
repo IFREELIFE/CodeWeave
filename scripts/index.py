@@ -33,11 +33,16 @@ def catalog(root):
             raise ValueError(f"{entry} 描述缺失、未完成、过长或含尖括号")
         lines.append(f"- [{name}](skills/{name}/SKILL.md) — {' '.join(desc.split())}")
     if (root / "config/manifest.yaml").exists():
-        from route import describe, workflows
+        from route import workflows
         from usage import enabled, OUTCOMES
+        rows = workflows(root)
         lines += ["", "## 选择与协作", "",
-                  "先由 Codex 读完整请求，确认权限、交付对象与排除项，逐项选择主技能，再读入口。只在需要时加入协作技能，同一环节只执行一次。候选脚本仅用于交叉检查。离线或私有任务禁止公开检索，含点名技能，检查时使用 --offline。按原始需求验收实际结果。", ""]
-        lines.extend("- " + describe(row) for row in workflows(root))
+                  f"共 {len(rows)} 个入口。按交付对象选择主技能，逐项核对权限与排除项。只读、只要计划、不留存或仅审查时遵守对应边界。私有或离线任务禁止公开检索，包括点名技能。",
+                  "",
+                  "- 先读主技能，再按需读协作入口和相关章节。避免沿交叉引用递归加载。相同环节只做一次。",
+                  "- 续做先核对工作区和交接。参考开发先核实证据与未知项。新建工程确认独立目标。变更前后核对消费者。",
+                  "- 以目标模块的技术栈选择语言技能。按需补充架构、UI、数据库、测试与审查。构建、验证和实际发布分别报告。",
+                  "- [协作条件](config/workflows.yaml)按任务查阅。用脱敏短语运行 scripts/route.py，按需用 --offline、--stack 和 --json。工具只预览候选，最终以完整需求为准。"]
         lines += ["", "交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。"]
         if enabled(root):
             lines.append("允许留存且可写时，每项实际使用的个人技能按本任务最终结果计一次。运行库内 "

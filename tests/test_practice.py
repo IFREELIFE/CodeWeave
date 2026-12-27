@@ -1,6 +1,7 @@
 """Acceptance scenarios for personal engineering skills."""
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -8,22 +9,52 @@ import unittest
 
 import yaml
 
-from doctor import ROOT, practice_check
-from route import suggest
+from doctor import ROOT, evaluation_check, manifest, practice_check
+from evaluate import evaluate
+from route import suggest, workflows
 
 
 class Selection(unittest.TestCase):
+    def test_combined_and_drift(self):
+        result = evaluate()
+        self.assertEqual(result["passed"], result["total"], result["failures"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for item in ("config/manifest.yaml", "config/workflows.yaml", "tests/scenarios.yaml"):
+                (root / item).parent.mkdir(exist_ok=True)
+                shutil.copyfile(ROOT / item, root / item)
+            (root / "tests/combinations.yaml").write_text("- task: '$project-creation'\n  expect: []\n")
+            with self.assertRaisesRegex(ValueError, "combined"):
+                evaluation_check(root)
+            path = root / "config/workflows.yaml"
+            path.write_bytes(path.read_bytes() + b"\n" + path.read_bytes())
+            with self.assertRaisesRegex(ValueError, "流程重名"):
+                workflows(root)
+
+    def test_cli_hints(self):
+        args = [sys.executable, "-B", "-X", "utf8", ROOT / "scripts/route.py",
+                "--json", "--stack", "Vue", "--stack", "TS", "--offline"]
+        p = subprocess.run(args, input="实现 SAMPLE_TASK 导入", capture_output=True,
+                           check=True, encoding="utf8", timeout=15)
+        self.assertNotIn("SAMPLE_TASK", p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout), [dict(name=n, entry=f"skills/{n}/SKILL.md")
+                                               for n in ("javascript-typescript", "vue-engineering")])
+
     def test_inventory(self):
         data = yaml.safe_load((ROOT / "tests/scenarios.yaml").read_text(encoding="utf8"))
-        self.assertEqual(set(data), practice_check())
+        self.assertEqual(set(data), set(manifest(ROOT)))
+        self.assertTrue(practice_check() <= set(data))
         for name, rows in data.items():
             for label, expected in (("include", True), ("exclude", False)):
                 self.assertGreaterEqual(len(rows[label]), 2)
                 for task in rows[label]:
                     with self.subTest(name=name, task=task):
-                        actual = [row["primary"] for row in suggest(task, offline=True)]
+                        actual = [row["primary"] for row in suggest(task, offline=name != "agent-reach")]
                         self.assertEqual(name in actual, expected, actual)
-                        self.assertNotIn("agent-reach", actual)
+                        if name != "agent-reach":
+                            self.assertNotIn("agent-reach", actual)
+                        else:
+                            self.assertNotIn("agent-reach", [r["primary"] for r in suggest(task, offline=True)])
                         self.assertEqual(len(set(actual)), len(actual))
             self.assertEqual([r["primary"] for r in suggest("$" + name)], [name])
 

@@ -117,7 +117,7 @@
     project-creation: 在独立目录落地。
     automated-testing: 把对照样例固定为回归。
 - title: 跨会话恢复开发
-  match: [[交接记录, 核对交接, 恢复开发, 中断处继续, 恢复上次, 按交接, 跨会话, 续做项目, 接着做上次, 继续上次, handoff.md, resume work, resume from]]
+  match: [[交接记录, 继续项目开发, 分支切换后, 核对交接, 恢复开发, 中断处继续, 恢复上次, 按交接, 跨会话, 续做项目, 接着做上次, 继续上次, handoff.md, resume work, resume from]]
   exclude: [只改文案, 仅改文案]
   primary: project-continuity
   steps: 复核工作区、分支和关键文件，保护已有改动，从可重现的结果续做。
@@ -125,7 +125,7 @@
     project-planning: 对照后续任务与验收条件。
     project-intelligence: 只读确认模块和实际入口。
 - title: 变更影响分析
-  match: [[影响范围, 变更影响, 修改影响, 受影响的, 影响分析, 评估调用方, 影响哪些, 兼容性评估, 波及哪些, impact analysis, blast radius]]
+  match: [[影响范围, 变更影响, 修改影响, 重构影响, 提交影响, 受影响的, 影响分析, 评估调用方, 影响哪些, 兼容性评估, 波及哪些, impact analysis, blast radius]]
   exclude: [只改文案, 仅改文案]
   primary: change-impact-analysis
   steps: 按契约追踪生产者与消费者，修改后用真实差异查漏并验证兼容性。
@@ -143,7 +143,7 @@
     database-engineering: 核对数据库约束、锁和执行计划。
     automated-testing: 验证真实事务和错误回滚。
 - title: Rust 与 Cargo 开发
-  match: [[rust, cargo, tokio, clippy, rustc, 借用检查器], [实现, 构建, 编译, 排查, 重构, 优化, 修复, 生命周期, 借用, 所有权, 异步, 并发, 取消, 性能, 依赖, 特性, implement, build, debug]]
+  match: [[rust, cargo, tokio, clippy, rustc, 借用检查器], [实现, 开发, 构建, 编译, 排查, 重构, 优化, 修复, 生命周期, 借用, 所有权, 异步, 并发, 取消, 性能, 依赖, 特性, implement, build, debug]]
   exclude: [只改文案, 仅改文案]
   primary: rust-engineering
   steps: 核实 Cargo 成员、特性和所有权边界，验证失败、取消与资源释放。
@@ -151,7 +151,7 @@
     systematic-debugging: 复现挂起、吞吐或内存回归。
     automated-testing: 覆盖错误分支和并发交错。
 - title: Python 应用与服务
-  match: [[python, fastapi, asyncio, pydantic, pyproject.toml, pytest], [开发, 实现, 写一个, 打包, 构建, 异步, 排查, 重构, 并发, 类型, 优化, 修复, 服务端, implement, build, debug]]
+  match: [[python, py, fastapi, asyncio, pydantic, pyproject.toml, pytest], [开发, 实现, 写一个, 打包, 构建, 异步, 排查, 重构, 并发, 类型, 优化, 修复, 服务端, implement, build, debug]]
   exclude: [只改文案, 仅改文案]
   primary: python-engineering
   steps: 确认解释器及依赖边界，隔离业务逻辑，复验异步异常与接口契约。
@@ -201,7 +201,7 @@
     open-code-review-delegate: 提交前按实际差异审查。
     project-continuity: 遇到历史记录与工作区冲突。
 - title: 持续集成与发布
-  match: [[ci/cd, ci 流水线, 持续集成, 发布流水线, github actions, 流水线配置, 流水线失败, 蓝绿发布, 灰度发布, canary rollout]]
+  match: [[ci/cd, ci 流水线, 加ci, 配置ci, 持续集成, 发布流水线, github actions, 流水线配置, 流水线失败, 蓝绿发布, 灰度发布, canary rollout]]
   exclude: [只改文案, 仅改文案]
   primary: delivery-pipeline
   steps: 拆分构建、测试和发布权限，追踪同一工件并验证失败停止与回退。
@@ -209,7 +209,7 @@
     git-delivery: 核对来源提交和发布范围。
     automated-testing: 设计失败可见的验证任务。
 - title: 容器与 Linux 部署
-  match: [[dockerfile, docker compose, docker-compose, 容器化, 容器部署, 多阶段构建, systemd, nginx, linux 部署, 部署到 linux, 容器启动, compose.yaml]]
+  match: [[dockerfile, docker 构建, docker 打包, docker 部署, 发布到 linux, docker compose, docker-compose, 容器化, 容器部署, 多阶段构建, systemd, nginx, linux 部署, 部署到 linux, 容器启动, compose.yaml]]
   exclude: [只改文案, 仅改文案]
   primary: container-linux
   steps: 核对镜像、服务依赖、权限和卷，分开验证配置、启动、健康和恢复。
@@ -259,7 +259,7 @@
     contract-integration: 检查版本组合。
     git-delivery: 各仓库独立提交与回退。
 - title: 旧系统迁移与架构演进
-  match: [[旧系统迁移, 老系统迁移, 遗留系统, 架构演进, 大规模重构, 技术债, 架构决策记录, 渐进替换, 渐进式迁移, 逐步替换, 系统现代化, 新旧切换, 影子流量, strangler fig, legacy modernization]]
+  match: [[旧系统迁移, 老系统迁移, 遗留系统, 架构演进, 兼容迁移, 大规模重构, 技术债, 架构决策记录, 渐进替换, 渐进式迁移, 逐步替换, 系统现代化, 新旧切换, 影子流量, strangler fig, legacy modernization]]
   exclude: [只改文案, 仅改文案]
   primary: architecture-evolution
   steps: 先固定旧行为，拆分可逆迁移步骤，用对账、回退与退役标准控制切换。

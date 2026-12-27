@@ -62,7 +62,8 @@ def review_files(root):
         files.extend((root / folder).rglob("*"))
     return sorted(f.relative_to(root).as_posix() for f in files
                   if f.is_file() and (f.name in ("VERSION", ".gitattributes", ".gitignore") or
-                                      f.suffix in {".md", ".py", ".mjs", ".yaml", ".ps1", ".sha256"}))
+                                      f.suffix in {".md", ".py", ".mjs", ".yaml", ".ps1", ".sha256", ".ts",
+                                                   ".vue", ".rs", ".kt", ".java", ".toml", ".json", ".lock"}))
 
 
 def check_index():
@@ -240,6 +241,14 @@ def design_check():
     return design["typography"]["body"]
 
 
+def evaluation_check(root=ROOT):
+    from evaluate import evaluate
+    result = evaluate(root)
+    if result["failures"]:
+        raise ValueError(f"候选不符合预期 {result['failures'][:2]}")
+    return f"{result['passed']}/{result['total']}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--discovery", action="store_true")
@@ -254,6 +263,7 @@ def main():
               ("调试、测试与数据库", reference_check),
               ("项目识别、创建与规划", project_check),
               ("本地工程技能", lambda: len(practice_check())),
+              ("技能候选评估", evaluation_check),
               ("委托审查与公开检索", lambda: runpy.run_path(str(ROOT / "scripts/check-tools.py"))["check_tools"]())]
     if args.discovery:
         checks.append(("库外 Codex 发现", discovery))

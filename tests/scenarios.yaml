@@ -1,3 +1,45 @@
+agent-reach:
+  include: [核对公开 GitHub Issue, 查看 V2EX 讨论]
+  exclude: [读取私有 GitHub 仓库, 本地 GitHub Actions 流水线配置]
+automated-testing:
+  include: [补单元测试, 制定测试策略]
+  exclude: [只运行现有测试, 测试网速]
+backend-architecture:
+  include: [设计系统架构, 设计 API 契约]
+  exclude: [修改登录页配色, 只调用现有接口]
+database-engineering:
+  include: [分析慢 SQL, 设计数据库表]
+  exclude: [数据库选型, 设计登录页面]
+manage-personal-skills:
+  include: [审查技能库, 更新个人技能索引]
+  exclude: [做一份课程表, 审查提交]
+modern-web-guidance:
+  include: [实现响应式布局, 编写弹窗的键盘焦点逻辑]
+  exclude: [配置构建缓存, 后端接口设计]
+open-code-review-delegate:
+  include: [评审 Git 提交, 审查代码差异]
+  exclude: [评审界面配色, 规划开发任务]
+project-creation:
+  include: [创建独立工程, 新建一个可运行的命令行工具]
+  exclude: [只读分析项目结构, 创建项目只要计划]
+project-intelligence:
+  include: [接手混合仓库, 分析项目结构]
+  exclude: [用 Rust 新建一个工具, 只改 README]
+project-planning:
+  include: [制定分阶段实施计划, 继续项目开发]
+  exclude: [调整上课节奏, 创建技能]
+study-by-date:
+  include: [按复习计划上课, 上今天的课]
+  exclude: [今天几号, 检查工程迁移进度]
+systematic-debugging:
+  include: [定位程序报错, 排查偶发失败]
+  exclude: [只补单测, 测试网速]
+ui-ux-pro-max:
+  include: [设计后台管理界面, 设计仪表盘配色]
+  exclude: [设计后台服务, 审核 SQL]
+windows-ethernet-check:
+  include: [以太网未识别, 网口间歇断连]
+  exclude: [纯 Wi-Fi 连接, 排查网页接口]
 reference-project-development:
   include: [只读对比参考项目和现有实现的功能差异, 按参考截图整理可观察行为, 跨栈重写命令行应用]
   exclude: [查找项目文档, 修正一个库存字段]
@@ -20,8 +62,8 @@ javascript-typescript:
   include: [修复 TypeScript 类型错误, 实现 Node.js 异步模块, 重构 JS 数据校验]
   exclude: [只改 JS 注释, TS 是什么]
 vue-engineering:
-  include: [实现 Vue 组件, 修复 Pinia 状态丢失, Vue Router 路由守卫]
-  exclude: [只识别 Vue 技术栈, 用 Java、Vue、TS 新建进销存系统]
+  include: [实现 Vue 组件, 修复 Pinia 状态丢失, Vue Router 路由守卫, 用 Java、Vue、TS 新建进销存系统]
+  exclude: [只识别 Vue 技术栈, 只改一个 Vue 组件的文案]
 kotlin-engineering:
   include: [实现 Kotlin 协程库存服务, 修复 Android 生命周期问题, 排查 StateFlow 订阅重复]
   exclude: [Gradle Kotlin DSL 是什么, 识别 Kotlin 模块]

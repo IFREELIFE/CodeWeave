@@ -60,6 +60,16 @@ class Continuity(unittest.TestCase):
         self.assertTrue(self.scan()["conflicts"])
         self.assertEqual(self.source.read_bytes(), before)
 
+    def test_files_only(self):
+        (self.root / ".git").write_text("not a git file")
+        cmd = [sys.executable, "-I", "-B", CLI, self.root, "main.py", "--files-only"]
+        previous = self.root / "base.json"
+        previous.write_bytes(subprocess.check_output(cmd, timeout=10))
+        data = json.loads(previous.read_bytes())
+        self.assertTrue(all(data[k] is None for k in ("head", "branch", "conflicts", "status")))
+        out = subprocess.check_output([*cmd, "--previous", previous], timeout=10)
+        self.assertEqual(json.loads(out), {"changes": [], "conflicts": None})
+
     def test_cli_readonly(self):
         cmd = [sys.executable, "-I", "-B", CLI, self.root, "main.py"]
         previous = self.root / "base.json"

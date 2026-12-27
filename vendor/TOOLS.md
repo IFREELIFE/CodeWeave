@@ -1,5 +1,25 @@
 # 审查与资料检索工具
 
+## v3.0 选型与验证依赖
+
+下表只记录本轮实际核对的代表性入口及其仓库许可。范围限所列文档和同一快照内的相关入口。新增 19 项为个人维护的中文技能，未引入新的上游技能包、命令授权、钩子或第三方正文。已有固定资源仍按下文的节选与哈希复核。
+
+| 固定入口 | 许可 | 采用范围与取舍 |
+|---|---|---|
+| [Jeffallan/claude-skills · 2a775921](https://github.com/Jeffallan/claude-skills/tree/2a775921812cc1621a104c29adc2a72d0d243b9d/plugin/skills) | MIT | 核对 Java、Spring Boot、Rust、Python、JS、TS、Vue、Kotlin、API、运维及演进等入口。沿用既有固定版本，按项目工具链写本地验证步骤。 |
+| [sinedied/agent-skills · e62b283e](https://github.com/sinedied/agent-skills/blob/e62b283e42e5222346dcb60b6b09cb65d0de731b/.agents/skills/reverse-spec/SKILL.md) | MIT | 借鉴按可观察行为拆解的思路。保留只读对比能力，不强制生成 SPEC.md。 |
+| [mm-arturo/codex-session-skills · a5f3b3ec](https://github.com/mm-arturo/codex-session-skills/blob/a5f3b3ecfe9b720d304874d64ca91fb5ad2eab78/skills/resume-work/SKILL.md) | MIT | 参考恢复工作流程。用目标项目允许保存的记录和工作区证据核验进度。 |
+| [affaan-m/ECC · 88e768f5](https://github.com/affaan-m/ECC/blob/88e768f5966094ce7ee163d205ce61c0a566ae31/skills/change-impact/SKILL.md) | MIT | 检查影响分析、Rust、Spring、后端与部署各入口。按实际调用方、版本与回归证据收窄范围。 |
+| [github/awesome-copilot · 72b50b3a](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/skills/git-commit/SKILL.md) | MIT | 检查提交工作流。提交范围显式列出，保留其他暂存内容，不引入工具授权。 |
+| [vuejs-ai/skills · 198f0cd8](https://github.com/vuejs-ai/skills/blob/198f0cd8f7f9c0a3d9b566ccc16de6677519ee78/skills/vue-best-practices/SKILL.md) | MIT | 检查 Vue 实践入口。保留既有组件 API 与项目约定。 |
+| [antfu/skills · 33347c73](https://github.com/antfu/skills/blob/33347c73b1227a4e15ee653fc4d617ac2e820b86/skills/vue/SKILL.md) | MIT | 核对 Vue 专项范围。合并重复主题，以类型检查、构建和交互结果验收。 |
+| [Kotlin/kotlin-backend-agent-skills · fd0ed521](https://github.com/Kotlin/kotlin-backend-agent-skills/blob/fd0ed521d22efd28221d532c9abab97af0b9bf0e/README.md) | MIT | 仅查阅后端技能目录。Kotlin/JVM 与 Android 设备验证单独记录。 |
+| [docker/skills · 80c327c9](https://github.com/docker/skills/blob/80c327c9d2303393b0604aa04a61bfe84bb0e739/skills/docker-compose-patterns/SKILL.md) | Apache-2.0 | 核对服务依赖和健康检查。分开记录配置检查、容器实跑与实际部署。 |
+
+工程核对另参考 [OWASP 授权检查](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)、[Docker 构建密钥](https://docs.docker.com/build/building/secrets/)、[Compose 启动依赖](https://docs.docker.com/compose/how-tos/startup-order/)和 [SRE 监控](https://sre.google/sre-book/monitoring-distributed-systems/)。这些网页仅用于评估，无运行期依赖。
+
+独立演练使用 [Node 直接依赖](../tests/labs/package.json) 和 [Rust 锁文件](../tests/labs/Cargo.lock)。所验 Node 直接包中 TypeScript 为 Apache-2.0，其余为 MIT。Node 传递版本由临时目录的包管理器解析。本库不分发依赖目录、编译器或构建产物。其他工具要求和隔离复跑方法见[评审记录](../REVIEW-v3.md)。
+
 ## 项目识别、创建与规划资料
 
 仅保留下列五份文档的指定行段，补入一级标题，整理段间空行与末尾换行。原文链接固定到所用提交，行号从 1 开始，含首尾。许可按来源保留，Feature Forge 沿用后端架构已登记的 Jeffallan 快照。校验值见 [vendor.sha256](../config/vendor.sha256)。

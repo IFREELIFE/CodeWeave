@@ -32,7 +32,7 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def baseline(root, files):
+def baseline(root, files, *, files_only=False):
     root = validate(Path(root).absolute())
     if not root.is_dir() or not 1 <= len(files) <= 100:
         raise ValueError("需要项目目录和 1 至 100 个关键文件")
@@ -44,6 +44,9 @@ def baseline(root, files):
                 or rel.suffix.lower() in {".key", ".pem", ".env", ".pfx", ".p12"}):
             raise ValueError("只支持普通项目相对路径")
         result["files"][rel.as_posix()] = digest(root / rel)
+    if files_only:
+        result["conflicts"] = None
+        return result
     if not os.path.lexists(root / ".git"):
         return result
     validate(root / ".git")
@@ -82,16 +85,19 @@ if __name__ == "__main__":
     parser.add_argument("root")
     parser.add_argument("files", nargs="+")
     parser.add_argument("--previous", type=Path)
+    parser.add_argument("--files-only", action="store_true", help="仅比对所选普通文件，不启动 Git")
     args = parser.parse_args()
     try:
-        now = baseline(args.root, args.files)
+        now = baseline(args.root, args.files, files_only=args.files_only)
         if args.previous:
             prev = validate(args.previous.absolute())
-            if not prev.is_relative_to(Path(args.root).absolute()) or prev.stat().st_size > 262144:
+            info = prev.stat()
+            if (not prev.is_relative_to(Path(args.root).absolute()) or not stat.S_ISREG(info.st_mode)
+                    or info.st_nlink != 1 or info.st_size > 262144):
                 raise ValueError("请使用项目内小型 JSON 记录")
             changes = delta(json.loads(prev.read_text(encoding="utf-8-sig")), now)
             print(json.dumps(dict(changes=changes, conflicts=now["conflicts"]), ensure_ascii=False))
-            raise SystemExit(int(bool(changes) or now["conflicts"]))
+            raise SystemExit(int(bool(changes or now["conflicts"])))
         print(json.dumps(now, ensure_ascii=False, indent=2))
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         parser.error(str(exc))
