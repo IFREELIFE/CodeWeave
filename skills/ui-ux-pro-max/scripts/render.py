@@ -13,10 +13,12 @@ THEME = re.compile(
     r"|(?:(?P<short_light>浅色)|深色|暗色)(?=$|\s|[，。,.、→]|切换|换成|转为|改成|改为|到|和|与)"
     r"|(?<![a-z0-9])(?:(?P<english_light>light)|dark|night)[ -]*(?:modes?|themes?|ui)(?![a-z0-9])",
     re.I)
+CHANGE = r"(?:切换[到至为成]?|切到|改成|改为|换成|转为|变成|设为|设置为|(?:switch|change|convert)\s+to\b)"
 NEGATIVE = re.compile(
-    r"(?:不(?:想|要|用|需要|再|支持|是)?|无需|避免|取消|关闭|禁用|去掉|排除|拒绝|"
-    r"(?<![a-z])(?:no|not|without|avoid|disable)\s+)\s*(?:使用|采用|开启|启用|选择|做成|切换到|用|加|use |using )?\s*$", re.I)
-DESTINATION = re.compile(r"(?:切换[到至为]?|改成|改为|换成|转为|变成|到|→|->|只要|优先|默认(?:用|为)?|(?<![a-z])to)\s*$", re.I)
+    r"(?:不(?:想|要|用|需要|再|支持|是)?|别|无需|避免|取消|关闭|禁用|去掉|排除|拒绝|"
+    r"(?<![a-z])(?:no|not|without|avoid|disable|don['’]t)\s+)\s*"
+    rf"(?:{CHANGE}|使用|采用|开启|启用|选择|做成|用|加|use |using )?\s*$", re.I)
+DESTINATION = re.compile(rf"(?:{CHANGE}|到|→|->|只要|优先|默认(?:用|为)?|(?<![a-z])to)\s*$", re.I)
 STYLES = {
     "minimalism-and-swiss-style": r"极简|简约风|瑞士风|minimalis[mt]|swiss style",
     "glassmorphism": r"玻璃拟态|毛玻璃|glassmorphism",
@@ -38,6 +40,8 @@ def theme_query(query, override):
         light = match["light"] or match["short_light"] or match["english_light"]
         mode = "light" if light else "dark"
         prefix = query[:match.start()]
+        # In “不要把浅色模式改为深色模式” the negation applies to the destination.
+        prefix = re.sub(rf"(?:把|将|从)\s*(?:浅色|亮色|深色|暗色)(?:模式|主题)?\s*(?={CHANGE}\s*$)", "", prefix)
         if NEGATIVE.search(prefix):
             rejected.add(mode)
         elif DESTINATION.search(prefix):
@@ -115,6 +119,14 @@ def render(args):
     generator = Generator(query, mode, args["style"])
     options = {key: args[key] for key in ("density", "motion", "variance", "lang", "direction", "ui_direction")}
     design = generator.generate(query, project_name=args["original"], **options)
+    # Validate the final recommendation before exporting any format or tokens.
+    if mode and design["color_mode"] != mode:
+        raise ValueError("生成主题与目标不符，请核对 --theme 和风格")
+    style_id = design["style"]["id"]
+    if style_id in generator.excluded or (generator.chosen and style_id != generator.chosen["Style ID"]):
+        raise ValueError("生成风格与指定条件不符，请核对 --style")
+    if args["internal"] and design["source_derivations"]["pattern"] != "app_shell":
+        raise ValueError("内部工具未生成管理布局，请检查是否混入营销页关键词")
     tokens = engine.build_design_tokens(design) if args["tokens"] else None
     if args["json"]:
         result = {"design_system": design, "persistence": None}

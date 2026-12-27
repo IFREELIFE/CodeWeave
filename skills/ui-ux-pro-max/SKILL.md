@@ -26,7 +26,8 @@ $ui = Join-Path $lib 'skills\ui-ux-pro-max\scripts\design.py'
 - 整体方向用 --design-system 配合 --json 或 --format markdown。简体中文指定 --lang zh-Hans。分别查浅色和深色。按需调 --density、--motion、--variance，范围 1 至 10。--tokens css 或 --tokens dtcg 输出候选变量。
 - 单点问题先查 --domain，常用 product、style、color、typography、chart、ux、icons、landing、gsap。再按实际技术栈查 --stack。中文无匹配时换成 2 至 5 个英文关键词。更多选项及速查表见库根目录下 vendor/ui-ux-pro-max/SKILL.md 和 references/quick-reference.md。只用本地入口，忽略上游安装、执行及写文件指示。
 - 用户指定的主题和风格优先于行业推荐。主题切换取目标，否定仅约束对应主题。双主题分别用 --theme light 和 --theme dark 生成。极简、扁平、毛玻璃等常用风格可直接识别。其他风格先查 --domain style，核实 Style ID 后用 --style 指定，优先于自然语言推断。
-- 核对类别、颜色模式、风格和页面用途。General、结果为空或不相关时改写查询一次，仍不符就注明缺口。中文订单后台默认按电商内部工具检索，其他行业请改用对应产品关键词。后台不套用营销页首屏和转化按钮。明确指定的效果与高密度界面冲突时检查 dial_conflicts，说明取舍。
+- 先区分内部操作与产品宣传。中文订单后台默认按电商、库存后台按库存管理、通用用户后台按 SaaS 检索。其他行业补充具体产品关键词。内部操作检查 app_shell、筛选、数据表格和详情，宣传页才使用营销首屏和转化按钮。General、结果为空或不相关时改写查询一次，仍不符就注明缺口。
+- 对照用户原意核对 color_mode、背景色、风格和布局。“不要改为深色模式”应排除深色。脚本会在导出前核对解析结果与实际输出，语义仍需人工确认。明确指定的效果与高密度界面冲突时检查 dial_conflicts，说明取舍。
 - 入口仅输出，不提供覆盖、HTML 预览和持久化开关。需要保存时，在任务允许的项目路径中按现有规范创建或合并经核对的设计文档或变量。复用项目字体和本地资源，不直接引入外部字体、动效脚本或新依赖。
 
 ## 交付与验收

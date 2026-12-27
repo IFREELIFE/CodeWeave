@@ -10,6 +10,34 @@ from usage import counters
 
 
 class Routing(unittest.TestCase):
+    def test_offline_overrides_public_lookup(self):
+        for limit in ["不要联网", "不用联网", "不需要联网", "禁止联网", "只在本地", "仅限本地",
+                      "不要访问网络", "不要使用网络", "只允许本地", "offline", "local only", "no network", "do not browse"]:
+            for prefix in ["", "$agent-reach "]:
+                with self.subTest(limit=limit, prefix=prefix):
+                    self.assertNotIn("agent-reach", [r["primary"] for r in
+                                     suggest(f"{prefix}{limit}，审查 GitHub 仓库")])
+        self.assertEqual([r["primary"] for r in suggest("仅在本地审查 GitHub 分支代码")],
+                         ["open-code-review-delegate"])
+        self.assertEqual(suggest("只读查询公开 GitHub Issue")[0]["primary"], "agent-reach")
+
+    def test_admin_and_contracts(self):
+        for phrase in ["设计一个订单管理后台", "后台管理界面", "给中文订单后台设计统一的深色主题",
+                       "库存管理后台", "设计订单后台", "设计库存管理系统", "审查前端设计稿"]:
+            with self.subTest(phrase=phrase):
+                self.assertEqual([r["primary"] for r in suggest(phrase)], ["ui-ux-pro-max"])
+        for phrase in ["评审 REST API 契约", "评审后台服务", "review REST API contract"]:
+            with self.subTest(phrase=phrase):
+                self.assertEqual([r["primary"] for r in suggest(phrase)], ["backend-architecture"])
+        self.assertNotIn("backend-architecture", [r["primary"] for r in suggest("审查前端调用 REST API 的代码")])
+
+    def test_multi_intent_limits(self):
+        for phrase in ["设计后台服务和管理界面", "设计订单系统的 REST API 和后台管理界面"]:
+            self.assertEqual({r["primary"] for r in suggest(phrase)}, {"ui-ux-pro-max", "backend-architecture"})
+        self.assertEqual({r["primary"] for r in suggest("前端只调用现有接口，另为库存设计 REST API")},
+                         {"modern-web-guidance", "backend-architecture"})
+        self.assertNotIn("backend-architecture", [r["primary"] for r in suggest("纯前端，只调用现有 API 契约")])
+
     def test_mixed_language(self):
         for phrase in ["审查当前skill库", "查看 Skill 库", "检查ＳＫＩＬＬＳ　库", "review skills library"]:
             with self.subTest(phrase=phrase):

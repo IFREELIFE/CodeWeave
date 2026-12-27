@@ -76,6 +76,39 @@ class Design(unittest.TestCase):
         self.assertEqual(d["source_derivations"]["pattern"], "app_shell")
         self.assertEqual(d["category"], "E-commerce")
 
+    def test_negative_transitions(self):
+        for phrase, mode in [("不要改为深色模式", "light"), ("不要改成深色模式", "light"),
+                             ("不要把浅色模式改为深色模式", "light"),
+                             ("维持浅色模式，不要切换为深色模式", "light"),
+                             ("不要换成浅色模式", "dark"), ("别转为浅色模式", "dark"),
+                             ("don't switch to dark mode", "light"), ("切换为深色模式", "dark")]:
+            with self.subTest(phrase=phrase):
+                design = self.design("分析仪表盘 " + phrase)
+                self.assertEqual(design["color_mode"], mode)
+                self.assertEqual(design["colors"]["background"], "#F8FAFC" if mode == "light" else "#0F172A")
+        query = "库存管理后台 不要改为深色模式"
+        css = self.invoke(query, "--design-system", "--tokens", "css")
+        self.assertIn(self.design(query)["colors"]["background"], css)
+
+    def test_internal_layout(self):
+        for phrase, category in [("库存管理后台", "Inventory & Stock Management"),
+                                 ("用户管理后台", "SaaS (General)"), ("后台管理界面", "SaaS (General)"),
+                                 ("会员后台 深色模式", "SaaS (General)"), ("设计一个后台", "SaaS (General)"),
+                                 ("智能家居管理后台", "Smart Home/IoT Dashboard"),
+                                 ("订单管理后台", "E-commerce")]:
+            with self.subTest(phrase=phrase):
+                d = self.design(phrase)
+                self.assertEqual(d["category"], category)
+                self.assertEqual(d["source_derivations"]["pattern"], "app_shell")
+                self.assertIn("Primary Data Table", d["pattern"]["sections"])
+                self.assertNotRegex(d["pattern"]["sections"], r"Hero|CTA|Social proof")
+
+    def test_marketing_page_not_admin(self):
+        design = self.design("库存管理后台的营销落地页")
+        self.assertNotEqual(design["source_derivations"]["pattern"], "app_shell")
+        self.assertIn("Hero", design["pattern"]["sections"])
+        self.assertEqual(self.design("库存管理后台，不要营销页")["source_derivations"]["pattern"], "app_shell")
+
     def test_tokens_and_stack(self):
         css = self.invoke("分析仪表盘", "--design-system", "--tokens", "css")
         self.assertIn("--color-primary:", css)

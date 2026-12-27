@@ -11,19 +11,40 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from releases import policies, vendor_check
 
 
+ADMIN = re.compile(r"管理后台|后台管理|管理系统|管理界面|后台界面|后台页面|"
+                   r"(?:订单|库存|用户|权限|运营|财务|数据|业务|电商)后台(?!服务|进程|任务|作业)|"
+                   r"后台(?=$|[\s，。,.、;；]|的?(?:首页|主页|面板|设计|改版|主题|深色|浅色|暗色|配色|布局|系统))|"
+                   r"\badmin (?:dashboard|panel|console|portal)\b", re.I)
+PAGE = r"(?:落地页|宣传页|营销页|推广页|产品官网|\blanding(?: page)?\b)"
+
+
 def normalize(query):
-    # A bare "admin dashboard" often matches an IoT control panel.
+    """Keep workflow intent separate from product keywords used by the search index."""
+    admin = bool(ADMIN.search(query))
+    query = re.sub(rf"(?:不要|避免|不是|无需|不做|拒绝)(?:做成|使用|采用)?\s*{PAGE}", " ", query, flags=re.I)
+    landing = bool(re.search(PAGE, query, re.I))
+    dashboard = bool(re.search(r"分析仪表盘|数据看板|analytics dashboard", query, re.I))
     query = re.sub(r"(?i)\banalytics dashboard\b", "analytics dashboard kpi metric", query)
-    for label, hint in (("个人主页", "personal portfolio projects"),
-                        ("库存管理", "inventory stock warehouse"),
-                        ("数据看板", "分析仪表盘")):
-        if label in query:
-            query += " " + hint
+    if "个人主页" in query:
+        query += " personal portfolio projects"
+    if "数据看板" in query:
+        query += " 分析仪表盘"
     if re.search(r"订单后台|订单管理后台|订单管理系统", query):
-        query += " ecommerce retail store internal tool"
-    elif "分析仪表盘" in query or "analytics dashboard" in query.lower():
+        query += " ecommerce retail store"
+    elif "库存管理" in query or "库存后台" in query:
+        query += " inventory stock warehouse"
+    elif admin and re.search(r"物联网|智能家居|\biot\b|smart home", query, re.I):
+        query += " smart home iot"
+    elif admin and not dashboard:
+        query += " saas b2b software"
+    if admin:
+        # The upstream aliases for these expressions include IoT search terms.
+        query = ADMIN.sub(" ", query)
+    if landing:
+        query += " landing page"
+    elif admin or dashboard:
         query += " internal tool"
-    return query
+    return query, (admin or dashboard) and not landing
 
 
 def main():
@@ -64,7 +85,7 @@ def main():
         parser.error("请提供简短的产品或界面描述")
     original = query
     if args["design_system"] or args["domain"] == "product":
-        query = normalize(query)
+        query, internal = normalize(query)
     if args["design_system"] and not args["lang"] and "简体中文" in query:
         args["lang"] = "zh-Hans"
     if not args["design_system"] and (args["style"] is not None or args["theme"] is not None):
@@ -76,7 +97,7 @@ def main():
             parser.error("--rtl requires a style or product search")
         if args["full"] or args["max_results"]:
             print("忽略仅用于检索的 --full 或 --max-results", file=sys.stderr)
-        payload = json.dumps(dict(args, query=query, original=original)).encode("utf8")
+        payload = json.dumps(dict(args, query=query, original=original, internal=internal)).encode("utf8")
         renderer = Path(__file__).resolve().with_name("render.py")
         return subprocess.run([sys.executable, "-I", "-B", "-S", "-X", "utf8", renderer],
                               input=payload, timeout=30).returncode

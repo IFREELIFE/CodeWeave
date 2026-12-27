@@ -17,10 +17,10 @@
 
 - 个人库维护 → manage-personal-skills。查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。 配合 open-code-review-delegate（改动脚本时审查差异，并补读 Markdown）。
 - 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。 配合 backend-architecture（涉及服务边界、数据一致性或接口契约变更时复核设计）。
-- UI 视觉设计 → ui-ux-pro-max。界面评审先看视觉和体验。以用户指定的目标主题与风格为准，核对品牌和现有组件，再用真实内容验收。 配合 modern-web-guidance（落地网页交互、响应式和无障碍时核对）。 配合 backend-architecture（全栈任务需要设计数据和接口时协同）。
+- UI 视觉设计 → ui-ux-pro-max。先区分内部操作界面与对外宣传页，核对主题、风格、行业与实际生成的布局，再用真实内容验收。 配合 modern-web-guidance（落地网页交互、响应式和无障碍时核对）。 配合 backend-architecture（全栈任务需要设计数据和接口时协同）。
 - 后端架构与 API → backend-architecture。后台服务、系统架构和 REST API 设计优先处理后端。分析边界、存储、事务、接口及回滚。只要求设计时不执行变更。 配合 open-code-review-delegate（有本地实现差异且需要审查时按范围复核）。
 - 前端开发 → modern-web-guidance。查本地指南，按项目规范实现，验证交互和兼容性。 配合 ui-ux-pro-max（需要新视觉方案或调整设计系统时先确定视觉规范）。 配合 open-code-review-delegate（完整功能、重构或高风险改动交付前复核）。
-- 公开仓库与讨论 → agent-reach。常规渠道不足或点名时再用。核对来源和分页，明确缺失内容。 配合 manage-personal-skills（明确要求接入个人库时先查重和评估权限）。 配合 open-code-review-delegate（需要审查且有本地差异时使用）。
+- 公开仓库与讨论 → agent-reach。用户限制联网或涉及私有资料时跳过公开检索，即使点名也遵守限制。其余情况按需使用，核对来源和分页。 配合 manage-personal-skills（明确要求接入个人库时先查重和评估权限）。 配合 open-code-review-delegate（需要审查且有本地差异时使用）。
 - 按计划上课 → study-by-date。根据已有计划和指定日期选课，独立练习后按原题号反馈。
 - 有线排查 → windows-ethernet-check。保留现有联网方式，区分物理网卡，在同一路径上复测。
 

@@ -52,6 +52,10 @@ def contains(text, words):
 def suggest(task, root=ROOT):
     rows = workflows(root)
     task = normalize(task)
+    if re.search(r"(?:不要|不许|禁止|不得|不允许|无需|不用|避免)\s*(?:使用|访问|连接|请求|调用|进行)?"
+                 r"(?:任何|外部|外部的)?(?:网络|外网|联网|在线检索|在线搜索)|"
+                 r"(?:只|仅)(?:允许|使用|查看|检查|分析|审查|访问|读取)本地", task):
+        task += " 禁止联网"
     eligible = [r for r in rows if not contains(task, r.get("exclude", []))]
     names = settings(root)
     explicit = dict.fromkeys(n for n in re.findall(r"\$([a-z0-9-]+)", task) if n in names)
@@ -69,12 +73,24 @@ def suggest(task, root=ROOT):
     text = re.sub(r"后台(?=服务|进程|任务|作业|守护程序)", "后端", task)
     text = re.sub(r"设计系统(?=架构|容量|边界|存储|数据库)", "系统设计 ", text)
     text = re.sub(r"(?<![a-z0-9])(?:rest(?:ful)?|graphql)[ -]*api(?![a-z0-9])", "api", text)
+    if re.search(r"(?:设计|规划|改版|美化)[^,。;]{0,12}(?:后台|管理系统)(?!的?(?:架构|接口|api|数据库|后端|服务))", text):
+        text += " 界面设计"
     if contains(text, ["ui"]) and contains(text, ["评审", "审查", "审核", "review"]):
         text += " 界面设计"
-    if (re.search(r"(?:设计|规划|建模)[^，。；,.;]{0,12}?(?:api(?![a-z0-9])|接口|后端服务|后端任务|后端进程)", text)
-            and not contains(text, ["调用现有", "调用已有", "对接现有", "使用已有"])):
-        text += " 接口设计"
-    matches = [r for r in eligible if all(contains(text, group) for group in r["match"])]
+    # Only drop the clause about consuming an existing interface. Network and
+    # project-wide limits above still apply to the entire request, even if named.
+    clauses = re.split(r"[,。;.!?]|(?:另外|另行|同时|并且|以及|并|和)(?=设计|规划|评审)", text)
+    backend_clauses = [c for c in clauses if not re.search(
+        r"(?:调用|对接|使用)(?:现有|已有)(?:的)?(?:接口|api)", c)]
+    backend = " ".join(backend_clauses)
+    if any(re.search(r"(?:设计|规划|建模).{0,12}?(?:(?<![a-z0-9])api(?![a-z0-9])|接口|后端服务|后端任务|后端进程)"
+                     r"|(?:评审|审查|审核)(?:一个)?后端服务(?!的?代码)", c) for c in backend_clauses):
+        backend += " 接口设计"
+    matches = []
+    for row in eligible:
+        candidate = backend if row["primary"] == "backend-architecture" else text
+        if all(contains(candidate, group) for group in row["match"]):
+            matches.append(row)
     names = {r["primary"] for r in matches}
     if "ui-ux-pro-max" in names and contains(text, ["审查", "评审", "审核", "review"]):
         # A frontend design critique need not involve a Git diff.

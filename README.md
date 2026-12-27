@@ -28,7 +28,9 @@ py -3 -X utf8 scripts\review_coverage.py --commit 7a48180 --json
 py -3 -X utf8 scripts\review_coverage.py --from HEAD~1 --to HEAD
 ```
 
-按两份清单的路径并集计算比例，重命名表示不一致时核对 git_only 和 ocr_only。报告列出 OCR 选中、排除原因和补读路径。已审数只取本次明确传入的 `--reviewed` 相对路径，去重且校验范围。未传入时为零，空范围不计算百分比。没有自动登记或历史追踪。资源哈希一致仅表示字节一致。
+按 OCR 的路径与状态逐条统计，补入 Git 独有路径。重命名表示不一致时核对 git_only 和 ocr_only。报告列出工具选中、排除原因和补读路径。普通文件用 `--reviewed` 确认相对路径，重复确认只计一次。未传入时为零，空范围不计算百分比。没有自动登记或历史追踪。资源哈希一致仅表示字节一致。
+
+同一路径先暂存删除再新建时，报告保留两条变更。先看 `--json` 的 files，每条包含 path、status 和 reviewed。核对新文件后可用 `--reviewed-status added sample.py`。同次也核对了旧文件的删除时，另加 `--reviewed-status deleted sample.py`。仅传有歧义的文件名会报错。
 
 ## 技能选择与协作
 
@@ -37,6 +39,8 @@ py -3 -X utf8 scripts\review_coverage.py --from HEAD~1 --to HEAD
 在库根目录可用脱敏短语预览规则。命令只显示候选，不能识别所有否定语义，也不会安装工具、联网或执行技能。命令行可能被终端保存到历史记录，请勿输入原始对话或项目资料。
 
 “设计后台服务”和“为订单设计 REST API”指向后端架构。“后台管理界面”和“评审前端的界面设计”优先使用 UI 设计。涉及代码差异或实际开发时才补充相应的审查和实现流程。
+
+“设计后台服务和管理界面”会列出 UI 和后端两项候选。“只在本地”“不要联网”等限制优先于公开检索技能的点名。候选脚本只提供建议，实际执行仍需核对完整请求中的权限和范围。
 
 ```powershell
 py -3 -X utf8 scripts\route.py '实现一个支持键盘操作的弹窗'
@@ -54,6 +58,8 @@ py -3 -X utf8 scripts\usage.py --show
 - [后端架构与接口](skills/backend-architecture/SKILL.md) 适合“为订单和库存设计后端架构，处理断网重试与并发扣减”。系统和接口两个模块按需读取，形成一个入口。设计任务交付架构、取舍、契约和验收方法，无需连接数据库或部署。相关接口状态供 UI 设计使用。
 
 直接用自然语言或点名 `$ui-ux-pro-max`、`$backend-architecture`。新建完整网站时按任务需要组合使用。下列命令在库根运行，仅向终端输出。
+
+库存、订单及用户管理后台默认按内部工具生成，显式要求产品宣传页时保留展示布局。没有明确行业的管理后台使用通用 SaaS 检索词。导出前核验识别到的目标主题、风格和内部布局，条件冲突时提示调整。自然语言仍有歧义，交付前请复核实际颜色、工作流程和行业。
 
 ```powershell
 $python = '.\.runtime\reach\Scripts\python.exe'
