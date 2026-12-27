@@ -149,7 +149,8 @@ def project_intents(text):
                  r"|\b(?:create|scaffold|bootstrap|build) (?:a |an |new ){1,2}[^,.;!?]{0,24}\b(?:project|app|cli|service)\b", create):
         create += " 创建独立工程"
     planning = request
-    if re.search(r"(?:核对|更新|检查|恢复|同步)(?:项目|开发|任务|迭代)进度|任务依赖", request):
+    if re.search(r"(?:核对|更新|检查|恢复|同步)(?:项目|开发|任务|迭代)进度|任务依赖"
+                 r"|(?:项目|工程|开发).{0,22}拆(?:解|分|下|一下)?任务", request):
         planning += " 项目规划"
     scope = re.sub(r"(?:下(?:一|个)?(?:阶段|步|版本)|后续)[^,。;!?]*", "", text)
     plan_only = re.search(r"(?:只|仅)(?:需要?|要|给出?|做|提供)?(?:开发|改造|实施|项目)?(?:计划|规划|方案)|\bplan only\b", scope)
@@ -228,6 +229,9 @@ def select(task, rows, names, *, offline=False, stack=()):
     # Preserve line breaks as clause separators before folding whitespace.
     task = normalize(";".join(task.splitlines()))
     offline = offline or bool(LOCAL_ONLY.search(task))
+    if (re.search(r"(?:昨天|上次|之前)(?:做到哪|做了一半|没做完).{0,30}(?:继续|接着)", task)
+            and not re.search(r"学习|复习|上课|课程|不继续", task)):
+        task += " 继续项目开发"
     # Keep global access limits, but don't apply a copy-only instruction to independent work.
     denied = {n for group in DENIED.findall(task) for n in re.findall(r"\$([a-z0-9-]+)", group)}
     task = DENIED.sub(" ", task)

@@ -5,6 +5,8 @@ description: 开发 Kotlin JVM、Android 和 Compose 应用，处理 Gradle、�
 
 # Kotlin 与协程开发
 
+涉及框架或运行时边界时按需查阅[Kotlin 协程、Flow 与 Android 界面](references/framework.md)。
+
 ## 确认目标
 
 以 Gradle 插件、source set 和实际源码判断 JVM、Android 或多平台。检查 Kotlin、AGP、Gradle、JDK、Compose 编译器与 jvmTarget。区分 debug、release 和产品风味。先核对可用任务，再构建目标模块。Kotlin DSL 的构建文件不能代替业务语言证据。

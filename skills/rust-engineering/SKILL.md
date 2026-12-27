@@ -5,6 +5,8 @@ description: 实现 Rust 库、CLI 和异步服务，解决借用与生命周期
 
 # Rust 与 Cargo 开发
 
+涉及框架或运行时边界时按需查阅[Tokio 服务与 Axum 请求边界](references/framework.md)。
+
 ## 先厘清构建范围
 
 核对 rust-toolchain、edition、MSRV、workspace resolver、目标平台、默认 feature 与锁文件。先读 build.rs、过程宏和依赖来源。缓存足够且有锁时用 `cargo check --locked --offline -p 包名`，缺缓存报告缺项。检查 `cargo tree -e features` 的传递启用。互斥后端分组构建，不盲开 all-features。

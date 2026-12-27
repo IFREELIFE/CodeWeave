@@ -53,7 +53,12 @@ def summarize(tasks, delta=None):
     changes = delta["changes"] if delta else []
     changed = {c[5:].casefold() for c in changes if c.startswith("file:")}
     mapped = {p.casefold() for row in tasks.values() for p in row["files"]}
-    review = (delta is None or delta["conflicts"] is not False or bool(changed - mapped)
+    covered = delta.get("covered", []) if delta else []
+    if not strings(covered):
+        raise ValueError("基线文件清单错误")
+    required = {p for row in tasks.values() if row["state"] in ("verified", "active") for p in row["files"]}
+    missing = sorted(required - set(covered))
+    review = (delta is None or bool(missing) or delta["conflicts"] is not False or bool(changed - mapped)
               or any(not c.startswith("file:") for c in changes))
     groups = {k: [] for k in ("verified", "recheck", "active", "ready", "blocked", "waiting")}
     done = set()
@@ -69,7 +74,8 @@ def summarize(tasks, delta=None):
         elif state != "blocked":
             state = "waiting" if review or waiting else ("ready" if state == "todo" else state)
         groups[state].append(key)
-    return {"review_workspace": review, **{k: sorted(v) for k, v in groups.items()}}
+    return {"review_workspace": review, "missing_coverage": missing,
+            **{k: sorted(v) for k, v in groups.items()}}
 
 
 if __name__ == "__main__":

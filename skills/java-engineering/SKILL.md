@@ -5,6 +5,8 @@ description: 实现和维护 Java、Spring Boot 服务，处理事务边界、JV
 
 # Java 工程开发
 
+涉及框架或运行时边界时按需查阅[Spring Boot 与持久层验证](references/framework.md)。
+
 ## 构建证据
 
 核对根与子模块的 parent、BOM、插件、toolchain、source set 和编译 release。区分运行 Maven 或 Gradle 的 JDK、编译目标与生产运行时。IDE 可编译时先用同一 JDK 重放命令行。先检查 wrapper 下载源、校验和与构建插件。按项目选用 `mvnw -pl :模块 -am test` 或 `gradlew :模块:test`，离线需相应缓存。构建失败先找首个编译错误或不兼容的字节码，避免直接升级全部依赖。

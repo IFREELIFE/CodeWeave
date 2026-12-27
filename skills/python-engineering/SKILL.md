@@ -5,6 +5,8 @@ description: 实现 Python 包、CLI、异步服务和 FastAPI 接口，处理�
 
 # Python 应用与服务
 
+涉及框架或运行时边界时按需查阅[FastAPI、Pydantic 和数据访问](references/framework.md)。
+
 ## 解释器与包
 
 对照 pyproject 的 requires-python、构建后端、锁文件和 CI 矩阵。区分执行测试、编辑器和服务进程的解释器。沿用 uv、Poetry 或虚拟环境，避免全局 pip。先检查构建后端、conftest 及插件，导入也可能触发外部操作。用相同解释器的 `-m pytest` 或 unittest。包发布场景在隔离目录从构建产物导入，排除源目录遮蔽和漏打资源。

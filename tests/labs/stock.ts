@@ -12,7 +12,13 @@ export function latest(commit: (value: Stock) => void) {
   let generation = 0
   return async (request: Promise<unknown>) => {
     const current = ++generation
-    const response = await request
+    let response: unknown
+    try {
+      response = await request
+    } catch (error) {
+      if (generation === current) throw error
+      return
+    }
     if (generation === current) commit(parse(response))
   }
 }

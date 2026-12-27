@@ -14,8 +14,14 @@ const pending = load(stale)
 await load(Promise.resolve({ left: 1 }))
 finish({ left: 5 })
 await pending
+let rejectOld
+const staleError = load(new Promise((_, reject) => { rejectOld = reject }))
+await load(Promise.resolve({ left: 0 }))
+rejectOld(new Error("old failure"))
+await staleError
+assert.deepEqual(calls, [{ left: 1 }, { left: 0 }])
 await assert.rejects(load(Promise.reject(new Error("offline"))), /offline/)
-assert.deepEqual(calls, [{ left: 1 }])
+assert.deepEqual(calls, [{ left: 1 }, { left: 0 }])
 if (process.argv[2] === "--consume") {
   const batch = JSON.parse(readFileSync(0, "utf8"))
   assert.equal(batch.length, 5)

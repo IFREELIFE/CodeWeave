@@ -111,3 +111,15 @@
   expect: []
 - task: "核对项目进度和交接记录，检查任务依赖"
   expect: [project-planning, project-continuity]
+- task: "修复 Axum 请求提取器"
+  expect: [rust-engineering]
+- task: "排查 SQLAlchemy 异步加载"
+  expect: [python-engineering]
+- task: "修复 Express 模块异常"
+  expect: [systematic-debugging, javascript-typescript]
+- task: "昨天做到哪了，接着往下做吧"
+  expect: [project-planning, project-continuity]
+- task: "上次做了一半，今天继续把这个项目做完"
+  expect: [project-planning, project-continuity]
+- task: "这个项目接下来怎么排，帮我拆下任务和依赖"
+  expect: [project-planning]

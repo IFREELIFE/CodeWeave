@@ -84,7 +84,9 @@ def inspect_project(root):
                         deps = pkg.get(key)
                         if isinstance(deps, dict):
                             for dep, label in (("vue", "Vue"), ("nuxt", "Nuxt"), ("express", "Express"),
-                                               ("vite", "Vite"), ("vitest", "Vitest"), ("jest", "Jest")):
+                                               ("vite", "Vite"), ("vitest", "Vitest"), ("jest", "Jest"),
+                                               ("vue-router", "Vue Router"), ("pinia", "Pinia"),
+                                               ("@nestjs/core", "NestJS"), ("fastify", "Fastify")):
                                 if dep in deps:
                                     item["frameworks"][label] = name
                     engines = pkg.get("engines")
@@ -97,11 +99,20 @@ def inspect_project(root):
                         version(item, "Rust", obj.get("package", {}).get("rust-version"))
                         if "package" in obj:
                             item["languages"]["Rust"] = name
+                            deps = obj.get("dependencies", {})
+                            for k, label in (("tokio", "Tokio"), ("axum", "Axum"), ("actix-web", "Actix Web")):
+                                if isinstance(deps, dict) and k in deps:
+                                    item["frameworks"][label] = name
                     else:
                         project = obj.get("project", {})
                         version(item, "Python", project.get("requires-python"))
                         if project or "poetry" in obj.get("tool", {}):
                             item["languages"]["Python"] = name
+                        deps = project.get("dependencies", [])
+                        if isinstance(deps, list):
+                            python_hints(item, name, deps)
+                elif name == "requirements.txt":
+                    python_hints(item, name, read(path).splitlines())
                 elif name in {"build.gradle", "build.gradle.kts", "pom.xml"}:
                     config = read(path)
                     if "org.springframework.boot" in config:
@@ -116,6 +127,14 @@ def inspect_project(root):
             except (ValueError, TypeError, AttributeError, RecursionError):
                 warn("配置需复核 " + path.relative_to(root).as_posix())
         return item
+
+    def python_hints(item, name, deps):
+        labels = {"fastapi": "FastAPI", "pydantic": "Pydantic", "sqlalchemy": "SQLAlchemy", "django": "Django"}
+        for dep in deps:
+            if isinstance(dep, str) and (match := re.match(r"\s*([\w.-]+)(?=\s|$|[!<>=~;\[])", dep)):
+                label = labels.get(match[1].lower())
+                if label:
+                    item["frameworks"][label] = name
 
     def version(item, label, value):
         if isinstance(value, str) and re.fullmatch(r"[vV0-9.* >=<~^|,!-]{1,48}", value):

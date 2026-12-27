@@ -45,6 +45,7 @@ def main():
             run("cargo", task, "--locked", "--offline", "--target-dir", dest)
         observations["rust"] = run(dest / "debug/stock-check", "4")
         observations["python"] = run(sys.executable, "-I", "-B", "stock_api.py")
+        run("cargo", "clippy", "--locked", "--offline", "--target-dir", dest, "--all-targets", "--", "-D", "warnings")
         run("node", "node_modules/typescript/bin/tsc", "--strict", "--target", "ES2022",
             "--module", "NodeNext", "stock.ts", "--outDir", dest)
         (dest / "package.json").write_text('{"type":"module"}', encoding="utf8")

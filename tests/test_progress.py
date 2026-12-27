@@ -13,6 +13,17 @@ summarize = runpy.run_path(str(SCRIPT))["summarize"]
 
 
 class Resume(unittest.TestCase):
+    def test_framework_evidence(self):
+        scan = runpy.run_path(str(ROOT / "skills/project-intelligence/scripts/inspect_project.py"))["inspect_project"]
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t).resolve()
+            (p / "pyproject.toml").write_text('[project]\ndependencies=["fastapi[standard]>=0.1", "SQLAlchemy"]')
+            (p / "requirements.txt").write_text("# django\npydantic>=2\n-r internal.txt\n")
+            (p / "Cargo.toml").write_text('[package]\nname="x"\n[dependencies]\ntokio="1"\naxum="0.8"')
+            (p / "package.json").write_text('{"dependencies":{"vue-router":"4","pinia":"3"}}')
+            hints = scan(p)["modules"][0]["frameworks"]
+            self.assertEqual(set(hints), {"Tokio", "Axum", "Vue Router", "Pinia", "FastAPI", "SQLAlchemy", "Pydantic"})
+
     def test_module_hints_and_safe_script_names(self):
         scan = runpy.run_path(str(ROOT / "skills/project-intelligence/scripts/inspect_project.py"))["inspect_project"]
         with tempfile.TemporaryDirectory() as t:
@@ -34,7 +45,13 @@ class Resume(unittest.TestCase):
             "web": dict(state="active", needs=["client"], files=["web/main.vue"]),
             "doc": dict(state="todo", needs=[], files=["guide.md"]),
             "deploy": dict(state="blocked", needs=["web"], files=["ci.yml"], reason="approval")}
-        self.delta = dict(changes=[], conflicts=False)
+        self.delta = dict(changes=[], conflicts=False, covered=["src/main.py", "web/a.ts", "web/main.vue"])
+
+    def test_omitted_path_even_with_no_delta(self):
+        self.delta["covered"].remove("src/main.py")
+        result = summarize(self.graph, self.delta)
+        self.assertEqual(result["missing_coverage"], ["src/main.py"])
+        self.assertFalse(result["active"] or result["verified"])
 
     def test_change_propagates_only_downstream(self):
         self.assertEqual(summarize(self.graph, self.delta)["active"], ["web"])
@@ -48,7 +65,7 @@ class Resume(unittest.TestCase):
     def test_unknown_scope(self):
         for delta in [None, dict(changes=[], conflicts=None), dict(changes=[], conflicts=True),
                       dict(changes=["branch"], conflicts=False), dict(changes=["file:outside"], conflicts=False)]:
-            report = summarize(self.graph, delta)
+            report = summarize(self.graph, {**self.delta, **delta} if delta else None)
             self.assertTrue(report["review_workspace"])
             self.assertFalse(report["verified"] or report["active"] or report["ready"])
 

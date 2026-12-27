@@ -193,36 +193,42 @@ skills:
     network: offline
     resources:
       - skills/java-engineering/agents/openai.yaml
+      - skills/java-engineering/references/framework.md
   rust-engineering:
     category: development
     origin: personal
     network: offline
     resources:
       - skills/rust-engineering/agents/openai.yaml
+      - skills/rust-engineering/references/framework.md
   python-engineering:
     category: development
     origin: personal
     network: offline
     resources:
       - skills/python-engineering/agents/openai.yaml
+      - skills/python-engineering/references/framework.md
   javascript-typescript:
     category: development
     origin: personal
     network: offline
     resources:
       - skills/javascript-typescript/agents/openai.yaml
+      - skills/javascript-typescript/references/framework.md
   vue-engineering:
     category: development
     origin: personal
     network: offline
     resources:
       - skills/vue-engineering/agents/openai.yaml
+      - skills/vue-engineering/references/framework.md
   kotlin-engineering:
     category: development
     origin: personal
     network: offline
     resources:
       - skills/kotlin-engineering/agents/openai.yaml
+      - skills/kotlin-engineering/references/framework.md
   contract-integration:
     category: development
     origin: personal

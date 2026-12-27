@@ -68,7 +68,7 @@ class Continuity(unittest.TestCase):
         data = json.loads(previous.read_bytes())
         self.assertTrue(all(data[k] is None for k in ("head", "branch", "conflicts", "status")))
         out = subprocess.check_output([*cmd, "--previous", previous], timeout=10)
-        self.assertEqual(json.loads(out), {"changes": [], "conflicts": None})
+        self.assertEqual(json.loads(out), {"changes": [], "conflicts": None, "covered": ["main.py"]})
 
     def test_saved_record_does_not_mask_siblings(self):
         self.git("init", "-b", "main")

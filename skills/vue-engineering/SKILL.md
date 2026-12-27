@@ -5,6 +5,8 @@ description: 实现 Vue 单文件组件、组合式逻辑、Pinia 状态、Vue R
 
 # Vue 应用开发
 
+涉及框架或运行时边界时按需查阅[Vue 3、Pinia 和路由协作](references/framework.md)。
+
 ## 读清数据归属
 
 类型检查优先沿用项目命令和实际 tsconfig，例如 `vue-tsc -p tsconfig.app.json --noEmit`。直接传文件名可能绕过项目配置，出现工具内部错误时先对照项目模式复现，再考虑工具版本。

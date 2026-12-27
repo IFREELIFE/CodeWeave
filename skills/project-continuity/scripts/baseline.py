@@ -107,7 +107,9 @@ if __name__ == "__main__":
             now = baseline(args.root, args.files, files_only=args.files_only,
                            record=prev, old_status=old.get("status"))
             changes = delta(old, now)
-            print(json.dumps(dict(changes=changes, conflicts=now["conflicts"]), ensure_ascii=False))
+            covered = sorted(k for k, value in now["files"].items()
+                             if value is not None and old["files"].get(k) is not None)
+            print(json.dumps(dict(changes=changes, conflicts=now["conflicts"], covered=covered), ensure_ascii=False))
             raise SystemExit(int(bool(changes or now["conflicts"])))
         print(json.dumps(baseline(args.root, args.files, files_only=args.files_only), ensure_ascii=False, indent=2))
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:

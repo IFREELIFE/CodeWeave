@@ -5,6 +5,8 @@ description: 编写和重构 JavaScript、TypeScript、Node.js 模块，处理�
 
 # JavaScript 与 TypeScript 工程
 
+涉及框架或运行时边界时按需查阅[Node.js 与 TypeScript 边界验证](references/framework.md)。
+
 ## 先定位运行时
 
 检查 packageManager、engines、锁文件、workspace、type、exports 和实际加载入口。区分 bundler、Node 和浏览器解析。核对 TypeScript 的 target、lib、moduleResolution、路径映射与输出目录。路径别名通过类型检查后仍需实际加载。发布双格式包时分别在干净消费目录验证 import、require 和声明文件，不用仓库源码代替产物。

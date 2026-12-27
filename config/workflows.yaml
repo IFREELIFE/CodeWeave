@@ -118,7 +118,7 @@
     automated-testing: 把对照样例固定为回归。
 - title: 跨会话恢复开发
   match: [[交接记录, 继续项目开发, 分支切换后, 核对交接, 恢复开发, 中断处继续, 恢复上次, 按交接, 跨会话, 续做项目, 接着做上次, 继续上次, handoff.md, resume work, resume from]]
-  exclude: [只改文案, 仅改文案]
+  exclude: [只改文案, 仅改文案, 课程计划, 学习计划, 复习计划]
   primary: project-continuity
   steps: 复核工作区、分支和关键文件，保护已有改动，从可重现的结果续做。
   follow:
@@ -143,7 +143,7 @@
     database-engineering: 核对数据库约束、锁和执行计划。
     automated-testing: 验证真实事务和错误回滚。
 - title: Rust 与 Cargo 开发
-  match: [[rust, cargo, tokio, clippy, rustc, 借用检查器], [实现, 开发, 构建, 编译, 排查, 重构, 优化, 修复, 生命周期, 借用, 所有权, 异步, 并发, 取消, 性能, 依赖, 特性, implement, build, debug]]
+  match: [[rust, cargo, tokio, axum, clippy, rustc, 借用检查器], [实现, 开发, 构建, 编译, 排查, 重构, 优化, 修复, 生命周期, 借用, 所有权, 异步, 并发, 取消, 性能, 依赖, 特性, implement, build, debug]]
   exclude: [只改文案, 仅改文案]
   primary: rust-engineering
   steps: 核实 Cargo 成员、特性和所有权边界，验证失败、取消与资源释放。
@@ -151,7 +151,7 @@
     systematic-debugging: 复现挂起、吞吐或内存回归。
     automated-testing: 覆盖错误分支和并发交错。
 - title: Python 应用与服务
-  match: [[python, py, fastapi, asyncio, pydantic, pyproject.toml, pytest], [开发, 实现, 写一个, 打包, 构建, 异步, 排查, 重构, 并发, 类型, 优化, 修复, 服务端, implement, build, debug]]
+  match: [[python, py, fastapi, sqlalchemy, asyncio, pydantic, pyproject.toml, pytest], [开发, 实现, 写一个, 打包, 构建, 异步, 排查, 重构, 并发, 类型, 优化, 修复, 服务端, implement, build, debug]]
   exclude: [只改文案, 仅改文案]
   primary: python-engineering
   steps: 确认解释器及依赖边界，隔离业务逻辑，复验异步异常与接口契约。
@@ -159,7 +159,7 @@
     automated-testing: 测试参数化边界、依赖替身和真实入口。
     backend-architecture: 核查接口模型和并发一致性。
 - title: JavaScript 与 TypeScript 工程
-  match: [[javascript, typescript, node.js, nodejs, ts, js, tsconfig, esm, commonjs], [实现, 编写, 开发, 重构, 修复, 模块, 异步, 类型, 构建, 打包, 解析, 内存, 调试, implement, build, debug]]
+  match: [[javascript, typescript, node.js, nodejs, express, nestjs, ts, js, tsconfig, esm, commonjs], [实现, 编写, 开发, 重构, 修复, 模块, 异步, 类型, 构建, 打包, 解析, 内存, 调试, implement, build, debug]]
   exclude: [只改文案, 仅改文案]
   primary: javascript-typescript
   steps: 核对执行宿主和模块解析，校验外部输入，分别检查类型与运行时行为。
