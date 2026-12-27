@@ -95,5 +95,5 @@ multi-repo-delivery:
   include: [组织多仓库联动发布, 检查依赖图和循环依赖, 估算 monorepo 受影响构建]
   exclude: [梳理模块依赖, 解释 Java 构建]
 architecture-evolution:
-  include: [设计旧系统迁移步骤, 排定技术债清理顺序, 制定大规模重构计划]
+  include: [设计旧系统迁移步骤, 排定技术债清理顺序, 制定大规模重构计划, 对比重构前后依赖图]
   exclude: [评审系统架构, 数据库迁移与回滚]

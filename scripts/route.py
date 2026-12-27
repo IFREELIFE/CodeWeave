@@ -178,9 +178,13 @@ STACK_SKILLS = {"java-engineering", "rust-engineering", "python-engineering",
 def specialist_inputs(text, rows, projects, names, stack):
     """Keep product scope separate from code actions and inferred stack hints."""
     practice = re.sub(r"(?:不改动?|不修改|保留)参考项目", " ", text)
-    practice = re.sub(r"(?:禁止|不用|不要|不做|无需|不需要)[^,。;!?但]{1,25}", " ", practice)
+    practice = re.sub(r"(?:禁止(?!依赖|路径)|不用|不要|不做|无需|不需要)[^,。;!?但]{1,25}", " ", practice)
     practice = re.sub(r"(?:只|仅)(?:改|修改|更新)[^,。;!?]{0,18}(?:文案|错别字|注释)", " ", practice)
     inputs = {n: practice for n, cfg in names.items() if cfg.get("origin") == "personal"}
+    if "重构前后" in practice:
+        inputs["architecture-evolution"] = practice + " 架构演进"
+        if "行为" in practice:
+            inputs["reference-project-development"] = practice + " 行为对照"
     if re.search(r"(?:浏览器|页面|前端).{0,16}(?:数据库|落库|持久化).{0,10}(?:验收|测试|对账)", practice):
         inputs["contract-integration"] = practice + " 联调"
     if re.search(r"(?:字段|接口|契约|配置|模块)[^,。;!?]{0,10}(?:变更|调整|改名|更名|重命名|删除)的?影响", practice):

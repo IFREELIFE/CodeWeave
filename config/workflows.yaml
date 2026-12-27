@@ -250,7 +250,7 @@
     database-engineering: 设计唯一约束和收发件箱事务。
     service-observability: 设置积压、失效和恢复观测。
 - title: 多仓库与多模块协同
-  match: [[多仓库, 跨仓库, 多模块联动, 跨模块联动, 联动发布, 依赖图, 依赖环, 循环依赖, 受影响构建, monorepo, multi-repo, workspace 依赖]]
+  match: [[多仓库, 跨仓库, 多模块联动, 跨模块联动, 联动发布, 依赖图, 依赖环, 循环依赖, 受影响构建, 依赖治理, 依赖边界, monorepo, multi-repo, workspace 依赖]]
   exclude: [只改文案, 仅改文案]
   primary: multi-repo-delivery
   steps: 核实依赖图和消费版本，计算变更传播、可并行批次与受阻节点。

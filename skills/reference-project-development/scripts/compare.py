@@ -46,14 +46,32 @@ def compare(expected, actual):
                 changed=sorted(k for k in expected.keys() & actual.keys() if not same(expected[k], actual[k])))
 
 
+def reviewed(expected, actual, transitions):
+    """Only accept exact, current transitions. Never silently discard new or missing cases."""
+    diff = compare(expected, actual)
+    accepted = []
+    for key, pair in transitions.items():
+        if not isinstance(pair, dict) or set(pair) != {"before", "after"}:
+            raise ValueError("需要变更前后的具体预期")
+        if (key in expected and key in actual and not same(pair["before"], pair["after"])
+                and same(expected[key], pair["before"]) and same(actual[key], pair["after"])):
+            accepted.append(key)
+    diff["changed"] = sorted(set(diff["changed"]) - set(accepted))
+    diff["unmatched"] = sorted(transitions.keys() - set(accepted))
+    return dict(**diff, matched=sorted(accepted))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("expected")
     parser.add_argument("actual")
+    parser.add_argument("--transitions", help="已核实的预期变化，逐项精确比较 before 与 after")
     args = parser.parse_args()
     try:
-        report = compare(cases(args.expected), cases(args.actual))
+        expected, actual = cases(args.expected), cases(args.actual)
+        report = (reviewed(expected, actual, cases(args.transitions))
+                  if args.transitions else compare(expected, actual))
     except (OSError, ValueError, ArithmeticError, RecursionError):
         parser.error("无法读取有效场景，请检查大小、编号、重复字段和 JSON 格式")
     print(json.dumps(report, ensure_ascii=False))
-    raise SystemExit(int(any(report.values())))
+    raise SystemExit(int(any(v for k, v in report.items() if k != "matched")))

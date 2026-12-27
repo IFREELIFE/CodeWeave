@@ -292,3 +292,4 @@ skills:
     network: offline
     resources:
       - skills/architecture-evolution/agents/openai.yaml
+      - skills/architecture-evolution/references/refactor.md

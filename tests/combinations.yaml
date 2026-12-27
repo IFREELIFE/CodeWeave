@@ -125,3 +125,7 @@
   expect: [project-planning]
 - task: "补浏览器到数据库的端到端测试"
   expect: [automated-testing, contract-integration]
+- task: "对比重构前后依赖图，核实禁止依赖和重构影响"
+  expect: [change-impact-analysis, multi-repo-delivery, architecture-evolution]
+- task: "对照重构前后行为差异，保留旧接口"
+  expect: [reference-project-development, architecture-evolution]
