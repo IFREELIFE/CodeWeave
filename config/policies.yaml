@@ -53,3 +53,5 @@ vue-engineering:
   mode: local_guidance
 kotlin-engineering:
   mode: local_guidance
+contract-integration:
+  mode: local_guidance

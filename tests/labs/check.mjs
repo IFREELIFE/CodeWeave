@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { parse, latest } from "./stock.js"
 
 for (const left of [false, -1, 1.2, "2", null, 2 ** 53, undefined]) {
@@ -15,4 +16,9 @@ finish({ left: 5 })
 await pending
 await assert.rejects(load(Promise.reject(new Error("offline"))), /offline/)
 assert.deepEqual(calls, [{ left: 1 }])
+if (process.argv[2] === "--consume") {
+  const batch = JSON.parse(readFileSync(0, "utf8"))
+  assert.equal(batch.length, 5)
+  for (const row of batch) assert.deepEqual(parse(row), { left: 1 })
+}
 console.log(JSON.stringify(calls[0]))

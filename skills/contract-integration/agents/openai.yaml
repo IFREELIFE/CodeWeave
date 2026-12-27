@@ -1,0 +1,4 @@
+interface:
+  display_name: "跨语言契约与联调"
+  short_description: "对照真实请求、响应和错误契约，在旧新版本组合中复验消费行为"
+  default_prompt: "用 $contract-integration 联调 Java、Vue 和 Kotlin 的库存接口，验证旧客户端和错误响应。"

@@ -183,3 +183,12 @@
   follow:
     java-engineering: 仅在 JVM 互操作、共享服务或工具链相关时。
     automated-testing: 对照单元、设备与恢复测试。
+- title: 跨语言契约与联调
+  match: [[跨语言, 跨端联调, 前后端联调, 联调, 对齐接口, 契约测试, 接口兼容, 序列化差异, 生成客户端, 消费者契约, contract test, api compatibility]]
+  exclude: [只改文案, 仅改文案]
+  primary: contract-integration
+  steps: 对照真实请求、响应和错误契约，在旧新版本组合中复验消费行为。
+  follow:
+    change-impact-analysis: 追踪上下游和迁移顺序。
+    backend-architecture: 处理契约设计分歧。
+    automated-testing: 把真实边界样本转成回归。

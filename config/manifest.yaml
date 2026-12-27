@@ -222,3 +222,9 @@ skills:
     network: offline
     resources:
       - skills/kotlin-engineering/agents/openai.yaml
+  contract-integration:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/contract-integration/agents/openai.yaml

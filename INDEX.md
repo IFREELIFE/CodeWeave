@@ -6,6 +6,7 @@
 - [automated-testing](skills/automated-testing/SKILL.md) — 编写或改进单元测试、集成测试、端到端测试、Playwright 用例，制定测试策略，补回归、分析覆盖缺口与不稳定用例。单纯运行已有测试、人工试用产品和测速无需触发。默认沿用项目工具。
 - [backend-architecture](skills/backend-architecture/SKILL.md) — 设计或评审后台服务、系统架构、后端模块、存储选型、事务与幂等、REST API 契约、OpenAPI、系统扩容和架构决策。适合新系统或重要改造。单纯调用现有接口、后台界面样式修改、普通代码审查无需触发。
 - [change-impact-analysis](skills/change-impact-analysis/SKILL.md) — 改字段、接口、事件、配置或模块前后追踪消费者，检查兼容性和回归范围。适用于跨层影响评估与遗漏复核，纯 Git 差异审查用代码审查技能。
+- [contract-integration](skills/contract-integration/SKILL.md) — 对齐服务端、Web、移动端及消息消费者的数据契约。核对 DTO、序列化、版本兼容、生成客户端与跨语言联调。仅设计新 API 时先用后端架构。
 - [database-engineering](skills/database-engineering/SKILL.md) — 设计关系数据库表结构与约束，编写和改进 SQL，离线分析慢查询与已有执行计划，评估索引、数据迁移、校验与回滚。存储选型、服务边界和 API 契约由后端架构技能主导。默认不连库。
 - [java-engineering](skills/java-engineering/SKILL.md) — 实现和维护 Java、Spring Boot 服务，处理事务边界、JVM 并发与 Maven 或 Gradle 构建。服务选型和抽象架构由后端架构负责。
 - [javascript-typescript](skills/javascript-typescript/SKILL.md) — 编写和重构 JavaScript、TypeScript、Node.js 模块，处理类型收窄、运行时验证、模块解析、异步取消和包导出。浏览器界面或 Vue 组件按需配合对应技能。
@@ -53,6 +54,7 @@
 - JavaScript 与 TypeScript 工程 → javascript-typescript。核对执行宿主和模块解析，校验外部输入，分别检查类型与运行时行为。 配合 modern-web-guidance（涉及浏览器兼容与交互时）。 配合 automated-testing（覆盖取消、乱序和构建产物）。
 - Vue 应用开发 → vue-engineering。沿用现有 Vue 版本，梳理组件与状态所有权，验证路由、交互和构建。 配合 javascript-typescript（处理类型、异步和模块边界）。 配合 modern-web-guidance（核对原生语义、键盘与浏览器行为）。 配合 ui-ux-pro-max（设计视觉层级与交互反馈）。
 - Kotlin 与协程开发 → kotlin-engineering。区分 JVM 和 Android 目标，按协程归属验证取消、状态恢复与构建。 配合 java-engineering（仅在 JVM 互操作、共享服务或工具链相关时）。 配合 automated-testing（对照单元、设备与恢复测试）。
+- 跨语言契约与联调 → contract-integration。对照真实请求、响应和错误契约，在旧新版本组合中复验消费行为。 配合 change-impact-analysis（追踪上下游和迁移顺序）。 配合 backend-architecture（处理契约设计分歧）。 配合 automated-testing（把真实边界样本转成回归）。
 
 交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
 使用统计已关闭，无需记录。
