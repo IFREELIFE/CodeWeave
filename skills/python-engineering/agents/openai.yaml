@@ -1,0 +1,4 @@
+interface:
+  display_name: "Python 应用与服务"
+  short_description: "确认解释器及依赖边界，隔离业务逻辑，复验异步异常与接口契约"
+  default_prompt: "用 $python-engineering 为 Python 异步库存接口实现取消处理并验证并发库存一致性。"

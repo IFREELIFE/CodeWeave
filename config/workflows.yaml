@@ -150,3 +150,11 @@
   follow:
     systematic-debugging: 复现挂起、吞吐或内存回归。
     automated-testing: 覆盖错误分支和并发交错。
+- title: Python 应用与服务
+  match: [[python, fastapi, asyncio, pydantic, pyproject.toml, pytest], [开发, 实现, 写一个, 打包, 构建, 异步, 排查, 重构, 并发, 类型, 优化, 修复, 服务端, implement, build, debug]]
+  exclude: [只改文案, 仅改文案]
+  primary: python-engineering
+  steps: 确认解释器及依赖边界，隔离业务逻辑，复验异步异常与接口契约。
+  follow:
+    automated-testing: 测试参数化边界、依赖替身和真实入口。
+    backend-architecture: 核查接口模型和并发一致性。

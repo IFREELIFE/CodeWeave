@@ -34,7 +34,7 @@ class ProjectRoutes(unittest.TestCase):
             "接手混合仓库、识别技术栈和模块依赖": [READ],
             "从零创建可运行的库存系统": [NEW],
             "用 Java、Vue、TS 新建进销存系统": [NEW],
-            "参考本地样例用 Python 独立开发同类工具": [NEW],
+            "参考本地样例用 Python 独立开发同类工具": [NEW, "python-engineering"],
             "接着做上次的库存预警": [PLAN, "project-continuity"],
             "改库存字段前评估调用方": [READ, "change-impact-analysis"],
             "制定分阶段实施计划": [PLAN],

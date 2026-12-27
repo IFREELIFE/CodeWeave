@@ -198,3 +198,9 @@ skills:
     network: offline
     resources:
       - skills/rust-engineering/agents/openai.yaml
+  python-engineering:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/python-engineering/agents/openai.yaml

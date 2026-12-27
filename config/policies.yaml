@@ -45,3 +45,5 @@ java-engineering:
   mode: local_guidance
 rust-engineering:
   mode: local_guidance
+python-engineering:
+  mode: local_guidance
