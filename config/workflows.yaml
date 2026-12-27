@@ -1,12 +1,12 @@
 # 每组命中一个词，所有组均需命中。按优先顺序列出建议，具体适用性以技能正文为准。
 - title: 个人库维护
-  match: [[技能库, 个人技能, skills库, skills 库, 技能索引, 沉淀技能, 创建技能]]
+  match: [[技能库, 个人技能, skill库, skills库, skill library, skills library, 技能索引, 沉淀技能, 创建技能]]
   primary: manage-personal-skills
   steps: 查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。
   follow:
     open-code-review-delegate: 改动脚本时审查差异，并补读 Markdown。
 - title: 代码审查
-  match: [[审查, 评审, review, 审核], [代码, git, 提交, 差异, 分支, pr, 工作区, 重构, 前端]]
+  match: [[审查, 评审, review, 审核], [代码, code, git, 提交, 差异, diff, 分支, pr, 工作区, 重构, 前端]]
   primary: open-code-review-delegate
   steps: 确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。
   follow:
@@ -16,15 +16,15 @@
   match: [[UI设计, UI 设计, UI/UX, 界面设计, 界面改版, 美化页面, 美化界面, 视觉设计, 视觉系统, 视觉风格, 界面风格, 设计系统, 设计规范, 网站配色, 主题配色, 字体搭配, 设计令牌, 深色模式, 暗色模式, 极简个人主页, 设计个人主页, 电商网站设计, 设计一个网站, 设计一个后台, 设计后台, 后台改版, 开发一个网站, 开发一个电商网站, design system, ui design, 全栈开发]]
   exclude: [只改文案, 仅改文案, 纯后端, 只做后端, 不改界面, 不涉及界面]
   primary: ui-ux-pro-max
-  steps: 先核对品牌和现有组件，离线选取配色、字体和布局，再用真实内容验收。
+  steps: 界面评审先看视觉和体验。以用户指定的目标主题与风格为准，核对品牌和现有组件，再用真实内容验收。
   follow:
     modern-web-guidance: 落地网页交互、响应式和无障碍时核对。
     backend-architecture: 全栈任务需要设计数据和接口时协同。
 - title: 后端架构与 API
-  match: [[后端架构, 系统架构, 架构设计, 设计后端, 设计一个后端, 系统设计, 服务拆分, 模块边界, 事务边界, 数据库选型, 数据库设计, 接口设计, 设计接口, API 设计, API设计, 设计 API, 设计API, 接口契约, openapi, 幂等设计, 微服务架构, 架构决策, backend architecture, system design, api design, 全栈开发]]
+  match: [[后端架构, 系统架构, 架构设计, 设计后端, 设计一个后端, 系统设计, 服务拆分, 模块边界, 事务边界, 数据库选型, 数据库设计, 接口设计, 设计接口, API设计, 设计API, 接口契约, openapi, 幂等设计, 微服务架构, 架构决策, backend architecture, system design, api design, design api, 全栈开发]]
   exclude: [纯前端, 只做前端, 不涉及后端, 只改文案, 仅改文案, 只调用现有接口, 仅调用现有接口]
   primary: backend-architecture
-  steps: 按需分析模块、存储、事务和接口，列出备选方案、代价、故障验证与回滚条件。只要求设计时不执行变更。
+  steps: 后台服务、系统架构和 REST API 设计优先处理后端。分析边界、存储、事务、接口及回滚。只要求设计时不执行变更。
   follow:
     open-code-review-delegate: 有本地实现差异且需要审查时按范围复核。
 - title: 前端开发

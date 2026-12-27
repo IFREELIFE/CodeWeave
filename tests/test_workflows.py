@@ -10,6 +10,28 @@ from usage import counters
 
 
 class Routing(unittest.TestCase):
+    def test_mixed_language(self):
+        for phrase in ["审查当前skill库", "查看 Skill 库", "检查ＳＫＩＬＬＳ　库", "review skills library"]:
+            with self.subTest(phrase=phrase):
+                self.assertEqual([r["primary"] for r in suggest(phrase)], ["manage-personal-skills"])
+        for phrase in ["为订单设计 REST API，支持断网重试", "设计RESTful API", "设计一个后台服务，处理库存扣减",
+                       "设计系统架构，考虑存储和容量", "设计用户接口", "REST API design", "设计 GraphQL API"]:
+            with self.subTest(phrase=phrase):
+                self.assertEqual([r["primary"] for r in suggest(phrase)], ["backend-architecture"])
+
+    def test_interface_review_scope(self):
+        def names(phrase):
+            return [r["primary"] for r in suggest(phrase)]
+        self.assertEqual(names("审查前端的界面设计，只给建议"), ["ui-ux-pro-max"])
+        self.assertEqual(names("UI review"), ["ui-ux-pro-max"])
+        self.assertEqual(names("设计一个后台管理界面"), ["ui-ux-pro-max"])
+        self.assertEqual(names("审查前端代码与界面设计")[0], "open-code-review-delegate")
+        self.assertEqual(names("界面设计与系统架构评审"), ["ui-ux-pro-max", "backend-architecture"])
+        self.assertNotIn("backend-architecture", names("前端只调用现有接口，使用 REST API"))
+        self.assertNotIn("open-code-review-delegate", names("preview 前端页面"))
+        self.assertEqual(names("$backend-architecture 评审界面设计"), ["backend-architecture"])
+        self.assertEqual(names("私有 GitHub 项目禁止联网"), [])
+
     def test_primary(self):
         samples = {
             "更新个人技能库索引": "manage-personal-skills",

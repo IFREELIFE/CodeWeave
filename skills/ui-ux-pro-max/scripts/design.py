@@ -19,13 +19,10 @@ def normalize(query):
                         ("数据看板", "分析仪表盘")):
         if label in query:
             query += " " + hint
-    # Don't turn a request to avoid dark mode into a dark preference.
-    if re.search(r"(?:不|无需|避免|取消|关闭|禁用|去掉|不要|不需要)[^，。]{0,6}(?:深色|暗色|黑暗)模式", query):
-        return query + " light mode"
-    if "浅色模式" in query:
-        return query + " light mode"
-    if any(term in query for term in ("深色模式", "暗色模式", "黑暗模式")):
-        return query + " dark mode"
+    if re.search(r"订单后台|订单管理后台|订单管理系统", query):
+        query += " ecommerce retail store internal tool"
+    elif "分析仪表盘" in query or "analytics dashboard" in query.lower():
+        query += " internal tool"
     return query
 
 
@@ -46,6 +43,8 @@ def main():
     parser.add_argument("query")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--design-system", action="store_true")
+    parser.add_argument("--theme", choices=["dark", "light"], help="Target mode for --design-system")
+    parser.add_argument("--style", help="Style ID or exact name for --design-system")
     mode.add_argument("--domain", "-d")
     mode.add_argument("--stack", "-s")
     parser.add_argument("--json", action="store_true")
@@ -63,18 +62,30 @@ def main():
     query = args.pop("query").strip()
     if not query or query.startswith("-"):
         parser.error("请提供简短的产品或界面描述")
+    original = query
     if args["design_system"] or args["domain"] == "product":
         query = normalize(query)
     if args["design_system"] and not args["lang"] and "简体中文" in query:
         args["lang"] = "zh-Hans"
+    if not args["design_system"] and (args["style"] is not None or args["theme"] is not None):
+        parser.error("--style and --theme require --design-system")
+    policies(ROOT)
+    vendor_check(ROOT)
+    if args["design_system"]:
+        if args["rtl"]:
+            parser.error("--rtl requires a style or product search")
+        if args["full"] or args["max_results"]:
+            print("忽略仅用于检索的 --full 或 --max-results", file=sys.stderr)
+        payload = json.dumps(dict(args, query=query, original=original)).encode("utf8")
+        renderer = Path(__file__).resolve().with_name("render.py")
+        return subprocess.run([sys.executable, "-I", "-B", "-S", "-X", "utf8", renderer],
+                              input=payload, timeout=30).returncode
     # No raw pass-through. Bind values with '=' so a value cannot become another option.
     options = []
     for key, value in args.items():
         if value is not None and value is not False:
             flag = "--" + key.replace("_", "-")
             options.append(flag if value is True else f"{flag}={value}")
-    policies(ROOT)
-    vendor_check(ROOT)
     entry = ROOT / "vendor/ui-ux-pro-max/scripts/search.py"
     return subprocess.run([sys.executable, "-I", "-B", "-S", "-X", "utf8",
                            entry, query, *options], timeout=30).returncode

@@ -30,6 +30,7 @@ skills:
     resources:
       - scripts/index.py
       - scripts/doctor.py
+      - scripts/review_coverage.py
       - scripts/check-tools.py
       - scripts/run-tests.py
       - templates/skill.md
@@ -75,6 +76,7 @@ skills:
     resources:
       - skills/ui-ux-pro-max/agents/openai.yaml
       - skills/ui-ux-pro-max/scripts/design.py
+      - skills/ui-ux-pro-max/scripts/render.py
       - vendor/ui-ux-pro-max/LICENSE
       - vendor/ui-ux-pro-max/SKILL.md
       - vendor/ui-ux-pro-max/references/quick-reference.md

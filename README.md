@@ -12,17 +12,31 @@ py -3 -X utf8 scripts\run-tests.py
 ```
 
 - 普通检查覆盖清单、索引、入口、资源、全局联接、离线搜索、委托审查和检索权限。旧入口 check-tools.py 也会执行统一检查。
-- review 另列人工审查文件，包含 OCR 默认忽略的 Markdown。discovery 在临时目录启动本机 Codex 检查跨项目发现，不提交模型任务。
+- review 另列维护清单，并显示当前工作区 Git 与 OCR 的审查范围。discovery 在临时目录启动本机 Codex 检查跨项目发现，不提交模型任务。
 - 回归测试使用临时样例和模拟分页数据。按日期学习、以太网排查另需实际场景验收。测试不会登录账号或发起真实网站查询。
 - [技能清单](config/manifest.yaml) 维护来源、版本、资源和依赖，名称与描述以各 SKILL.md 为准。新增或归档时同步维护清单和索引。
 
 在任意本机项目打开新对话，Codex 会根据全局指令优先检索[个人技能索引](INDEX.md)。需要明确指定时，可输入 `$manage-personal-skills 检查技能库和索引是否一致`。
+
+## 审查范围与完成度
+
+使用 `scripts/review_coverage.py` 只读对照本库 Git 与 OCR 清单。默认针对工作区，包含未忽略的新文件。以下命令分别检查工作区、单次提交和分支差异。
+
+```powershell
+py -3 -X utf8 scripts\review_coverage.py
+py -3 -X utf8 scripts\review_coverage.py --commit 7a48180 --json
+py -3 -X utf8 scripts\review_coverage.py --from HEAD~1 --to HEAD
+```
+
+按两份清单的路径并集计算比例，重命名表示不一致时核对 git_only 和 ocr_only。报告列出 OCR 选中、排除原因和补读路径。已审数只取本次明确传入的 `--reviewed` 相对路径，去重且校验范围。未传入时为零，空范围不计算百分比。没有自动登记或历史追踪。资源哈希一致仅表示字节一致。
 
 ## 技能选择与协作
 
 索引从[协作流程](config/workflows.yaml)生成主技能、操作顺序和可选的协作条件。先按用户点名、任务目标和限制判断，再读对应入口。评估公开仓库时只查资料，要求接入时再检查库内重复项和工具权限。开发前端功能时先查指南，完成实现和验证后再审查差异。
 
 在库根目录可用脱敏短语预览规则。命令只显示候选，不能识别所有否定语义，也不会安装工具、联网或执行技能。命令行可能被终端保存到历史记录，请勿输入原始对话或项目资料。
+
+“设计后台服务”和“为订单设计 REST API”指向后端架构。“后台管理界面”和“评审前端的界面设计”优先使用 UI 设计。涉及代码差异或实际开发时才补充相应的审查和实现流程。
 
 ```powershell
 py -3 -X utf8 scripts\route.py '实现一个支持键盘操作的弹窗'
@@ -45,12 +59,13 @@ py -3 -X utf8 scripts\usage.py --show
 $python = '.\.runtime\reach\Scripts\python.exe'
 $ui = 'skills\ui-ux-pro-max\scripts\design.py'
 & $python -I -B -X utf8 $ui '分析仪表盘 深色模式' --design-system --lang zh-Hans --json
+& $python -I -B -X utf8 $ui '个人主页' --design-system --theme dark --style minimalism-and-swiss-style --format markdown
 & $python -I -B -X utf8 $ui 'minimalism swiss' --domain style --json
 & $python -I -B -X utf8 $ui --contrast '#60A5FA' '#111827'
 & $python -I -B -X utf8 scripts/route.py '设计订单和库存的后端架构'
 ```
 
-入口保留上游的只读查询、设计系统、CSS 与 DTCG 输出。持久化、强制覆盖及 HTML 预览开关关闭。需要保存时先核验结果，再按项目约定写入指定位置。字体索引和示例 URL 仅供参考，本地检索不下载字体。
+入口保留上游的只读查询、设计系统、CSS 与 DTCG 输出。单次生成一个主题，遇到双主题需求时分别指定 --theme light 和 --theme dark。自然语言支持常见的主题切换、否定及风格词，其他风格可从 --domain style 返回的 Style ID 中选择并通过 --style 指定。持久化、强制覆盖及 HTML 预览开关关闭。需要保存时先核验结果，再按项目约定写入指定位置。字体索引和示例 URL 仅供参考，本地检索不下载字体。
 
 ## 前端开发
 

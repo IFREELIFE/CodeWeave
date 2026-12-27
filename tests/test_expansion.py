@@ -40,9 +40,41 @@ class Design(unittest.TestCase):
 
     def test_products_and_style(self):
         self.assertEqual(self.design("电商网站")["category"], "E-commerce")
-        self.assertEqual(self.design("极简个人主页")["category"], "Portfolio/Personal")
+        site = self.design("极简个人主页")
+        self.assertEqual(site["category"], "Portfolio/Personal")
+        self.assertEqual(site["style"]["id"], "minimalism-and-swiss-style")
+        self.assertEqual(site["source_identities"]["style"], site["style"]["id"])
+        self.assertNotEqual(self.design("个人主页 不要粗野主义")["style"]["id"], "brutalism")
         result = json.loads(self.invoke("minimalism swiss", "--domain", "style", "--json"))
         self.assertEqual(result["results"][0]["Style Category"], "Minimalism & Swiss Style")
+
+    def test_theme_transitions(self):
+        for phrase, target in [("从浅色模式切换到深色模式", "dark"), ("不要浅色模式，只要深色模式", "dark"),
+                               ("不要浅色，只要深色", "dark"),
+                               ("从深色模式切换到浅色模式", "light"), ("改为浅色模式，原来是深色模式", "light"),
+                               ("不要 dark mode", "light"), ("light mode to dark mode", "dark")]:
+            with self.subTest(phrase=phrase):
+                design = self.design("分析仪表盘 " + phrase)
+                self.assertEqual(design["color_mode"], target)
+                self.assertEqual(design["category"], "Analytics Dashboard")
+                self.assertEqual(design["source_derivations"]["pattern"], "app_shell")
+
+    def test_explicit_overrides_and_outputs(self):
+        common = ["极简个人主页 浅色模式", "--design-system", "--style", "flat-design", "--theme", "dark"]
+        data = json.loads(self.invoke(*common, "--json"))["design_system"]
+        self.assertEqual(data["color_mode"], "dark")
+        self.assertEqual(data["style"]["id"], "flat-design")
+        self.assertIn(data["style"]["name"], self.invoke(*common, "--format", "markdown"))
+        self.assertIn(data["colors"]["background"], self.invoke(*common, "--tokens", "css"))
+        self.assertIn("semantic", json.loads(self.invoke(*common, "--tokens", "dtcg")))
+        self.invoke("个人主页", "--style", "flat-design", error=True)
+        self.invoke("个人主页", "--design-system", "--style", "unknown-style", error=True)
+        self.invoke("浅色模式和深色模式", "--design-system", error=True)
+
+    def test_order_admin(self):
+        d = self.design("中文订单后台 深色模式")
+        self.assertEqual(d["source_derivations"]["pattern"], "app_shell")
+        self.assertEqual(d["category"], "E-commerce")
 
     def test_tokens_and_stack(self):
         css = self.invoke("分析仪表盘", "--design-system", "--tokens", "css")

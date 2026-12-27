@@ -1,6 +1,6 @@
 ---
 name: manage-personal-skills
-description: 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技能，或检查技能索引和跨项目发现。适用于把可复用流程沉淀为技能，以及维护个人库。
+description: 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技能，或检查技能索引和跨项目发现。适用于审查和维护个人技能库（skill 库、skills 库）、沉淀可复用流程。
 ---
 
 # 维护个人技能库
@@ -18,7 +18,7 @@ description: 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技�
 
 出现可重复的问题、验证有效的修复或用户明确的长期偏好时，先核对现有流程与[已验证经验](references/lessons.md)。通用步骤直接更新对应技能。较长案例按库内 `templates/experience.md` 精简后放入相应技能的 references 并从入口引用。优先用脱敏样例补回归。不要保留原始输入、日志和一次性细节，普通问答无需建档。
 
-选择不明确时用 `scripts/route.py` 对脱敏短语检查候选。调整规则时同时补正例和排除例。统计开关遵循 `config/policies.yaml`，变动后刷新索引。统计不作为修改或删除技能的自动依据。
+选择不明确时用 `scripts/route.py` 对脱敏短语检查候选。调整规则时同时补正例和排除例，检查中英文混写、否定、同词不同用途以及多个意图并存。结果测试同时核对实际输出和用户指定的条件。统计开关遵循 `config/policies.yaml`，变动后刷新索引。统计不作为修改或删除技能的自动依据。
 
 ## 归档和排查
 

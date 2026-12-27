@@ -56,11 +56,12 @@ def markdown(root):
 
 
 def review_files(root):
-    files = [*root.glob("*.md"), root / "vendor/TOOLS.md", root / "VERSION"]
+    files = [*root.glob("*.md"), root / "vendor/TOOLS.md", root / "VERSION",
+             root / ".gitattributes", root / ".gitignore"]
     for folder in ("skills", "scripts", "config", "templates", "tests"):
         files.extend((root / folder).rglob("*"))
     return sorted(f.relative_to(root).as_posix() for f in files
-                  if f.is_file() and (f.name == "VERSION" or
+                  if f.is_file() and (f.name in ("VERSION", ".gitattributes", ".gitignore") or
                                       f.suffix in {".md", ".py", ".mjs", ".yaml", ".ps1", ".sha256"}))
 
 
@@ -141,6 +142,7 @@ def design_check():
                                     "--json", cwd=tmp))
         design = result["design_system"]
         if (design["category"] != "Analytics Dashboard" or design["color_mode"] != "dark"
+                or design["source_derivations"]["pattern"] != "app_shell"
                 or result["persistence"] is not None or any(Path(tmp).iterdir())):
             raise ValueError("UI 离线设计结果或写入行为异常")
     return design["typography"]["body"]
@@ -161,8 +163,15 @@ def main():
     if args.discovery:
         checks.append(("库外 Codex 发现", discovery))
     if args.review:
-        for path in review_files(ROOT):
+        from review_coverage import report, summary
+        inventory = review_files(ROOT)
+        print("维护清单", len(inventory), "项，另核验固定上游资源")
+        for path in inventory:
             print("REVIEW", path)
+        if (ROOT / ".git").exists():
+            checks.append(("工作区审查范围", lambda: summary(report())))
+        else:
+            print("WARN 独立副本缺少 Git 元数据，跳过工作区覆盖统计")
     errors = 0
     for label, fn in checks:
         try:
