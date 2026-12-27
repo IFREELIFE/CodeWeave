@@ -192,3 +192,9 @@ skills:
     network: offline
     resources:
       - skills/java-engineering/agents/openai.yaml
+  rust-engineering:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/rust-engineering/agents/openai.yaml

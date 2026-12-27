@@ -43,7 +43,7 @@ class ProjectRoutes(unittest.TestCase):
             "只改 README 的错别字": [],
             "接手这个仓库，梳理模块依赖并拆解开发任务": [READ, PLAN],
             "继续上次未完成的库存预警功能": [PLAN, "project-continuity"],
-            "build a new Rust CLI": [NEW],
+            "build a new Rust CLI": [NEW, "rust-engineering"],
             "map the codebase, make an implementation plan": [READ, PLAN],
         }
         for request, expected in cases.items():

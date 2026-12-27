@@ -1,0 +1,11 @@
+[package]
+name = "stock-check"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "stock-check"
+path = "stock.rs"
+
+[dependencies]
+tokio = { version = "=1.54.2", features = ["macros", "rt", "sync", "time"] }

@@ -43,3 +43,5 @@ change-impact-analysis:
   mode: local_guidance
 java-engineering:
   mode: local_guidance
+rust-engineering:
+  mode: local_guidance

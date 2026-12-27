@@ -16,6 +16,7 @@
 - [project-intelligence](skills/project-intelligence/SKILL.md) — 接手已有项目，识别技术栈、工作区、模块结构、入口、构建与测试方式，梳理真实调用关系。适用于多语言仓库和只读项目分析。简单改动、技术选型问答和从空目录创建工程无需全库扫描。
 - [project-planning](skills/project-planning/SKILL.md) — 制定软件项目开发计划，按功能拆解任务、依赖和分阶段验收，记录基础交接或恢复上次项目进度后继续开发。适合长期或跨模块项目。单文件小修、通用问答、课程进度和单项测试策略无需触发。
 - [reference-project-development](skills/reference-project-development/SKILL.md) — 从参考源码、文档、截图或演示提取行为，对比功能差异，独立跨栈实现同类产品并核对结果。只读对比不生成工程，原地修复沿用现有项目。
+- [rust-engineering](skills/rust-engineering/SKILL.md) — 实现 Rust 库、CLI 和异步服务，解决借用与生命周期、Tokio 取消安全、工作区 feature 和性能问题。
 - [study-by-date](skills/study-by-date/SKILL.md) — 已有按日期安排的学习计划，用户报出日期想上当天的课，约定按日期上课或结合新试题调整进度时使用。普通日期问答、考试时间通知、日程提醒不触发。
 - [systematic-debugging](skills/systematic-debugging/SKILL.md) — 排查程序报错、测试失败、偶发故障、并发重复写入、版本回归和异常行为。用最小复现和对照实验定位根因，并在获准修复时验证。只审查代码差异、只补测试或诊断有线连接时使用对应技能。
 - [ui-ux-pro-max](skills/ui-ux-pro-max/SKILL.md) — 离线设计或评估 Web、移动和桌面界面的视觉系统。用于后台管理界面、仪表盘、电商、个人主页、页面改版、UI/UX 评审、配色、字体、图表、信息密度、主题及设计令牌。后台服务、系统架构、纯文案、单纯浏览器 API 或非界面图片创作无需触发。
@@ -43,6 +44,7 @@
 - 跨会话恢复开发 → project-continuity。复核工作区、分支和关键文件，保护已有改动，从可重现的结果续做。 配合 project-planning（对照后续任务与验收条件）。 配合 project-intelligence（只读确认模块和实际入口）。
 - 变更影响分析 → change-impact-analysis。按契约追踪生产者与消费者，修改后用真实差异查漏并验证兼容性。 配合 project-intelligence（核实真实入口和调用链）。 配合 database-engineering（判断迁移和回退）。 配合 automated-testing（新增能捕获遗漏的回归用例）。
 - Java 工程开发 → java-engineering。对齐 Java 工具链和模块，验证事务代理、并发写入和实际服务行为。 配合 backend-architecture（审视服务边界与契约）。 配合 database-engineering（核对数据库约束、锁和执行计划）。 配合 automated-testing（验证真实事务和错误回滚）。
+- Rust 与 Cargo 开发 → rust-engineering。核实 Cargo 成员、特性和所有权边界，验证失败、取消与资源释放。 配合 systematic-debugging（复现挂起、吞吐或内存回归）。 配合 automated-testing（覆盖错误分支和并发交错）。
 
 交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
 使用统计已关闭，无需记录。

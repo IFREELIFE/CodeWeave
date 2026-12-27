@@ -10,3 +10,6 @@ change-impact-analysis:
 java-engineering:
   include: [实现 Spring Boot 事务服务, 排查 JVM 线程池阻塞, 构建 Maven 多模块工程]
   exclude: [Java 和 Rust 怎么选, 只读识别 Java 项目结构]
+rust-engineering:
+  include: [排查 Rust 借用冲突, 优化 Tokio 异步任务, 构建 Cargo 工作区]
+  exclude: [Rust 和 Java 怎么选, 只读识别 Rust 模块]
