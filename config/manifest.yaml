@@ -173,3 +173,16 @@ skills:
     resources:
       - skills/reference-project-development/agents/openai.yaml
       - skills/reference-project-development/scripts/compare.py
+  project-continuity:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/project-continuity/agents/openai.yaml
+      - skills/project-continuity/scripts/baseline.py
+  change-impact-analysis:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/change-impact-analysis/agents/openai.yaml

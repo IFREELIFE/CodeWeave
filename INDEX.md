@@ -5,10 +5,12 @@
 - [agent-reach](skills/agent-reach/SKILL.md) — 用 Agent Reach 补充公开资料检索。适用于 GitHub 仓库与 Issue、V2EX 讨论、B 站公开视频信息、YouTube 字幕或普通搜索无法完整读取的公开网页。只读，不用于私人链接、登录、发帖或付费转录。
 - [automated-testing](skills/automated-testing/SKILL.md) — 编写或改进单元测试、集成测试、端到端测试、Playwright 用例，制定测试策略，补回归、分析覆盖缺口与不稳定用例。单纯运行已有测试、人工试用产品和测速无需触发。默认沿用项目工具。
 - [backend-architecture](skills/backend-architecture/SKILL.md) — 设计或评审后台服务、系统架构、后端模块、存储选型、事务与幂等、REST API 契约、OpenAPI、系统扩容和架构决策。适合新系统或重要改造。单纯调用现有接口、后台界面样式修改、普通代码审查无需触发。
+- [change-impact-analysis](skills/change-impact-analysis/SKILL.md) — 改字段、接口、事件、配置或模块前后追踪消费者，检查兼容性和回归范围。适用于跨层影响评估与遗漏复核，纯 Git 差异审查用代码审查技能。
 - [database-engineering](skills/database-engineering/SKILL.md) — 设计关系数据库表结构与约束，编写和改进 SQL，离线分析慢查询与已有执行计划，评估索引、数据迁移、校验与回滚。存储选型、服务边界和 API 契约由后端架构技能主导。默认不连库。
 - [manage-personal-skills](skills/manage-personal-skills/SKILL.md) — 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技能，或检查技能索引和跨项目发现。适用于审查和维护个人技能库（skill 库、skills 库）、沉淀可复用流程。
 - [modern-web-guidance](skills/modern-web-guidance/SKILL.md) — 开发或审查 HTML、CSS、浏览器端 JavaScript 和框架中的前端交互时，离线检索现代 Web 实践。适用于响应式布局、弹窗、表单、动画、无障碍、性能、浏览器兼容与旧网页改造。纯后端、构建配置、文案修改和普通问答无需触发。
 - [open-code-review-delegate](skills/open-code-review-delegate/SKILL.md) — 在 Git 项目审查代码、工作区、提交、分支差异或 PR。完整功能、大范围修改、重构以及权限、支付、数据处理逻辑改动完成后，在交付前主动使用。委托 Codex 审查，无需独立模型密钥。纯视觉评审由 UI 技能主导，仅改文案、颜色或格式可跳过，除非用户明确要求代码审查。
+- [project-continuity](skills/project-continuity/SKILL.md) — 根据项目交接、实际分支和文件内容恢复进度。用于中断后接手、跨会话续做、检查过期记录和用户改动。初次拆解任务由项目规划负责。
 - [project-creation](skills/project-creation/SKILL.md) — 从空目录或只读参考样例创建独立可运行的项目、服务、应用或命令行工具。完成源码、依赖配置、启动、业务验证和交接，支持跨技术栈实现同类功能。仅要求分析、规划或在原工程内改功能时无需新建项目。
 - [project-intelligence](skills/project-intelligence/SKILL.md) — 接手已有项目，识别技术栈、工作区、模块结构、入口、构建与测试方式，梳理真实调用关系。适用于多语言仓库和只读项目分析。简单改动、技术选型问答和从空目录创建工程无需全库扫描。
 - [project-planning](skills/project-planning/SKILL.md) — 制定软件项目开发计划，按功能拆解任务、依赖和分阶段验收，记录基础交接或恢复上次项目进度后继续开发。适合长期或跨模块项目。单文件小修、通用问答、课程进度和单项测试策略无需触发。
@@ -37,6 +39,8 @@
 - 按计划上课 → study-by-date。根据已有计划和指定日期选课，独立练习后按原题号反馈。
 - 有线排查 → windows-ethernet-check。保留现有联网方式，区分物理网卡，在同一路径上复测。
 - 参考项目分析与开发 → reference-project-development。从可观察行为提取验收场景，分清来源和目标，区分刻意变化和偏差。 配合 project-intelligence（阅读本地参考工程）。 配合 project-creation（在独立目录落地）。 配合 automated-testing（把对照样例固定为回归）。
+- 跨会话恢复开发 → project-continuity。复核工作区、分支和关键文件，保护已有改动，从可重现的结果续做。 配合 project-planning（对照后续任务与验收条件）。 配合 project-intelligence（只读确认模块和实际入口）。
+- 变更影响分析 → change-impact-analysis。按契约追踪生产者与消费者，修改后用真实差异查漏并验证兼容性。 配合 project-intelligence（核实真实入口和调用链）。 配合 database-engineering（判断迁移和回退）。 配合 automated-testing（新增能捕获遗漏的回归用例）。
 
 交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
 使用统计已关闭，无需记录。

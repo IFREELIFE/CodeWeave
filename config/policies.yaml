@@ -37,3 +37,7 @@ maintenance:
   statistics: false
 reference-project-development:
   mode: local_guidance
+project-continuity:
+  mode: local_guidance
+change-impact-analysis:
+  mode: local_guidance

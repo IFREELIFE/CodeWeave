@@ -1,0 +1,4 @@
+interface:
+  display_name: "跨会话恢复开发"
+  short_description: "复核工作区、分支和关键文件，保护已有改动，从可重现的结果续做"
+  default_prompt: "用 $project-continuity 核对分支切换后的交接记录，保留现有修改并从上次中断处继续。"

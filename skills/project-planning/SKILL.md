@@ -16,6 +16,8 @@ description: 制定软件项目开发计划，按功能拆解任务、依赖和�
 
 ## 继续开发
 
+发生会话中断、工作区漂移或分支变更时先用 project-continuity 核实基线。跨接口修改用 change-impact-analysis 核对受影响的消费者与测试。
+
 按[基础交接](references/handoff.md)检查当前工作区，先核对项目与未提交改动，再从已验证的结果向前推进。交接陈述与代码不符时说明差异，保留用户修改。没有可靠记录时先从仓库证据恢复，只有下一步无法合理判断时才询问。不要将项目内容或进度写回个人技能库。
 
 通过目录联接进入时先用 `Split-Path -Parent (Get-Item -LiteralPath "$HOME\.agents\skills").Target` 定位真实库根，再从 `skills/project-planning/` 解析相对链接。

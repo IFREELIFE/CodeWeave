@@ -1,0 +1,4 @@
+interface:
+  display_name: "变更影响分析"
+  short_description: "按契约追踪生产者与消费者，修改后用真实差异查漏并验证兼容性"
+  default_prompt: "用 $change-impact-analysis 评估库存字段变更的影响范围和回归计划，检查旧客户端兼容性。"

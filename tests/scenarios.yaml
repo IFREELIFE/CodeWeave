@@ -1,3 +1,9 @@
 reference-project-development:
   include: [只读对比参考项目和现有实现的功能差异, 按参考截图整理可观察行为, 跨栈重写命令行应用]
   exclude: [查找项目文档, 修正一个库存字段]
+project-continuity:
+  include: [分支切换后核对交接记录是否过期, 从中断处继续实现下单, 按交接继续昨天的修复]
+  exclude: [按日期复习课程, 创建空白项目]
+change-impact-analysis:
+  include: [库存字段从 qty 改为 available，列出影响范围和回归计划, 评估接口变更影响, 改库存字段前评估调用方]
+  exclude: [只审查提交代码, 核对交接记录]

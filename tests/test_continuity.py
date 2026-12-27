@@ -1,0 +1,72 @@
+import json
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from doctor import ROOT
+
+CLI = ROOT / "skills/project-continuity/scripts/baseline.py"
+tools = runpy.run_path(str(CLI))
+
+
+class Continuity(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.source = self.root / "main.py"
+        self.source.write_text("x=1")
+
+    def git(self, *args, ok=True):
+        return subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                               "-c", "commit.gpgsign=false", "-c", "core.hooksPath=NUL", *args],
+                              cwd=self.root, capture_output=True, check=ok, timeout=12)
+
+    def scan(self):
+        return tools["baseline"](self.root, ["main.py", "new.py"])
+
+    def test_non_git(self):
+        old = self.scan()
+        self.source.unlink()
+        (self.root / "new.py").write_text("x=2")
+        self.assertEqual(tools["delta"](old, self.scan()), ["file:main.py", "file:new.py"])
+        old["workspace"] = "different-project"
+        self.assertEqual(tools["delta"](old, self.scan()), ["workspace"])
+        for name in ["../outside", ".git/config", ".env", "prod.pem"]:
+            with self.assertRaises(ValueError):
+                tools["baseline"](self.root, [name])
+
+    def test_branch_dirty_and_conflict(self):
+        self.git("init", "-b", "main")
+        self.assertIsNone(self.scan()["head"])
+        self.git("add", "main.py")
+        self.git("commit", "-m", "base")
+        old = self.scan()
+        self.git("switch", "-c", "next")
+        self.assertEqual(tools["delta"](old, self.scan()), ["branch"])
+        self.source.write_text("x=2")
+        dirty = self.scan()
+        self.source.write_text("x=3")
+        self.assertEqual(tools["delta"](dirty, self.scan()), ["file:main.py"])
+        self.git("commit", "-am", "next")
+        self.git("switch", "main")
+        self.source.write_text("x=4")
+        self.git("commit", "-am", "main")
+        self.assertNotEqual(self.git("merge", "next", ok=False).returncode, 0)
+        before = self.source.read_bytes()
+        self.assertTrue(self.scan()["conflicts"])
+        self.assertEqual(self.source.read_bytes(), before)
+
+    def test_cli_readonly(self):
+        cmd = [sys.executable, "-I", "-B", CLI, self.root, "main.py"]
+        previous = self.root / "base.json"
+        previous.write_bytes(subprocess.check_output(cmd, timeout=10))
+        self.assertNotIn("x=1", previous.read_text())
+        self.source.write_text("x=7")
+        p = subprocess.run([*cmd, "--previous", previous], capture_output=True, timeout=10)
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(json.loads(p.stdout)["changes"], ["file:main.py"])
+        self.assertEqual(self.source.read_text(), "x=7")

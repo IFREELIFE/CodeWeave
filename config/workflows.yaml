@@ -116,3 +116,20 @@
     project-intelligence: 阅读本地参考工程。
     project-creation: 在独立目录落地。
     automated-testing: 把对照样例固定为回归。
+- title: 跨会话恢复开发
+  match: [[交接记录, 核对交接, 恢复开发, 中断处继续, 恢复上次, 按交接, 跨会话, 续做项目, 接着做上次, 继续上次, handoff.md, resume work, resume from]]
+  exclude: [只改文案, 仅改文案]
+  primary: project-continuity
+  steps: 复核工作区、分支和关键文件，保护已有改动，从可重现的结果续做。
+  follow:
+    project-planning: 对照后续任务与验收条件。
+    project-intelligence: 只读确认模块和实际入口。
+- title: 变更影响分析
+  match: [[影响范围, 变更影响, 修改影响, 受影响的, 影响分析, 评估调用方, 影响哪些, 兼容性评估, 波及哪些, impact analysis, blast radius]]
+  exclude: [只改文案, 仅改文案]
+  primary: change-impact-analysis
+  steps: 按契约追踪生产者与消费者，修改后用真实差异查漏并验证兼容性。
+  follow:
+    project-intelligence: 核实真实入口和调用链。
+    database-engineering: 判断迁移和回退。
+    automated-testing: 新增能捕获遗漏的回归用例。

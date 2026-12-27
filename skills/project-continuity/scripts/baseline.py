@@ -1,0 +1,97 @@
+"""Emit an opt-in working baseline for a few selected files. No writes or sync."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+
+
+def validate(path):
+    if ".." in path.parts:
+        raise ValueError("拒绝上级跳转")
+    for part in [*reversed(path.parents), path]:
+        try:
+            info = part.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError("请使用不含联接的真实路径")
+    return path
+
+
+def digest(path):
+    try:
+        info = validate(path).stat()
+    except FileNotFoundError:
+        return None
+    if info.st_nlink != 1 or not stat.S_ISREG(info.st_mode) or info.st_size > 8_388_608:
+        raise ValueError("请选择独立的普通小文件")
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def baseline(root, files):
+    root = validate(Path(root).absolute())
+    if not root.is_dir() or not 1 <= len(files) <= 100:
+        raise ValueError("需要项目目录和 1 至 100 个关键文件")
+    result = {"workspace": hashlib.sha256(os.fsencode(root)).hexdigest(),
+              "branch": None, "head": None, "status": None, "conflicts": False, "files": {}}
+    for file in files:
+        rel = Path(file)
+        if (rel.anchor or not rel.parts or any(p.startswith(".") or ":" in p for p in rel.parts)
+                or rel.suffix.lower() in {".key", ".pem", ".env", ".pfx", ".p12"}):
+            raise ValueError("只支持普通项目相对路径")
+        result["files"][rel.as_posix()] = digest(root / rel)
+    if not os.path.lexists(root / ".git"):
+        return result
+    validate(root / ".git")
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+
+    def git(*args, optional=False):
+        p = subprocess.run(["git", "--no-optional-locks", "-c", "core.fsmonitor=false",
+                            "-c", "core.untrackedCache=false", *args], cwd=root,
+                           capture_output=True, timeout=15, env=env)
+        if p.returncode and not (optional and p.returncode == 1):
+            raise ValueError("无法核实本地 Git 状态")
+        return p.stdout
+
+    branch = git("symbolic-ref", "--quiet", "--short", "HEAD", optional=True)
+    head = git("rev-parse", "--verify", "--quiet", "HEAD", optional=True)
+    result["branch"] = branch.decode("utf8").strip() or "(detached)"
+    result["head"] = head.decode("ascii").strip() or None
+    status = git("status", "--porcelain=v1", "-z", "--untracked-files=normal", "--ignore-submodules=all")
+    result["status"] = hashlib.sha256(status).hexdigest()
+    result["conflicts"] = bool(git("ls-files", "-u", "-z"))
+    return result
+
+
+def delta(old, current):
+    if not isinstance(old, dict) or not isinstance(old.get("files"), dict) or old.keys() != current.keys():
+        raise ValueError("交接格式不符")
+    if old["workspace"] != current["workspace"]:
+        return ["workspace"]
+    return sorted(k for k in current if k != "files" and current[k] != old[k]) + [
+        "file:" + k for k in sorted(old["files"].keys() | current["files"].keys())
+        if k not in old["files"] or k not in current["files"] or current["files"][k] != old["files"][k]]
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root")
+    parser.add_argument("files", nargs="+")
+    parser.add_argument("--previous", type=Path)
+    args = parser.parse_args()
+    try:
+        now = baseline(args.root, args.files)
+        if args.previous:
+            prev = validate(args.previous.absolute())
+            if not prev.is_relative_to(Path(args.root).absolute()) or prev.stat().st_size > 262144:
+                raise ValueError("请使用项目内小型 JSON 记录")
+            changes = delta(json.loads(prev.read_text(encoding="utf-8-sig")), now)
+            print(json.dumps(dict(changes=changes, conflicts=now["conflicts"]), ensure_ascii=False))
+            raise SystemExit(int(bool(changes) or now["conflicts"]))
+        print(json.dumps(now, ensure_ascii=False, indent=2))
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        parser.error(str(exc))
