@@ -9,6 +9,7 @@
 - [database-engineering](skills/database-engineering/SKILL.md) — 设计关系数据库表结构与约束，编写和改进 SQL，离线分析慢查询与已有执行计划，评估索引、数据迁移、校验与回滚。存储选型、服务边界和 API 契约由后端架构技能主导。默认不连库。
 - [java-engineering](skills/java-engineering/SKILL.md) — 实现和维护 Java、Spring Boot 服务，处理事务边界、JVM 并发与 Maven 或 Gradle 构建。服务选型和抽象架构由后端架构负责。
 - [javascript-typescript](skills/javascript-typescript/SKILL.md) — 编写和重构 JavaScript、TypeScript、Node.js 模块，处理类型收窄、运行时验证、模块解析、异步取消和包导出。浏览器界面或 Vue 组件按需配合对应技能。
+- [kotlin-engineering](skills/kotlin-engineering/SKILL.md) — 开发 Kotlin JVM、Android 和 Compose 应用，处理 Gradle、协程取消、Flow、生命周期、互操作和离线状态。仅出现 Gradle Kotlin DSL 不能判定使用本技能。
 - [manage-personal-skills](skills/manage-personal-skills/SKILL.md) — 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技能，或检查技能索引和跨项目发现。适用于审查和维护个人技能库（skill 库、skills 库）、沉淀可复用流程。
 - [modern-web-guidance](skills/modern-web-guidance/SKILL.md) — 开发或审查 HTML、CSS、浏览器端 JavaScript 和框架中的前端交互时，离线检索现代 Web 实践。适用于响应式布局、弹窗、表单、动画、无障碍、性能、浏览器兼容与旧网页改造。纯后端、构建配置、文案修改和普通问答无需触发。
 - [open-code-review-delegate](skills/open-code-review-delegate/SKILL.md) — 在 Git 项目审查代码、工作区、提交、分支差异或 PR。完整功能、大范围修改、重构以及权限、支付、数据处理逻辑改动完成后，在交付前主动使用。委托 Codex 审查，无需独立模型密钥。纯视觉评审由 UI 技能主导，仅改文案、颜色或格式可跳过，除非用户明确要求代码审查。
@@ -51,6 +52,7 @@
 - Python 应用与服务 → python-engineering。确认解释器及依赖边界，隔离业务逻辑，复验异步异常与接口契约。 配合 automated-testing（测试参数化边界、依赖替身和真实入口）。 配合 backend-architecture（核查接口模型和并发一致性）。
 - JavaScript 与 TypeScript 工程 → javascript-typescript。核对执行宿主和模块解析，校验外部输入，分别检查类型与运行时行为。 配合 modern-web-guidance（涉及浏览器兼容与交互时）。 配合 automated-testing（覆盖取消、乱序和构建产物）。
 - Vue 应用开发 → vue-engineering。沿用现有 Vue 版本，梳理组件与状态所有权，验证路由、交互和构建。 配合 javascript-typescript（处理类型、异步和模块边界）。 配合 modern-web-guidance（核对原生语义、键盘与浏览器行为）。 配合 ui-ux-pro-max（设计视觉层级与交互反馈）。
+- Kotlin 与协程开发 → kotlin-engineering。区分 JVM 和 Android 目标，按协程归属验证取消、状态恢复与构建。 配合 java-engineering（仅在 JVM 互操作、共享服务或工具链相关时）。 配合 automated-testing（对照单元、设备与恢复测试）。
 
 交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
 使用统计已关闭，无需记录。

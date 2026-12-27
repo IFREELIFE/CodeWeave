@@ -175,3 +175,11 @@
     javascript-typescript: 处理类型、异步和模块边界。
     modern-web-guidance: 核对原生语义、键盘与浏览器行为。
     ui-ux-pro-max: 设计视觉层级与交互反馈。
+- title: Kotlin 与协程开发
+  match: [[kotlin, android, jetpack compose, stateflow, viewmodel, kotlinx], [开发, 实现, 构建, 排查, 修复, 协程, 优化, 迁移, 测试, 生命周期, 订阅, 取消, 重构, flow, build, implement]]
+  exclude: [只改文案, 仅改文案]
+  primary: kotlin-engineering
+  steps: 区分 JVM 和 Android 目标，按协程归属验证取消、状态恢复与构建。
+  follow:
+    java-engineering: 仅在 JVM 互操作、共享服务或工具链相关时。
+    automated-testing: 对照单元、设备与恢复测试。

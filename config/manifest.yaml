@@ -216,3 +216,9 @@ skills:
     network: offline
     resources:
       - skills/vue-engineering/agents/openai.yaml
+  kotlin-engineering:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/kotlin-engineering/agents/openai.yaml

@@ -39,7 +39,7 @@ class ProjectRoutes(unittest.TestCase):
             "改库存字段前评估调用方": [READ, "change-impact-analysis"],
             "制定分阶段实施计划": [PLAN],
             "新建有单元测试的 Rust 命令行工具": [NEW, "automated-testing"],
-            "参考 GitHub 项目用 Kotlin 开发类似应用": [NEW, "agent-reach"],
+            "参考 GitHub 项目用 Kotlin 开发类似应用": [NEW, "agent-reach", "kotlin-engineering"],
             "只改 README 的错别字": [],
             "接手这个仓库，梳理模块依赖并拆解开发任务": [READ, PLAN],
             "继续上次未完成的库存预警功能": [PLAN, "project-continuity"],
@@ -69,7 +69,7 @@ class ProjectRoutes(unittest.TestCase):
         self.assertEqual(names("$agent-reach $project-creation 只读分析", offline=True), [])
         self.assertEqual(names("$project-creation 只读分析项目"), [])
         self.assertEqual(names("$project-planning $project-intelligence 私有项目"), [PLAN, READ])
-        self.assertEqual(names("离线参考 GitHub 项目用 Kotlin 开发类似应用"), [NEW])
+        self.assertEqual(names("离线参考 GitHub 项目用 Kotlin 开发类似应用"), [NEW, "kotlin-engineering"])
 
     def test_unrelated_work(self):
         for task in ["只修改已有服务的校验逻辑", "修正文案", "Java 和 Rust 怎么选", "不要新建项目",

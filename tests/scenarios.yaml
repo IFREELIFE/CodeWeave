@@ -22,3 +22,6 @@ javascript-typescript:
 vue-engineering:
   include: [实现 Vue 组件, 修复 Pinia 状态丢失, Vue Router 路由守卫]
   exclude: [只识别 Vue 技术栈, 用 Java、Vue、TS 新建进销存系统]
+kotlin-engineering:
+  include: [实现 Kotlin 协程库存服务, 修复 Android 生命周期问题, 排查 StateFlow 订阅重复]
+  exclude: [Gradle Kotlin DSL 是什么, 识别 Kotlin 模块]
