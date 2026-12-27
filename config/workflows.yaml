@@ -158,3 +158,11 @@
   follow:
     automated-testing: 测试参数化边界、依赖替身和真实入口。
     backend-architecture: 核查接口模型和并发一致性。
+- title: JavaScript 与 TypeScript 工程
+  match: [[javascript, typescript, node.js, nodejs, ts, js, tsconfig, esm, commonjs], [实现, 编写, 开发, 重构, 修复, 模块, 异步, 类型, 构建, 打包, 解析, 内存, 调试, implement, build, debug]]
+  exclude: [只改文案, 仅改文案]
+  primary: javascript-typescript
+  steps: 核对执行宿主和模块解析，校验外部输入，分别检查类型与运行时行为。
+  follow:
+    modern-web-guidance: 涉及浏览器兼容与交互时。
+    automated-testing: 覆盖取消、乱序和构建产物。

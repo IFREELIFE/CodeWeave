@@ -204,3 +204,9 @@ skills:
     network: offline
     resources:
       - skills/python-engineering/agents/openai.yaml
+  javascript-typescript:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/javascript-typescript/agents/openai.yaml

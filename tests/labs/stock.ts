@@ -1,0 +1,18 @@
+export type Stock = Readonly<{ left: number }>
+
+export function parse(input: unknown): Stock {
+  if (typeof input !== "object" || input === null || !("left" in input) ||
+      typeof input.left !== "number" || !Number.isSafeInteger(input.left) || input.left < 0) {
+    throw new TypeError("invalid")
+  }
+  return { left: input.left }
+}
+
+export function latest(commit: (value: Stock) => void) {
+  let generation = 0
+  return async (request: Promise<unknown>) => {
+    const current = ++generation
+    const response = await request
+    if (generation === current) commit(parse(response))
+  }
+}

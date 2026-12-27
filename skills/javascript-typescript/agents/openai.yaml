@@ -1,0 +1,4 @@
+interface:
+  display_name: "JavaScript 与 TypeScript 工程"
+  short_description: "核对执行宿主和模块解析，校验外部输入，分别检查类型与运行时行为"
+  default_prompt: "用 $javascript-typescript 修复 TypeScript 客户端的运行时响应校验并补齐异步错误分支。"

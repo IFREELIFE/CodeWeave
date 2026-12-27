@@ -47,3 +47,5 @@ rust-engineering:
   mode: local_guidance
 python-engineering:
   mode: local_guidance
+javascript-typescript:
+  mode: local_guidance
