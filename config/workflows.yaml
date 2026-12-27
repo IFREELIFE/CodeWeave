@@ -133,3 +133,12 @@
     project-intelligence: 核实真实入口和调用链。
     database-engineering: 判断迁移和回退。
     automated-testing: 新增能捕获遗漏的回归用例。
+- title: Java 工程开发
+  match: [[java, spring boot, springboot, jvm, maven, jpa, mybatis], [实现, 开发, 构建, 编译, 修复, 事务, 并发, 排查, 迁移, 重构, 优化, 内存, 测试, 接口, 服务端, implement, debug, build]]
+  exclude: [只改文案, 仅改文案]
+  primary: java-engineering
+  steps: 对齐 Java 工具链和模块，验证事务代理、并发写入和实际服务行为。
+  follow:
+    backend-architecture: 审视服务边界与契约。
+    database-engineering: 核对数据库约束、锁和执行计划。
+    automated-testing: 验证真实事务和错误回滚。

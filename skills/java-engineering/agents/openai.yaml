@@ -1,0 +1,4 @@
+interface:
+  display_name: "Java 工程开发"
+  short_description: "对齐 Java 工具链和模块，验证事务代理、并发写入和实际服务行为"
+  default_prompt: "用 $java-engineering 为 Spring Boot 库存服务实现并发安全的扣减接口及回归测试。"

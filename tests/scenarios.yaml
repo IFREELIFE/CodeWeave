@@ -7,3 +7,6 @@ project-continuity:
 change-impact-analysis:
   include: [库存字段从 qty 改为 available，列出影响范围和回归计划, 评估接口变更影响, 改库存字段前评估调用方]
   exclude: [只审查提交代码, 核对交接记录]
+java-engineering:
+  include: [实现 Spring Boot 事务服务, 排查 JVM 线程池阻塞, 构建 Maven 多模块工程]
+  exclude: [Java 和 Rust 怎么选, 只读识别 Java 项目结构]

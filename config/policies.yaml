@@ -41,3 +41,5 @@ project-continuity:
   mode: local_guidance
 change-impact-analysis:
   mode: local_guidance
+java-engineering:
+  mode: local_guidance

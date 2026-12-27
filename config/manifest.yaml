@@ -186,3 +186,9 @@ skills:
     network: offline
     resources:
       - skills/change-impact-analysis/agents/openai.yaml
+  java-engineering:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/java-engineering/agents/openai.yaml
