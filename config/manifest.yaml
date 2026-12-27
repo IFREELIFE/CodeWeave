@@ -265,3 +265,22 @@ skills:
     network: offline
     resources:
       - skills/service-observability/agents/openai.yaml
+  distributed-systems:
+    category: engineering
+    origin: personal
+    network: offline
+    resources:
+      - skills/distributed-systems/agents/openai.yaml
+  multi-repo-delivery:
+    category: engineering
+    origin: personal
+    network: offline
+    resources:
+      - skills/multi-repo-delivery/agents/openai.yaml
+      - skills/multi-repo-delivery/scripts/batches.py
+  architecture-evolution:
+    category: engineering
+    origin: personal
+    network: offline
+    resources:
+      - skills/architecture-evolution/agents/openai.yaml

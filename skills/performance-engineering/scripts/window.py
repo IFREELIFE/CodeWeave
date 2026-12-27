@@ -5,6 +5,13 @@ import math
 import sys
 
 
+def unique(pairs):
+    row = dict(pairs)
+    if len(row) != len(pairs):
+        raise ValueError("重复字段")
+    return row
+
+
 def summarize(rows, seconds):
     if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds <= 0:
         raise ValueError("窗口秒数必须是有限正数")
@@ -35,6 +42,6 @@ if __name__ == "__main__":
         raw = sys.stdin.buffer.read(8_388_609)
         if len(raw) > 8_388_608:
             parser.error("窗口文件超过 8 MiB")
-        print(json.dumps(summarize(json.loads(raw), args.seconds), allow_nan=False))
+        print(json.dumps(summarize(json.loads(raw, object_pairs_hook=unique), args.seconds), allow_nan=False))
     except (ValueError, ArithmeticError, RecursionError):
         parser.error("检查窗口秒数和输入格式，仅接受包含 ok 与 ms 的 JSON 对象数组")

@@ -240,3 +240,30 @@
   follow:
     performance-engineering: 分析延迟或饱和。
     secure-development: 核查遥测中的敏感数据。
+- title: 分布式系统与消息一致性
+  match: [[分布式系统, 分布式事务, 跨服务一致性, 分布式锁, 消息队列, 消息去重, 消息重放, 重复消息, 事件驱动, 消息积压, 缓存失效, 缓存一致性, 缓存击穿, 高并发限流, 微服务治理, 事务发件箱, outbox, saga 模式, 背压, 熔断, redis 缓存, 幂等消费, 跨服务补偿, distributed system, idempotent consumer]]
+  exclude: [只改文案, 仅改文案]
+  primary: distributed-systems
+  steps: 明确数据归属和失败窗口，以重复、乱序和崩溃重放核对最终副作用。
+  follow:
+    backend-architecture: 确定服务边界、权威数据源与业务约束。
+    database-engineering: 设计唯一约束和收发件箱事务。
+    service-observability: 设置积压、失效和恢复观测。
+- title: 多仓库与多模块协同
+  match: [[多仓库, 跨仓库, 多模块联动, 跨模块联动, 联动发布, 依赖图, 依赖环, 循环依赖, 受影响构建, monorepo, multi-repo, workspace 依赖]]
+  exclude: [只改文案, 仅改文案]
+  primary: multi-repo-delivery
+  steps: 核实依赖图和消费版本，计算变更传播、可并行批次与受阻节点。
+  follow:
+    project-intelligence: 逐仓定位清单、模块和构建入口。
+    contract-integration: 检查版本组合。
+    git-delivery: 各仓库独立提交与回退。
+- title: 旧系统迁移与架构演进
+  match: [[旧系统迁移, 老系统迁移, 遗留系统, 架构演进, 大规模重构, 技术债, 架构决策记录, 渐进替换, 渐进式迁移, 逐步替换, 系统现代化, 新旧切换, 影子流量, strangler fig, legacy modernization]]
+  exclude: [只改文案, 仅改文案]
+  primary: architecture-evolution
+  steps: 先固定旧行为，拆分可逆迁移步骤，用对账、回退与退役标准控制切换。
+  follow:
+    change-impact-analysis: 核查外部消费者和数据依赖。
+    contract-integration: 验证兼容窗口。
+    delivery-pipeline: 设计灰度、停止和恢复流程。

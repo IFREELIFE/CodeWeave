@@ -1,0 +1,4 @@
+interface:
+  display_name: "分布式系统与消息一致性"
+  short_description: "明确数据归属和失败窗口，以重复、乱序和崩溃重放核对最终副作用"
+  default_prompt: "用 $distributed-systems 评估订单与库存间重复消息、事务发件箱和缓存失效，给出恢复演练。"

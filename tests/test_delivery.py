@@ -33,9 +33,11 @@ class Windows(unittest.TestCase):
             with self.assertRaises(ValueError):
                 summarize([bad], 1)
         cmd = [sys.executable, "-I", "-B", WINDOW, "--seconds", "1"]
-        p = subprocess.run(cmd, input=b'[{"private":3}]', capture_output=True, timeout=8)
-        self.assertEqual(p.returncode, 2)
-        self.assertNotIn(b"private", p.stdout + p.stderr)
+        for sample in (b'[{"private":3}]', b'[{"ok":false,"ok":true,"ms":4}]',
+                       b'[{"ok":true,"ms":99,"ms":0}]'):
+            p = subprocess.run(cmd, input=sample, capture_output=True, timeout=8)
+            self.assertEqual(p.returncode, 2)
+            self.assertNotIn(b"private", p.stdout + p.stderr)
         self.assertEqual(json.loads(subprocess.check_output(cmd, input=b"[]", timeout=8))["count"], 0)
 
     def test_select_readonly_pipeline(self):

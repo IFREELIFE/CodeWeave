@@ -1,0 +1,4 @@
+interface:
+  display_name: "旧系统迁移与架构演进"
+  short_description: "先固定旧行为，拆分可逆迁移步骤，用对账、回退与退役标准控制切换"
+  default_prompt: "用 $architecture-evolution 为旧系统迁移制定分阶段方案，用真实验收和回退条件控制新旧切换。"

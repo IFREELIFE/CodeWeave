@@ -3,6 +3,7 @@
 由 `scripts/index.py` 根据技能定义生成。
 
 - [agent-reach](skills/agent-reach/SKILL.md) — 用 Agent Reach 补充公开资料检索。适用于 GitHub 仓库与 Issue、V2EX 讨论、B 站公开视频信息、YouTube 字幕或普通搜索无法完整读取的公开网页。只读，不用于私人链接、登录、发帖或付费转录。
+- [architecture-evolution](skills/architecture-evolution/SKILL.md) — 规划和实施渐进替换、遗留系统现代化、大规模重构与技术债治理。包含行为基线、兼容迁移、架构决策和退役条件。单一表迁移由数据库工程处理。
 - [automated-testing](skills/automated-testing/SKILL.md) — 编写或改进单元测试、集成测试、端到端测试、Playwright 用例，制定测试策略，补回归、分析覆盖缺口与不稳定用例。单纯运行已有测试、人工试用产品和测速无需触发。默认沿用项目工具。
 - [backend-architecture](skills/backend-architecture/SKILL.md) — 设计或评审后台服务、系统架构、后端模块、存储选型、事务与幂等、REST API 契约、OpenAPI、系统扩容和架构决策。适合新系统或重要改造。单纯调用现有接口、后台界面样式修改、普通代码审查无需触发。
 - [change-impact-analysis](skills/change-impact-analysis/SKILL.md) — 改字段、接口、事件、配置或模块前后追踪消费者，检查兼容性和回归范围。适用于跨层影响评估与遗漏复核，纯 Git 差异审查用代码审查技能。
@@ -10,12 +11,14 @@
 - [contract-integration](skills/contract-integration/SKILL.md) — 对齐服务端、Web、移动端及消息消费者的数据契约。核对 DTO、序列化、版本兼容、生成客户端与跨语言联调。仅设计新 API 时先用后端架构。
 - [database-engineering](skills/database-engineering/SKILL.md) — 设计关系数据库表结构与约束，编写和改进 SQL，离线分析慢查询与已有执行计划，评估索引、数据迁移、校验与回滚。存储选型、服务边界和 API 契约由后端架构技能主导。默认不连库。
 - [delivery-pipeline](skills/delivery-pipeline/SKILL.md) — 设计、修复 CI/CD 和 GitHub Actions 流水线，验证工件、环境隔离、分批上线与回滚条件。生成配置不触发外部发布。
+- [distributed-systems](skills/distributed-systems/SKILL.md) — 设计和验证跨服务一致性、消息去重、缓存失效、高并发限流、补偿和故障恢复。单库事务、存储选型或普通服务拆分先用后端架构。
 - [git-delivery](skills/git-delivery/SKILL.md) — 整理工作树、分拆提交、处理分支冲突、制定 Git 回退与版本发布步骤。单纯审查差异交给委托审查，默认不推送。
 - [java-engineering](skills/java-engineering/SKILL.md) — 实现和维护 Java、Spring Boot 服务，处理事务边界、JVM 并发与 Maven 或 Gradle 构建。服务选型和抽象架构由后端架构负责。
 - [javascript-typescript](skills/javascript-typescript/SKILL.md) — 编写和重构 JavaScript、TypeScript、Node.js 模块，处理类型收窄、运行时验证、模块解析、异步取消和包导出。浏览器界面或 Vue 组件按需配合对应技能。
 - [kotlin-engineering](skills/kotlin-engineering/SKILL.md) — 开发 Kotlin JVM、Android 和 Compose 应用，处理 Gradle、协程取消、Flow、生命周期、互操作和离线状态。仅出现 Gradle Kotlin DSL 不能判定使用本技能。
 - [manage-personal-skills](skills/manage-personal-skills/SKILL.md) — 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技能，或检查技能索引和跨项目发现。适用于审查和维护个人技能库（skill 库、skills 库）、沉淀可复用流程。
 - [modern-web-guidance](skills/modern-web-guidance/SKILL.md) — 开发或审查 HTML、CSS、浏览器端 JavaScript 和框架中的前端交互时，离线检索现代 Web 实践。适用于响应式布局、弹窗、表单、动画、无障碍、性能、浏览器兼容与旧网页改造。纯后端、构建配置、文案修改和普通问答无需触发。
+- [multi-repo-delivery](skills/multi-repo-delivery/SKILL.md) — 协调多个仓库、工作区或包的依赖变更、受影响构建和版本发布顺序。输入是已核实依赖图，单仓库技术栈扫描用项目识别。
 - [open-code-review-delegate](skills/open-code-review-delegate/SKILL.md) — 在 Git 项目审查代码、工作区、提交、分支差异或 PR。完整功能、大范围修改、重构以及权限、支付、数据处理逻辑改动完成后，在交付前主动使用。委托 Codex 审查，无需独立模型密钥。纯视觉评审由 UI 技能主导，仅改文案、颜色或格式可跳过，除非用户明确要求代码审查。
 - [performance-engineering](skills/performance-engineering/SKILL.md) — 建立性能基线，定位 CPU、内存、I/O、排队与吞吐瓶颈，进行受控基准、负载测试和优化前后对照。单条 SQL 调优优先数据库工程。
 - [project-continuity](skills/project-continuity/SKILL.md) — 根据项目交接、实际分支和文件内容恢复进度。用于中断后接手、跨会话续做、检查过期记录和用户改动。初次拆解任务由项目规划负责。
@@ -67,6 +70,9 @@
 - 应用安全与权限设计 → secure-development。按主体、对象、动作核实授权，验证拒绝时无副作用并保护敏感数据。 配合 automated-testing（隔离环境覆盖允许与拒绝）。 配合 open-code-review-delegate（复核权限变更的代码差异）。
 - 性能测量与优化 → performance-engineering。固定负载与正确性条件，复测尾延迟、吞吐、错误率及资源代价。 配合 systematic-debugging（定位性能退化的首次差异）。 配合 database-engineering（核对查询与锁等待）。
 - 服务可观测性 → service-observability。从关键用户路径定义指标和追踪，验证故障、告警恢复及脱敏字段。 配合 performance-engineering（分析延迟或饱和）。 配合 secure-development（核查遥测中的敏感数据）。
+- 分布式系统与消息一致性 → distributed-systems。明确数据归属和失败窗口，以重复、乱序和崩溃重放核对最终副作用。 配合 backend-architecture（确定服务边界、权威数据源与业务约束）。 配合 database-engineering（设计唯一约束和收发件箱事务）。 配合 service-observability（设置积压、失效和恢复观测）。
+- 多仓库与多模块协同 → multi-repo-delivery。核实依赖图和消费版本，计算变更传播、可并行批次与受阻节点。 配合 project-intelligence（逐仓定位清单、模块和构建入口）。 配合 contract-integration（检查版本组合）。 配合 git-delivery（各仓库独立提交与回退）。
+- 旧系统迁移与架构演进 → architecture-evolution。先固定旧行为，拆分可逆迁移步骤，用对账、回退与退役标准控制切换。 配合 change-impact-analysis（核查外部消费者和数据依赖）。 配合 contract-integration（验证兼容窗口）。 配合 delivery-pipeline（设计灰度、停止和恢复流程）。
 
 交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
 使用统计已关闭，无需记录。

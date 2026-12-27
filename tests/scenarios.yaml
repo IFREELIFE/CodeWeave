@@ -46,3 +46,12 @@ performance-engineering:
 service-observability:
   include: [建立服务可观测性, 规划链路追踪和 SLO, 设计告警规则]
   exclude: [美化仪表盘, 查看订单字段]
+distributed-systems:
+  include: [验证消息队列的重复消息, 评估 Redis 缓存一致性, 分析跨服务补偿和消息积压]
+  exclude: [后端模块边界, 一次 SQL 事务]
+multi-repo-delivery:
+  include: [组织多仓库联动发布, 检查依赖图和循环依赖, 估算 monorepo 受影响构建]
+  exclude: [梳理模块依赖, 解释 Java 构建]
+architecture-evolution:
+  include: [设计旧系统迁移步骤, 排定技术债清理顺序, 制定大规模重构计划]
+  exclude: [评审系统架构, 数据库迁移与回滚]

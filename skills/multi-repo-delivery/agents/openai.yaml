@@ -1,0 +1,4 @@
+interface:
+  display_name: "多仓库与多模块协同"
+  short_description: "核实依赖图和消费版本，计算变更传播、可并行批次与受阻节点"
+  default_prompt: "用 $multi-repo-delivery 列出多仓库中 shared 变化后的构建批次，识别循环依赖和漏掉的消费者。"
