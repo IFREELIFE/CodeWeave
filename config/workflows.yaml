@@ -166,3 +166,12 @@
   follow:
     modern-web-guidance: 涉及浏览器兼容与交互时。
     automated-testing: 覆盖取消、乱序和构建产物。
+- title: Vue 应用开发
+  match: [[vue, vue3, vue.js, pinia, vue router, vue-tsc, 组合式函数], [实现, 开发, 写一个, 组件, 表单, 交互, 状态, 路由, 排查, 修复, 构建, 重构, 优化, 测试, build, implement]]
+  exclude: [只改文案, 仅改文案]
+  primary: vue-engineering
+  steps: 沿用现有 Vue 版本，梳理组件与状态所有权，验证路由、交互和构建。
+  follow:
+    javascript-typescript: 处理类型、异步和模块边界。
+    modern-web-guidance: 核对原生语义、键盘与浏览器行为。
+    ui-ux-pro-max: 设计视觉层级与交互反馈。

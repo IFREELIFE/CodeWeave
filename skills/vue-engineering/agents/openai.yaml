@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vue 应用开发"
+  short_description: "沿用现有 Vue 版本，梳理组件与状态所有权，验证路由、交互和构建"
+  default_prompt: "用 $vue-engineering 实现 Vue 库存页，用 Pinia 管理余额，处理重复点击与失败恢复。"

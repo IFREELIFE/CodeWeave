@@ -19,3 +19,6 @@ python-engineering:
 javascript-typescript:
   include: [修复 TypeScript 类型错误, 实现 Node.js 异步模块, 重构 JS 数据校验]
   exclude: [只改 JS 注释, TS 是什么]
+vue-engineering:
+  include: [实现 Vue 组件, 修复 Pinia 状态丢失, Vue Router 路由守卫]
+  exclude: [只识别 Vue 技术栈, 用 Java、Vue、TS 新建进销存系统]

@@ -210,3 +210,9 @@ skills:
     network: offline
     resources:
       - skills/javascript-typescript/agents/openai.yaml
+  vue-engineering:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/vue-engineering/agents/openai.yaml

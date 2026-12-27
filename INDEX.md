@@ -22,6 +22,7 @@
 - [study-by-date](skills/study-by-date/SKILL.md) — 已有按日期安排的学习计划，用户报出日期想上当天的课，约定按日期上课或结合新试题调整进度时使用。普通日期问答、考试时间通知、日程提醒不触发。
 - [systematic-debugging](skills/systematic-debugging/SKILL.md) — 排查程序报错、测试失败、偶发故障、并发重复写入、版本回归和异常行为。用最小复现和对照实验定位根因，并在获准修复时验证。只审查代码差异、只补测试或诊断有线连接时使用对应技能。
 - [ui-ux-pro-max](skills/ui-ux-pro-max/SKILL.md) — 离线设计或评估 Web、移动和桌面界面的视觉系统。用于后台管理界面、仪表盘、电商、个人主页、页面改版、UI/UX 评审、配色、字体、图表、信息密度、主题及设计令牌。后台服务、系统架构、纯文案、单纯浏览器 API 或非界面图片创作无需触发。
+- [vue-engineering](skills/vue-engineering/SKILL.md) — 实现 Vue 单文件组件、组合式逻辑、Pinia 状态、Vue Router 路由及 Vite 构建。视觉方案使用 UI 设计，纯浏览器规范交给 Web 指南。
 - [windows-ethernet-check](skills/windows-ethernet-check/SKILL.md) — 在 Windows 上只读排查以太网未识别、协商速率异常、网口间歇断连。适用于热点与有线并用时单独验通有线，或比较直连、墙口和维修后复测。纯 Wi-Fi 信号问题无需触发。
 
 ## 选择与协作
@@ -49,6 +50,7 @@
 - Rust 与 Cargo 开发 → rust-engineering。核实 Cargo 成员、特性和所有权边界，验证失败、取消与资源释放。 配合 systematic-debugging（复现挂起、吞吐或内存回归）。 配合 automated-testing（覆盖错误分支和并发交错）。
 - Python 应用与服务 → python-engineering。确认解释器及依赖边界，隔离业务逻辑，复验异步异常与接口契约。 配合 automated-testing（测试参数化边界、依赖替身和真实入口）。 配合 backend-architecture（核查接口模型和并发一致性）。
 - JavaScript 与 TypeScript 工程 → javascript-typescript。核对执行宿主和模块解析，校验外部输入，分别检查类型与运行时行为。 配合 modern-web-guidance（涉及浏览器兼容与交互时）。 配合 automated-testing（覆盖取消、乱序和构建产物）。
+- Vue 应用开发 → vue-engineering。沿用现有 Vue 版本，梳理组件与状态所有权，验证路由、交互和构建。 配合 javascript-typescript（处理类型、异步和模块边界）。 配合 modern-web-guidance（核对原生语义、键盘与浏览器行为）。 配合 ui-ux-pro-max（设计视觉层级与交互反馈）。
 
 交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
 使用统计已关闭，无需记录。

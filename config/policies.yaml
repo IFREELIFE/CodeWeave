@@ -49,3 +49,5 @@ python-engineering:
   mode: local_guidance
 javascript-typescript:
   mode: local_guidance
+vue-engineering:
+  mode: local_guidance
