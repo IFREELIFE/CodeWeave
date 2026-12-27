@@ -63,6 +63,8 @@ LOCAL_ONLY = re.compile(
     r"(?:不(?:得|许|要|准|能|可|需要|允许|用)?|严禁|禁止|勿|别|无需|避免)\s*"
     r"(?:使用|访问|连接|请求|调用|进行|向)?(?:任何|一切|所有|外部的?)?(?:网络|外网|公网|互联网|联网|连网|外联|上网|在线检索|在线搜索)|"
     r"(?:只|仅)(?:允许|使用|用|查|读|看|限)?本机(?:缓存|文件|资料)|"
+    r"(?:请勿|禁止|不要|别|不得|不许|不用|无需)\s*(?:去|再)?(?:查询|查|使用|访问|检索|搜|搜索|调用|打开|看)"
+    r"(?:公开的?)?(?:github(?! actions)|外部资料|公开网页|公网|youtube|v2ex|b站)|"
     r"(?:只|仅)(?:允许|使用|用|看|查看|检查|分析|审查|访问|读取|读查询|查询|限|在)?本地|"
     r"(?<![a-z])(?:private|confidential|internal[ -]only|non[ -]public|do not (?:access|use) (?:the )?(?:internet|network)|"
     r"no (?:internet|network|web)|offline|local[ -]only)(?![a-z])")
@@ -150,6 +152,7 @@ def project_intents(text):
         create += " 创建独立工程"
     planning = request
     if re.search(r"(?:核对|更新|检查|恢复|同步)(?:项目|开发|任务|迭代)进度|任务依赖"
+                 r"|(?:给|做|列|出|制定|提供)[^,。;!?]{0,10}(?:改造|开发|实施)方案"
                  r"|(?:项目|工程|开发).{0,22}拆(?:解|分|下|一下)?任务", request):
         planning += " 项目规划"
     scope = re.sub(r"(?:下(?:一|个)?(?:阶段|步|版本)|后续)[^,。;!?]*", "", text)
@@ -181,6 +184,9 @@ def specialist_inputs(text, rows, projects, names, stack):
     practice = re.sub(r"(?:禁止(?!依赖|路径)|不用|不要|不做|无需|不需要)[^,。;!?但]{1,25}", " ", practice)
     practice = re.sub(r"(?:只|仅)(?:改|修改|更新)[^,。;!?]{0,18}(?:文案|错别字|注释)", " ", practice)
     inputs = {n: practice for n, cfg in names.items() if cfg.get("origin") == "personal"}
+    if re.search(r"验收(?:一下|下|本次)?(?:这个|这次|当前|我的|本)?(?:工程|项目|里程碑|版本)"
+                 r"|(?:项目|版本|工程)[^,。;!?]{0,10}(?:能否|能不能|是否可以)交付", practice):
+        inputs["project-acceptance"] = practice + " 项目验收"
     if "重构前后" in practice:
         inputs["architecture-evolution"] = practice + " 架构演进"
         if "行为" in practice:

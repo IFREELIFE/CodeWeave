@@ -73,3 +73,5 @@ multi-repo-delivery:
   mode: local_guidance
 architecture-evolution:
   mode: local_guidance
+project-acceptance:
+  mode: local_guidance

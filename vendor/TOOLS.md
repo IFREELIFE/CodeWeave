@@ -1,5 +1,11 @@
 # 审查与资料检索工具
 
+## v3.5 工程验收依赖
+
+从 v3.2 起按 [pnpm 锁文件](../tests/labs/pnpm-lock.yaml)固定 Node 传递依赖。本机验收使用 Node 24.24.0、pnpm 11.25.0、JDK 25、带协程库的 Kotlin/JVM 编译器、Cargo 与 Clippy，Rust 按 [Cargo.lock](../tests/labs/Cargo.lock) 离线构建。契约用例通过 Node 内置测试器直接导入 TS，另有独立的编译与类型检查。
+
+浏览器和本地服务使用 Python 3.14.5、FastAPI 0.165.2、Pydantic 2.14.4、uvicorn 0.55.0、Playwright 1.65.3、Chrome 159.0.8154.113 和 Edge 159.0.4402.78。以上是实测环境，Python 包和系统工具需另外准备。工具不会自动安装，测试数据仅在临时目录和本机回环地址使用。参见[复跑与边界](../REVIEW-v3.5.md)。
+
 ## v3.0 选型与验证依赖
 
 下表只记录本轮实际核对的代表性入口及其仓库许可。范围限所列文档和同一快照内的相关入口。新增 19 项为个人维护的中文技能，未引入新的上游技能包、命令授权、钩子或第三方正文。已有固定资源仍按下文的节选与哈希复核。
@@ -18,7 +24,7 @@
 
 工程核对另参考 [OWASP 授权检查](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)、[Docker 构建密钥](https://docs.docker.com/build/building/secrets/)、[Compose 启动依赖](https://docs.docker.com/compose/how-tos/startup-order/)和 [SRE 监控](https://sre.google/sre-book/monitoring-distributed-systems/)。这些网页仅用于评估，无运行期依赖。
 
-独立演练使用 [Node 直接依赖](../tests/labs/package.json) 和 [Rust 锁文件](../tests/labs/Cargo.lock)。所验 Node 直接包中 TypeScript 为 Apache-2.0，其余为 MIT。Node 传递版本由临时目录的包管理器解析。本库不分发依赖目录、编译器或构建产物。其他工具要求和隔离复跑方法见[评审记录](../REVIEW-v3.md)。
+独立演练使用 [Node 直接依赖](../tests/labs/package.json) 和 [Rust 锁文件](../tests/labs/Cargo.lock)。所验 Node 直接包中 TypeScript 为 Apache-2.0，其余为 MIT。v3.0 当时的 Node 传递版本由临时目录的包管理器解析。本库不分发依赖目录、编译器或构建产物。其他工具要求和隔离复跑方法见[评审记录](../REVIEW-v3.md)。
 
 ## 项目识别、创建与规划资料
 

@@ -293,3 +293,11 @@ skills:
     resources:
       - skills/architecture-evolution/agents/openai.yaml
       - skills/architecture-evolution/references/refactor.md
+  project-acceptance:
+    category: quality
+    origin: personal
+    network: offline
+    resources:
+      - skills/project-acceptance/agents/openai.yaml
+      - skills/project-acceptance/references/evidence.md
+      - skills/project-acceptance/scripts/assess.py

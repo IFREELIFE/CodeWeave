@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目综合验收"
+  short_description: "按版本和需求核对真实项目的测试、跨端证据、交付缺口与复验范围"
+  default_prompt: "用 $project-acceptance 验收当前版本的下单和退款流程，列出证据、未覆盖环境及阻断项。"

@@ -129,3 +129,17 @@
   expect: [change-impact-analysis, multi-repo-delivery, architecture-evolution]
 - task: "对照重构前后行为差异，保留旧接口"
   expect: [reference-project-development, architecture-evolution]
+- task: "项目综合验收，核对浏览器到数据库的端到端测试"
+  expect: [automated-testing, contract-integration, project-acceptance]
+- task: "只读核对测试报告，禁止联网"
+  expect: [project-acceptance]
+- task: "接上次交接记录，核对版本验收证据和任务依赖"
+  expect: [project-planning, project-continuity, project-acceptance]
+- task: "不要查 GitHub，只核对本地项目验收证据"
+  expect: [project-acceptance]
+- task: "禁止使用 GitHub，核对项目验收证据"
+  expect: [project-acceptance]
+- task: "请给我验收一下这个项目，看看能不能交付"
+  expect: [project-acceptance]
+- task: "只读接手这个仓库，梳理模块依赖，给我一份改造方案"
+  expect: [project-intelligence, project-planning]
