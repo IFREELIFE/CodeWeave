@@ -92,6 +92,43 @@ skills:
     sha256: 1f9c646d9623c4250b714679387bfc743bde5754d70365687c380940038a35cd
     dependencies: [git, ocr]
     resources: [vendor/open-code-review/LICENSE, vendor/open-code-review/open-code-review-delegate/SKILL.md]
+  project-creation:
+    category: development
+    source: arjunprabhulal/agent-skills
+    version: "42dd24080fce6d731d00e2a1134f398c3da4171b"
+    network: offline
+    dependencies: [python]
+    resources:
+      - skills/project-creation/agents/openai.yaml
+      - skills/project-creation/scripts/check_target.py
+      - skills/project-planning/references/handoff.md
+      - vendor/project-scaffolding/LICENSE
+      - vendor/project-scaffolding/working-slice.md
+  project-intelligence:
+    category: development
+    source: github/awesome-copilot
+    version: "72b50b3a8e3730d0d4f715cb8202740894414f74"
+    network: offline
+    dependencies: [python]
+    resources:
+      - skills/project-intelligence/agents/openai.yaml
+      - skills/project-intelligence/scripts/inspect_project.py
+      - vendor/awesome-copilot/LICENSE
+      - vendor/awesome-copilot/stack-detection.md
+      - vendor/awesome-copilot/inquiry-checkpoints.md
+  project-planning:
+    category: development
+    source: github/spec-kit
+    version: "571736d35db0f0611f2faf90bc0703f2eb632670"
+    shared_snapshot: backend-architecture
+    network: offline
+    resources:
+      - skills/project-planning/agents/openai.yaml
+      - skills/project-planning/references/handoff.md
+      - vendor/spec-kit/LICENSE
+      - vendor/spec-kit/tasks-template.md
+      - vendor/jeffallan/LICENSE
+      - vendor/jeffallan/feature-forge/references/acceptance-criteria.md
   study-by-date:
     category: education
   systematic-debugging:

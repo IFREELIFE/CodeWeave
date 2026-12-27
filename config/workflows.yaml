@@ -13,6 +13,31 @@
     modern-web-guidance: 涉及浏览器交互时核对对应指南。
     backend-architecture: 涉及服务边界、数据一致性或接口契约变更时复核设计。
     automated-testing: 发现缺少回归断言时说明用例，获准补测试后再写入。
+- title: 项目创建与参考开发
+  match: [[创建独立工程, 新建项目, 创建项目, 初始化项目, 从零搭建项目, 新建工程, 创建工程, 同类开发, scaffold a project, bootstrap a project]]
+  exclude: [只改文案, 仅改文案]
+  primary: project-creation
+  steps: 尊重指定技术栈，隔离参考目录并核对新目标。实现完整需求，分别验证构建、启动和业务行为。
+  follow:
+    project-intelligence: 有本地参考工程时先只读梳理。
+    project-planning: 复杂需求分阶段验收，需要持续开发时交接进度。
+    automated-testing: 新工程验证成功、失败和回归路径。
+- title: 项目识别与接手
+  match: [[接手工程, 项目识别, 识别技术栈, 项目结构分析, 分析项目结构, 项目技术栈, 仓库结构, 梳理模块依赖, 梳理项目, 模块依赖关系, map the codebase, identify the tech stack, explore the codebase]]
+  exclude: [只改文案, 仅改文案]
+  primary: project-intelligence
+  steps: 从清单和源码核对模块、入口、版本及测试线索，标注未知与扫描缺口。只读识别不运行项目。
+  follow:
+    project-planning: 接续长期项目时先核对任务和当前工作区。
+    backend-architecture: 进一步设计服务边界和接口时协同。
+- title: 项目规划与基础交接
+  match: [[项目规划, 开发计划, 项目计划, 拆解开发任务, 拆分开发任务, 实施计划, 分阶段开发, 开发路线图, 项目交接, 恢复项目进度, 继续开发, 接着开发, 继续上次的开发, implementation plan, project roadmap, resume development, project handoff]]
+  exclude: [只改文案, 仅改文案, 课程计划, 学习计划, 复习计划]
+  primary: project-planning
+  steps: 按可验证的功能拆分依赖，继续开发先核对交接和实际代码。只要计划时仅回复方案。
+  follow:
+    project-intelligence: 现有项目依赖与入口不明确时只读检查。
+    project-creation: 明确要求落地新工程时执行。
 - title: 系统化调试
   match: [[系统化调试, 程序报错, 排查报错, 排查异常, 定位异常, 排查故障, 故障定位, 定位故障, 定位根因, 查根因, 查找根因, 分析根因, 最小复现, 复现问题, 复现错误, 复现bug, 修复bug, 排查bug, 测试失败, 偶发失败, 偶发报错, 间歇失败, 重复写入, 重复扣款, 并发错误, 排查崩溃, debug, debugging, root cause, reproduce a bug, failing test, failing tests]]
   exclude: [只审查代码, 只评审代码, 只改文案, 仅改文案, 只补测试, 只写测试, 仅补测试, 只运行现有测试]

@@ -54,9 +54,31 @@ py -3 -X utf8 scripts\usage.py --show
 
 计数命令示例为 `py -3 -X utf8 scripts\usage.py --record modern-web-guidance success`。结果仅允许 success、dependency、permission、network、incomplete、other，分别表示成功、缺依赖、权限不足、网络错误、结果不完整和其他失败。只在本机 `.runtime/usage.sqlite3` 保存技能名、结果类别和累计次数。关闭后不再读写，原有计数保留。数据库不纳入 Git。
 
+## 接手、创建和持续开发
+
+v2.5.0 共有 14 个个人技能。以下三个入口可单独使用，也可与架构、UI、数据库、测试和审查组合使用。
+
+| 可以这样提问 | 交付与边界 |
+|---|---|
+| [$project-intelligence](skills/project-intelligence/SKILL.md) 只读接手这个仓库，梳理模块和下单调用链 | 按模块列出技术栈、入口、测试和证据。静态识别不执行项目脚本，调用链需要再核对源码 |
+| [$project-creation](skills/project-creation/SKILL.md) 参考这个本地样例，用 Python 在另一个目录实现同类工具，补测试和运行说明 | 只读参考，检查目标，独立实现并对照业务行为。也可从空目录开始，无需参考工程 |
+| [$project-planning](skills/project-planning/SKILL.md) 为库存系统制定分阶段实施计划，先不改代码 | 列出依赖、责任分工、可观察结果、失败条件和验证方法。只要方案时不写文件 |
+| [$project-planning](skills/project-planning/SKILL.md) 按上次交接继续开发，保留当前改动 | 核对实际文件与进度，按最新要求实现、回归并更新交接 |
+
+首批识别覆盖 Java、Kotlin、Rust、Python、Vue、JavaScript 和 TypeScript。已有工程沿用原栈，新项目以用户要求为先。只读脚本需要 Python 3.11+。在库根可用以下命令单独检查，参数使用真实目录路径。
+
+```powershell
+py -3 -I -B -X utf8 skills\project-intelligence\scripts\inspect_project.py $project
+py -3 -I -B -X utf8 skills\project-creation\scripts\check_target.py $target --reference $project
+```
+
+识别结果提供静态线索。默认跳过隐藏项、依赖目录、常见产物与链接，扫描上限为 3 万个目录项、32 层、单文件 256 KiB、总内容约 8 MiB。检查警告并按需缩小范围。目标检查拒绝非空目录、路径联接和参考目录重叠，写入时仍需防止并发覆盖。
+
+需要持续开发且允许留存时，优先更新项目已有记录，否则可在项目内使用 [HANDOFF.md 的建议格式](skills/project-planning/references/handoff.md)。下次在对应项目发起续做。没有后台任务，项目进度不进入个人技能库。未运行的构建或测试会单独标明。
+
 ## 调试、测试与数据库
 
-v2.4.0 共有 11 个个人技能。可以直接描述任务，也可以点名技能。以下三个入口用本地参考文档，不安装上游插件，不自动连接服务。路由脚本只预览候选，执行范围以完整请求为准。
+可以直接描述任务，也可以点名技能。以下三个入口用本地参考文档，不安装上游插件，不自动连接服务。路由脚本只预览候选，执行范围以完整请求为准。
 
 | 可以这样提问 | 主要结果 |
 |---|---|

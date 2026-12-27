@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目规划与基础交接"
+  short_description: "按可验收功能拆解项目和依赖，核对进度记录与当前代码后继续开发"
+  default_prompt: "用 $project-planning 为库存管理项目制定分阶段开发计划和验收条件，先不改代码。"

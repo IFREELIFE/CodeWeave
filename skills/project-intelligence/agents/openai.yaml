@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目识别与接手"
+  short_description: "只读识别多语言仓库的技术栈、模块、入口和测试方式，标明证据与未知项"
+  default_prompt: "用 $project-intelligence 只读梳理当前仓库的模块和技术栈，找出订单请求的入口。"

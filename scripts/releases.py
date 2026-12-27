@@ -21,7 +21,13 @@ REFERENCE_MODULES = {
     "database-engineering": ("database-optimizer", "sql-pro"),
 }
 JEFFALLAN = ("backend-architecture", *REFERENCE_MODULES)
+PROJECTS = {
+    "project-creation": "arjunprabhulal/agent-skills",
+    "project-intelligence": "github/awesome-copilot",
+    "project-planning": "github/spec-kit",
+}
 SNAPSHOTS = {"ui-ux-pro-max": "nextlevelbuilder/ui-ux-pro-max-skill",
+             **PROJECTS,
              **dict.fromkeys(JEFFALLAN, "Jeffallan/claude-skills")}
 
 
@@ -32,7 +38,9 @@ def check_pins(config):
             raise ValueError(f"来源或固定提交无效 {name}")
     if len({config[name]["version"] for name in JEFFALLAN}) != 1:
         raise ValueError("Jeffallan 各模块需要使用同一份固定快照")
-    for name in JEFFALLAN:
+    if config["project-planning"].get("shared_snapshot") != "backend-architecture":
+        raise ValueError("项目规划的验收资料须与后端架构共用 Jeffallan 快照")
+    for name in (*JEFFALLAN, *PROJECTS):
         if config[name].get("network") != "offline":
             raise ValueError(f"参考资料必须离线使用 {name}")
 
@@ -150,6 +158,11 @@ def policies(root=ROOT):
                                 ("ui-ux-pro-max", "overwrite", False),
                                 ("ui-ux-pro-max", "html_preview", False),
                                 *((name, "mode", "reference_only") for name in JEFFALLAN),
+                                ("project-intelligence", "mode", "read_only"),
+                                ("project-creation", "mode", "separate_target"),
+                                ("project-creation", "overwrite", False),
+                                ("project-planning", "mode", "local_plan"),
+                                ("project-planning", "publish", False),
                                 *(("maintenance", key, False) for key in ("auto_install", "auto_update", "git_push"))]:
         if type(config[name][key]) is not type(expected) or config[name][key] != expected:
             raise ValueError(f"不支持放宽 {name}.{key}")

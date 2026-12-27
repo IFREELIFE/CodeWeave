@@ -9,6 +9,9 @@
 - [manage-personal-skills](skills/manage-personal-skills/SKILL.md) — 在 D:\MySkills 创建、改进、查重、归档个人 Codex 技能，或检查技能索引和跨项目发现。适用于审查和维护个人技能库（skill 库、skills 库）、沉淀可复用流程。
 - [modern-web-guidance](skills/modern-web-guidance/SKILL.md) — 开发或审查 HTML、CSS、浏览器端 JavaScript 和框架中的前端交互时，离线检索现代 Web 实践。适用于响应式布局、弹窗、表单、动画、无障碍、性能、浏览器兼容与旧网页改造。纯后端、构建配置、文案修改和普通问答无需触发。
 - [open-code-review-delegate](skills/open-code-review-delegate/SKILL.md) — 在 Git 项目审查代码、工作区、提交、分支差异或 PR。完整功能、大范围修改、重构以及权限、支付、数据处理逻辑改动完成后，在交付前主动使用。委托 Codex 审查，无需独立模型密钥。纯视觉评审由 UI 技能主导，仅改文案、颜色或格式可跳过，除非用户明确要求代码审查。
+- [project-creation](skills/project-creation/SKILL.md) — 从空目录或只读参考样例创建独立可运行的项目、服务、应用或命令行工具。完成源码、依赖配置、启动、业务验证和交接，支持跨技术栈实现同类功能。仅要求分析、规划或在原工程内改功能时无需新建项目。
+- [project-intelligence](skills/project-intelligence/SKILL.md) — 接手已有项目，识别技术栈、工作区、模块结构、入口、构建与测试方式，梳理真实调用关系。适用于多语言仓库和只读项目分析。简单改动、技术选型问答和从空目录创建工程无需全库扫描。
+- [project-planning](skills/project-planning/SKILL.md) — 制定软件项目开发计划，按功能拆解任务、依赖和分阶段验收，记录基础交接或恢复上次项目进度后继续开发。适合长期或跨模块项目。单文件小修、通用问答、课程进度和单项测试策略无需触发。
 - [study-by-date](skills/study-by-date/SKILL.md) — 已有按日期安排的学习计划，用户报出日期想上当天的课，约定按日期上课或结合新试题调整进度时使用。普通日期问答、考试时间通知、日程提醒不触发。
 - [systematic-debugging](skills/systematic-debugging/SKILL.md) — 排查程序报错、测试失败、偶发故障、并发重复写入、版本回归和异常行为。用最小复现和对照实验定位根因，并在获准修复时验证。只审查代码差异、只补测试或诊断有线连接时使用对应技能。
 - [ui-ux-pro-max](skills/ui-ux-pro-max/SKILL.md) — 离线设计或评估 Web、移动和桌面界面的视觉系统。用于后台管理界面、仪表盘、电商、个人主页、页面改版、UI/UX 评审、配色、字体、图表、信息密度、主题及设计令牌。后台服务、系统架构、纯文案、单纯浏览器 API 或非界面图片创作无需触发。
@@ -20,6 +23,9 @@
 
 - 个人库维护 → manage-personal-skills。查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。 配合 open-code-review-delegate（改动脚本时审查差异，并补读 Markdown）。
 - 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。 配合 backend-architecture（涉及服务边界、数据一致性或接口契约变更时复核设计）。 配合 automated-testing（发现缺少回归断言时说明用例，获准补测试后再写入）。
+- 项目创建与参考开发 → project-creation。尊重指定技术栈，隔离参考目录并核对新目标。实现完整需求，分别验证构建、启动和业务行为。 配合 project-intelligence（有本地参考工程时先只读梳理）。 配合 project-planning（复杂需求分阶段验收，需要持续开发时交接进度）。 配合 automated-testing（新工程验证成功、失败和回归路径）。
+- 项目识别与接手 → project-intelligence。从清单和源码核对模块、入口、版本及测试线索，标注未知与扫描缺口。只读识别不运行项目。 配合 project-planning（接续长期项目时先核对任务和当前工作区）。 配合 backend-architecture（进一步设计服务边界和接口时协同）。
+- 项目规划与基础交接 → project-planning。按可验证的功能拆分依赖，继续开发先核对交接和实际代码。只要计划时仅回复方案。 配合 project-intelligence（现有项目依赖与入口不明确时只读检查）。 配合 project-creation（明确要求落地新工程时执行）。
 - 系统化调试 → systematic-debugging。用最小输入和正常对照定位首次偏差，逐项验证假设。只读时给证据和下一步。 配合 automated-testing（把已复现的条件固定为回归测试）。 配合 backend-architecture（涉及幂等、重试或跨服务一致性时核对边界）。 配合 database-engineering（涉及并发约束和查询计划时核对数据层）。
 - 自动化测试 → automated-testing。按风险选择测试层级，核对隔离条件，报告实际运行、失败、跳过和重试。只补测试时保留业务代码。 配合 systematic-debugging（测试失败需要定位原因时复现）。 配合 modern-web-guidance（浏览器交互和无障碍行为需要确认时核对）。
 - 数据库工程 → database-engineering。按方言和已有计划核对语义、索引代价、迁移与回滚。默认离线，不连库或执行 SQL。 配合 backend-architecture（存储选择、数据归属或事务边界发生变化时复核）。 配合 automated-testing（需要验证查询语义或迁移兼容性时准备隔离用例）。

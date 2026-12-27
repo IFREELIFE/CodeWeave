@@ -8,3 +8,6 @@ vendor/ui-ux-pro-max/** -text
 # Retain upstream trailing spaces in this pinned source (checked by SHA-256).
 vendor/ui-ux-pro-max/scripts/design_system.py whitespace=-blank-at-eol
 vendor/jeffallan/** -text
+vendor/awesome-copilot/** -text
+vendor/project-scaffolding/** -text
+vendor/spec-kit/** -text

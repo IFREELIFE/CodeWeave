@@ -114,13 +114,52 @@ def engineering_intent(text):
     return text
 
 
+def project_intents(text):
+    """Recognize project work without treating every mention of a project as creation."""
+    request = re.sub(r"(?:不要|不用|无需|不必|别|禁止)(?:再|做)?(?:继续开发|接手|分析|识别|规划|制定|创建|新建|初始化)"
+                     r"[^,。;!?但]{0,18}", " ", text)
+    identify = request
+    if re.search(r"(?:接手|接管|梳理|摸清|熟悉|了解)[^,。;!?]{0,14}(?:项目|仓库|工程|代码库|技术栈|模块结构)"
+                 r"|(?:识别|分析|查看|检查)[^,。;!?]{0,14}(?:技术栈|工程结构|项目结构|模块依赖|调用链)"
+                 r"|(?:分析|评估|梳理|查找)[^,。;!?]{0,18}调用方", request):
+        identify += " 接手工程"
+
+    # Creating an artifact for a project does not imply creating the project itself.
+    product = r"(?:项目|工程|应用|系统|工具|服务(?!器)|程序|网站|客户端|(?<![a-z])(?:app|cli)(?![a-z]))"
+    create = re.sub(product + r"的?(?=单元测试|测试用例|文档|说明|配置文件|目录结构|开发计划|实施计划|建议|readme)",
+                    " ", request)
+    if re.search(r"(?:新建|创建|搭建|初始化|从零开发|从头开发)[^,。;!?]{0,28}" + product +
+                 r"|(?:实现|开发|做|写)[^,。;!?]{0,12}(?:同类|类似|相似)(?:的)?(?:项目|工程|系统|服务|工具|应用|程序)"
+                 r"|\b(?:create|scaffold|bootstrap|build) (?:a |an |new ){1,2}[^,.;!?]{0,24}\b(?:project|app|cli|service)\b", create):
+        create += " 创建独立工程"
+    planning = request
+    scope = re.sub(r"(?:下(?:一|个)?(?:阶段|步|版本)|后续)[^,。;!?]*", "", text)
+    plan_only = re.search(r"(?:只|仅)(?:需要?|要|给出?|做|提供)?(?:开发|实施|项目)?(?:计划|规划|方案)|\bplan only\b", scope)
+    if plan_only and re.search(r"项目|工程|应用|开发|系统|程序|服务|工具|\b(?:project|app|cli|service)\b", text):
+        planning += " 项目规划"
+    if re.search(r"(?:继续|接着|接续)(?:做|完成)(?:上次|昨天|之前|未完成)"
+                 r"|(?:继续|接着|接续)(?:上次|昨天|之前|未完成)[^,。;!?]{0,16}(?:功能|项目|开发|工程|实现|工作)"
+                 r"|(?:恢复|交接)[^,。;!?]{0,8}(?:开发|项目)?进度|拆解[^,。;!?]{0,10}开发任务", request):
+        planning += " 项目规划"
+    # A read-only reference can still be used to build a separate target.
+    source = r"(?:原|参考|源)(?:项目|工程|目录|仓库|样例)"
+    scope = re.sub(r"(?:只读(?:分析|查看|的)?|不(?:要)?改动?)" + source + "|" + source + r"(?:保持)?只读"
+                   r"|只读的?(?:样例|参考目录)|read[ -]only (?:reference|example)", "", scope)
+    if (plan_only or re.search(r"只读|仅分析|只分析|不(?:要|用)?(?:写入|改动?|写代码|创建|新建|落地)"
+                               r"|如何(?:新建|创建|搭建)|\b(?:read[ -]only|do not create|no writes?)\b", scope)):
+        create = ""
+    return {"project-creation": create, "project-intelligence": identify, "project-planning": planning}
+
+
 def suggest(task, root=ROOT, *, offline=False):
     rows = workflows(root)
     names = settings(root)
     # Preserve line breaks as clause separators before folding whitespace.
     task = normalize(";".join(task.splitlines()))
     offline = offline or bool(LOCAL_ONLY.search(task))
+    projects = project_intents(task)
     eligible = [r for r in rows if not contains(task, r.get("exclude", []))
+                and (r["primary"] != "project-creation" or projects["project-creation"])
                 and not (offline and names[r["primary"]].get("network") == "public")]
     explicit = dict.fromkeys(n for n in re.findall(r"\$([a-z0-9-]+)", task) if n in names)
     if explicit:
@@ -141,6 +180,7 @@ def suggest(task, root=ROOT, *, offline=False):
         visual += " 界面设计"
     review = re.sub(r"(?:不要|不做|无需|不用|不)(?:审查|评审|审核)(?:前端|后端)?代码", "", text)
     candidates = {"backend-architecture": backend, "ui-ux-pro-max": visual, "open-code-review-delegate": review}
+    candidates.update(projects)
     engineering = engineering_intent(text)
     candidates.update(dict.fromkeys(("systematic-debugging", "automated-testing", "database-engineering"), engineering))
     matches = []

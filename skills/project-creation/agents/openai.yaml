@@ -1,0 +1,4 @@
+interface:
+  display_name: "创建可运行项目"
+  short_description: "从需求或只读参考样例创建独立工程，实现核心功能并验证构建和运行"
+  default_prompt: "用 $project-creation 在新目录创建可运行的 Python 库存工具，补充测试和运行说明。"

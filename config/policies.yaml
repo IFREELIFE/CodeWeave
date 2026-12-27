@@ -22,6 +22,14 @@ automated-testing:
   mode: reference_only
 database-engineering:
   mode: reference_only
+project-intelligence:
+  mode: read_only
+project-creation:
+  mode: separate_target
+  overwrite: false
+project-planning:
+  mode: local_plan
+  publish: false
 maintenance:
   auto_install: false
   auto_update: false

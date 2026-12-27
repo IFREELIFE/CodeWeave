@@ -1,5 +1,19 @@
 # 审查与资料检索工具
 
+## 项目识别、创建与规划资料
+
+仅保留下列五份文档的指定行段，补入一级标题，整理段间空行与末尾换行。原文链接固定到所用提交，行号从 1 开始，含首尾。许可按来源保留，Feature Forge 沿用后端架构已登记的 Jeffallan 快照。校验值见 [vendor.sha256](../config/vendor.sha256)。
+
+| 本地节选 | 固定原文 | 行号 | 许可 |
+|---|---|---|---|
+| [清单和版本](awesome-copilot/stack-detection.md) | [github/awesome-copilot](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/skills/acquire-codebase-knowledge/references/stack-detection.md) | 7–42、84–97 | [MIT](awesome-copilot/LICENSE) |
+| [调用链与测试](awesome-copilot/inquiry-checkpoints.md) | [github/awesome-copilot](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/skills/acquire-codebase-knowledge/references/inquiry-checkpoints.md) | 7–32、53–60 | [MIT](awesome-copilot/LICENSE) |
+| [项目类型与首项业务](project-scaffolding/working-slice.md) | [arjunprabhulal/agent-skills](https://github.com/arjunprabhulal/agent-skills/blob/42dd24080fce6d731d00e2a1134f398c3da4171b/skills/build/project-scaffolding/SKILL.md) | 20–31、51–73、102–106 | [MIT](project-scaffolding/LICENSE) |
+| [独立验收与依赖](spec-kit/tasks-template.md) | [github/spec-kit](https://github.com/github/spec-kit/blob/571736d35db0f0611f2faf90bc0703f2eb632670/templates/tasks-template.md) | 77–81、90–99、163–178 | [MIT](spec-kit/LICENSE) |
+| [验收场景](jeffallan/feature-forge/references/acceptance-criteria.md) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/blob/2a775921812cc1621a104c29adc2a72d0d243b9d/plugin/skills/feature-forge/references/acceptance-criteria.md) | 3–10、49–64 | [MIT](jeffallan/LICENSE) |
+
+三个中文入口、静态识别和目标检查脚本、交接模板在本库维护。上游示例仅供参考。未安装原版技能、脚手架工具、执行钩子或工单集成。更新时逐段复核内容与许可，再同步行号、版本和本地指纹。变更 Jeffallan 快照时须一起核对验收场景。
+
 ## 设计与架构资料
 
 - [UI/UX Pro Max 固定提交](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/6ee57c6a2942d0ab868b022229f5a20c306e9f9a) 的 LICENSE、src/ui-ux-pro-max/data、scripts 下的 search.py、core.py、design_system.py、reasoning_contract.py 和 preview.py 保存在 ui-ux-pro-max 下。入口原文与 references/pro-rules.md 来自 .claude/skills/ui-ux-pro-max，references/quick-reference.md 对应 src/ui-ux-pro-max/templates/base/quick-reference.md。保留 [MIT 许可](ui-ux-pro-max/LICENSE) 与数据来源。只从个人库 design.py 调用，预览模块仅作为固定源码保留。

@@ -134,6 +134,14 @@ def architecture_check(root=ROOT):
     return f"{len(files)} 份参考资料"
 
 
+def check_prompt(root, name):
+    interface = f"skills/{name}/agents/openai.yaml"
+    prompt = yaml.safe_load((root / interface).read_text(encoding="utf8"))["interface"]["default_prompt"]
+    if not re.search(r"\$" + re.escape(name) + r"(?![a-z0-9-])", prompt):
+        raise ValueError(f"默认提示未引用本技能 {name}")
+    return interface
+
+
 def reference_check(root=ROOT):
     """Check the selected Markdown modules against both the entries and manifest."""
     cfg = releases.settings(root)
@@ -154,15 +162,44 @@ def reference_check(root=ROOT):
                 if not body.startswith("# ") or "\n## " not in body or body.count(chr(96) * 3) % 2:
                     raise ValueError(f"参考资料章节或代码块不完整 {path}")
                 selected.add(path.relative_to(root).as_posix())
-        interface = f"skills/{name}/agents/openai.yaml"
+        interface = check_prompt(root, name)
         expected = selected | {interface, "vendor/jeffallan/LICENSE"}
         if set(links) != selected or set(cfg[name]["resources"]) != expected:
             raise ValueError(f"入口、清单和参考资料不一致 {name}")
-        prompt = yaml.safe_load((root / interface).read_text(encoding="utf8"))["interface"]["default_prompt"]
-        if not re.search(r"\$" + re.escape(name) + r"(?![a-z0-9-])", prompt):
-            raise ValueError(f"默认提示未引用本技能 {name}")
         total += len(selected)
     return f"{total} 份参考资料"
+
+
+def project_check(root=ROOT):
+    root = root.resolve()
+    cfg = releases.settings(root)
+    modules = {"project-creation": ["project-scaffolding"],
+               "project-intelligence": ["awesome-copilot"],
+               "project-planning": ["spec-kit", "jeffallan/feature-forge"]}
+    count = 0
+    for name, folders in modules.items():
+        entry = root / "skills" / name / "SKILL.md"
+        links = {(entry.parent / rel).resolve().relative_to(root).as_posix()
+                 for rel in re.findall(r"\]\(([^)\n]+)\)", entry.read_text(encoding="utf8"))}
+        licenses = {"vendor/" + folder.split("/")[0] + "/LICENSE" for folder in folders}
+        if links | licenses | {check_prompt(root, name)} != set(cfg[name]["resources"]):
+            raise ValueError(f"项目入口与资源清单不一致 {name}")
+        docs = set()
+        for folder in folders:
+            base = root / "vendor" / folder
+            selected = {p.relative_to(root).as_posix() for p in base.rglob("*") if p.is_file()} - licenses
+            if not selected:
+                raise ValueError(f"缺少项目参考资料 {folder}")
+            for rel in selected:
+                path = root / rel
+                body = path.read_text(encoding="utf8")
+                if path.suffix != ".md" or not body.startswith("# ") or "\n## " not in body or body.count(chr(96) * 3) % 2:
+                    raise ValueError(f"项目参考资料格式错误 {rel}")
+            docs.update(selected)
+        if docs != {link for link in links if link.startswith("vendor/")}:
+            raise ValueError(f"项目入口与参考资料不一致 {name}")
+        count += len(docs)
+    return f"{count} 份参考资料"
 
 
 def design_check():
@@ -192,6 +229,7 @@ def main():
               ("Web 离线检索", web_check),
               ("UI 离线设计", design_check), ("后端架构与接口", architecture_check),
               ("调试、测试与数据库", reference_check),
+              ("项目识别、创建与规划", project_check),
               ("委托审查与公开检索", lambda: runpy.run_path(str(ROOT / "scripts/check-tools.py"))["check_tools"]())]
     if args.discovery:
         checks.append(("库外 Codex 发现", discovery))
