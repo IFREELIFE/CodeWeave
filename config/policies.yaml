@@ -35,3 +35,5 @@ maintenance:
   auto_update: false
   git_push: false
   statistics: false
+reference-project-development:
+  mode: local_guidance

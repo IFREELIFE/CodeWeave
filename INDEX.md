@@ -12,6 +12,7 @@
 - [project-creation](skills/project-creation/SKILL.md) — 从空目录或只读参考样例创建独立可运行的项目、服务、应用或命令行工具。完成源码、依赖配置、启动、业务验证和交接，支持跨技术栈实现同类功能。仅要求分析、规划或在原工程内改功能时无需新建项目。
 - [project-intelligence](skills/project-intelligence/SKILL.md) — 接手已有项目，识别技术栈、工作区、模块结构、入口、构建与测试方式，梳理真实调用关系。适用于多语言仓库和只读项目分析。简单改动、技术选型问答和从空目录创建工程无需全库扫描。
 - [project-planning](skills/project-planning/SKILL.md) — 制定软件项目开发计划，按功能拆解任务、依赖和分阶段验收，记录基础交接或恢复上次项目进度后继续开发。适合长期或跨模块项目。单文件小修、通用问答、课程进度和单项测试策略无需触发。
+- [reference-project-development](skills/reference-project-development/SKILL.md) — 从参考源码、文档、截图或演示提取行为，对比功能差异，独立跨栈实现同类产品并核对结果。只读对比不生成工程，原地修复沿用现有项目。
 - [study-by-date](skills/study-by-date/SKILL.md) — 已有按日期安排的学习计划，用户报出日期想上当天的课，约定按日期上课或结合新试题调整进度时使用。普通日期问答、考试时间通知、日程提醒不触发。
 - [systematic-debugging](skills/systematic-debugging/SKILL.md) — 排查程序报错、测试失败、偶发故障、并发重复写入、版本回归和异常行为。用最小复现和对照实验定位根因，并在获准修复时验证。只审查代码差异、只补测试或诊断有线连接时使用对应技能。
 - [ui-ux-pro-max](skills/ui-ux-pro-max/SKILL.md) — 离线设计或评估 Web、移动和桌面界面的视觉系统。用于后台管理界面、仪表盘、电商、个人主页、页面改版、UI/UX 评审、配色、字体、图表、信息密度、主题及设计令牌。后台服务、系统架构、纯文案、单纯浏览器 API 或非界面图片创作无需触发。
@@ -23,7 +24,7 @@
 
 - 个人库维护 → manage-personal-skills。查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。 配合 open-code-review-delegate（改动脚本时审查差异，并补读 Markdown）。
 - 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。 配合 backend-architecture（涉及服务边界、数据一致性或接口契约变更时复核设计）。 配合 automated-testing（发现缺少回归断言时说明用例，获准补测试后再写入）。
-- 项目创建与参考开发 → project-creation。尊重指定技术栈，隔离参考目录并核对新目标。实现完整需求，分别验证构建、启动和业务行为。 配合 project-intelligence（有本地参考工程时先只读梳理）。 配合 project-planning（复杂需求分阶段验收，需要持续开发时交接进度）。 配合 automated-testing（新工程验证成功、失败和回归路径）。
+- 项目创建与参考开发 → project-creation。尊重指定技术栈，隔离参考目录并核对新目标。实现完整需求，分别验证构建、启动和业务行为。 配合 project-intelligence（有本地参考工程时先只读梳理）。 配合 reference-project-development（需要从参考实现提取行为和对照差异时使用）。 配合 project-planning（复杂需求分阶段验收，需要持续开发时交接进度）。 配合 automated-testing（新工程验证成功、失败和回归路径）。
 - 项目识别与接手 → project-intelligence。从清单和源码核对模块、入口、版本及测试线索，标注未知与扫描缺口。只读识别不运行项目。 配合 project-planning（接续长期项目时先核对任务和当前工作区）。 配合 backend-architecture（进一步设计服务边界和接口时协同）。
 - 项目规划与基础交接 → project-planning。按可验证的功能拆分依赖，继续开发先核对交接和实际代码。只要计划时仅回复方案。 配合 project-intelligence（现有项目依赖与入口不明确时只读检查）。 配合 project-creation（明确要求落地新工程时执行）。
 - 系统化调试 → systematic-debugging。用最小输入和正常对照定位首次偏差，逐项验证假设。只读时给证据和下一步。 配合 automated-testing（把已复现的条件固定为回归测试）。 配合 backend-architecture（涉及幂等、重试或跨服务一致性时核对边界）。 配合 database-engineering（涉及并发约束和查询计划时核对数据层）。
@@ -35,6 +36,7 @@
 - 公开仓库与讨论 → agent-reach。用户限制联网或涉及私有资料时跳过公开检索，即使点名也遵守限制。其余情况按需使用，核对来源和分页。 配合 manage-personal-skills（明确要求接入个人库时先查重和评估权限）。 配合 open-code-review-delegate（需要审查且有本地差异时使用）。
 - 按计划上课 → study-by-date。根据已有计划和指定日期选课，独立练习后按原题号反馈。
 - 有线排查 → windows-ethernet-check。保留现有联网方式，区分物理网卡，在同一路径上复测。
+- 参考项目分析与开发 → reference-project-development。从可观察行为提取验收场景，分清来源和目标，区分刻意变化和偏差。 配合 project-intelligence（阅读本地参考工程）。 配合 project-creation（在独立目录落地）。 配合 automated-testing（把对照样例固定为回归）。
 
 交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
 使用统计已关闭，无需记录。

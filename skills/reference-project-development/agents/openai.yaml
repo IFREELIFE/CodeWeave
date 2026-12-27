@@ -1,0 +1,4 @@
+interface:
+  display_name: "参考项目分析与开发"
+  short_description: "从可观察行为提取验收场景，分清来源和目标，区分刻意变化和偏差"
+  default_prompt: "用 $reference-project-development 对照现有库存系统的出入库流程，列出参考项目与新版本的功能差异，先只读。"

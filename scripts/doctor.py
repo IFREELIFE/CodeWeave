@@ -202,6 +202,29 @@ def project_check(root=ROOT):
     return f"{count} 份参考资料"
 
 
+def practice_check(root=ROOT):
+    """Verify locally authored skills without executing their project commands."""
+    cfg = releases.settings(root)
+    policy = releases.policies(root)
+    entries = {k for k, row in cfg.items() if row.get("origin") == "personal"}
+    if not entries or entries != {k for k, v in policy.items() if v.get("mode") == "local_guidance"}:
+        raise ValueError("本地工程技能与策略不一致")
+    routes = [row["primary"] for row in workflows(root)]
+    for name in sorted(entries):
+        base = root / "skills" / name
+        interface = check_prompt(root, name)
+        docs = (base / "SKILL.md").read_text(encoding="utf8")
+        links = {(base / rel).resolve().relative_to(root.resolve()).as_posix()
+                 for rel in re.findall(r"\]\(([^)\n]+)\)", docs)}
+        actual = {p.relative_to(root).as_posix() for p in base.rglob("*")
+                  if p.is_file() and "__pycache__" not in p.parts and p != base / "SKILL.md"}
+        if (routes.count(name) != 1 or cfg[name]["network"] != "offline"
+                or policy[name] != {"mode": "local_guidance"} or actual != links | {interface}
+                or actual != set(cfg[name]["resources"])):
+            raise ValueError(f"检查本地工程技能的路由、权限和资源 {name}")
+    return entries
+
+
 def design_check():
     app = ROOT / "skills/ui-ux-pro-max/scripts/design.py"
     with tempfile.TemporaryDirectory() as tmp:
@@ -230,6 +253,7 @@ def main():
               ("UI 离线设计", design_check), ("后端架构与接口", architecture_check),
               ("调试、测试与数据库", reference_check),
               ("项目识别、创建与规划", project_check),
+              ("本地工程技能", lambda: len(practice_check())),
               ("委托审查与公开检索", lambda: runpy.run_path(str(ROOT / "scripts/check-tools.py"))["check_tools"]())]
     if args.discovery:
         checks.append(("库外 Codex 发现", discovery))

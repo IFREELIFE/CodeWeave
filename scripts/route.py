@@ -181,6 +181,11 @@ def suggest(task, root=ROOT, *, offline=False):
     review = re.sub(r"(?:不要|不做|无需|不用|不)(?:审查|评审|审核)(?:前端|后端)?代码", "", text)
     candidates = {"backend-architecture": backend, "ui-ux-pro-max": visual, "open-code-review-delegate": review}
     candidates.update(projects)
+    practice = re.sub(r"(?:不改动?|不修改|保留)参考项目", " ", text)
+    practice = re.sub(r"(?:禁止|不用|不要|不做|无需|不需要)[^,。;!?但]{1,25}", " ", practice)
+    for name, info in names.items():
+        if info.get("origin") == "personal":
+            candidates[name] = practice
     engineering = engineering_intent(text)
     candidates.update(dict.fromkeys(("systematic-debugging", "automated-testing", "database-engineering"), engineering))
     matches = []

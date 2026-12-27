@@ -20,6 +20,7 @@
   steps: 尊重指定技术栈，隔离参考目录并核对新目标。实现完整需求，分别验证构建、启动和业务行为。
   follow:
     project-intelligence: 有本地参考工程时先只读梳理。
+    reference-project-development: 需要从参考实现提取行为和对照差异时使用。
     project-planning: 复杂需求分阶段验收，需要持续开发时交接进度。
     automated-testing: 新工程验证成功、失败和回归路径。
 - title: 项目识别与接手
@@ -106,3 +107,12 @@
   match: [[以太网, 网口, 网线, 有线网络, 墙口, 有线网卡]]
   primary: windows-ethernet-check
   steps: 保留现有联网方式，区分物理网卡，在同一路径上复测。
+- title: 参考项目分析与开发
+  match: [[参考项目, 参考系统, 参考开发, 参考样例, 功能对照, 功能差异, 参考源码, 参考截图, 参考演示, 跨栈重写, 行为对照, reference implementation, feature parity]]
+  exclude: [只改文案, 仅改文案]
+  primary: reference-project-development
+  steps: 从可观察行为提取验收场景，分清来源和目标，区分刻意变化和偏差。
+  follow:
+    project-intelligence: 阅读本地参考工程。
+    project-creation: 在独立目录落地。
+    automated-testing: 把对照样例固定为回归。

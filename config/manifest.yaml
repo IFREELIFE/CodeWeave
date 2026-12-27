@@ -166,3 +166,10 @@ skills:
     category: system
     dependencies: [powershell]
     network: optional
+  reference-project-development:
+    category: development
+    origin: personal
+    network: offline
+    resources:
+      - skills/reference-project-development/agents/openai.yaml
+      - skills/reference-project-development/scripts/compare.py
