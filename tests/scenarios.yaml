@@ -28,3 +28,21 @@ kotlin-engineering:
 contract-integration:
   include: [联调库存接口, 验证跨语言 JSON 序列化差异, 补 API 契约测试]
   exclude: [只设计 REST API, 评审网页配色]
+git-delivery:
+  include: [拆分本次 Git 提交, 分析合并冲突, 制定版本回退方案]
+  exclude: [审查代码差异, 只读查询公开 GitHub Issue]
+delivery-pipeline:
+  include: [修复 CI 流水线失败, 设计 GitHub Actions 交付流程, 蓝绿发布回退]
+  exclude: [查询 GitHub Issue, 部署概念解释]
+container-linux:
+  include: [检查 Docker Compose 配置, 设计 Nginx 反向代理, 服务容器化]
+  exclude: [只改网页颜色, 设计 Jetpack Compose 界面]
+secure-development:
+  include: [检查跨租户权限校验, 实现身份认证与授权设计, 补日志脱敏测试]
+  exclude: [设计登录页面, 审查 Git 提交的内容]
+performance-engineering:
+  include: [对照性能基线和 P95, 离线分析服务吞吐, 制定负载测试方案]
+  exclude: [查询慢 SQL, 测试网速]
+service-observability:
+  include: [建立服务可观测性, 规划链路追踪和 SLO, 设计告警规则]
+  exclude: [美化仪表盘, 查看订单字段]

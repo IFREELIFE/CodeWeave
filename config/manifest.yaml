@@ -228,3 +228,40 @@ skills:
     network: offline
     resources:
       - skills/contract-integration/agents/openai.yaml
+  git-delivery:
+    category: engineering
+    origin: personal
+    network: offline
+    resources:
+      - skills/git-delivery/agents/openai.yaml
+  delivery-pipeline:
+    category: engineering
+    origin: personal
+    network: offline
+    resources:
+      - skills/delivery-pipeline/agents/openai.yaml
+  container-linux:
+    category: engineering
+    origin: personal
+    network: offline
+    resources:
+      - skills/container-linux/agents/openai.yaml
+  secure-development:
+    category: engineering
+    origin: personal
+    network: offline
+    resources:
+      - skills/secure-development/agents/openai.yaml
+  performance-engineering:
+    category: engineering
+    origin: personal
+    network: offline
+    resources:
+      - skills/performance-engineering/agents/openai.yaml
+      - skills/performance-engineering/scripts/window.py
+  service-observability:
+    category: engineering
+    origin: personal
+    network: offline
+    resources:
+      - skills/service-observability/agents/openai.yaml

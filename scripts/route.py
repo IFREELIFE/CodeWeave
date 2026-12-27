@@ -182,10 +182,14 @@ def suggest(task, root=ROOT, *, offline=False):
     candidates = {"backend-architecture": backend, "ui-ux-pro-max": visual, "open-code-review-delegate": review}
     candidates.update(projects)
     practice = re.sub(r"(?:不改动?|不修改|保留)参考项目", " ", text)
+    if not re.search(r"搜索|查找|查阅|查资料|检索|公开仓库|github\.com|搜寻", text):
+        candidates["agent-reach"] = re.sub(r"github actions\b|github actions(?=[一-鿿])", " ", text)
+    if contains(text, REVIEW) and not re.search("拆分|分拆|回退|提交到|冲突|分支合并", text):
+        candidates["git-delivery"] = ""
     practice = re.sub(r"(?:禁止|不用|不要|不做|无需|不需要)[^,。;!?但]{1,25}", " ", practice)
     for name, info in names.items():
         if info.get("origin") == "personal":
-            candidates[name] = practice
+            candidates.setdefault(name, practice)
     engineering = engineering_intent(text)
     candidates.update(dict.fromkeys(("systematic-debugging", "automated-testing", "database-engineering"), engineering))
     matches = []

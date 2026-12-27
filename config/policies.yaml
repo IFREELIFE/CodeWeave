@@ -55,3 +55,15 @@ kotlin-engineering:
   mode: local_guidance
 contract-integration:
   mode: local_guidance
+git-delivery:
+  mode: local_guidance
+delivery-pipeline:
+  mode: local_guidance
+container-linux:
+  mode: local_guidance
+secure-development:
+  mode: local_guidance
+performance-engineering:
+  mode: local_guidance
+service-observability:
+  mode: local_guidance

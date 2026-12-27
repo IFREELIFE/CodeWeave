@@ -192,3 +192,51 @@
     change-impact-analysis: 追踪上下游和迁移顺序。
     backend-architecture: 处理契约设计分歧。
     automated-testing: 把真实边界样本转成回归。
+- title: Git 变更与版本管理
+  match: [[拆分提交, 分拆提交, 整理提交, 提交到本地, git 提交, git commit, git revert, git 回退, 合并冲突, 变基冲突, 分支合并, 版本回退, cherry-pick, 发布标签]]
+  exclude: [只改文案, 仅改文案]
+  primary: git-delivery
+  steps: 核对工作区和提交边界，保护原有暂存内容，验证变更和回退路径。
+  follow:
+    open-code-review-delegate: 提交前按实际差异审查。
+    project-continuity: 遇到历史记录与工作区冲突。
+- title: 持续集成与发布
+  match: [[ci/cd, ci 流水线, 持续集成, 发布流水线, github actions, 流水线配置, 流水线失败, 蓝绿发布, 灰度发布, canary rollout]]
+  exclude: [只改文案, 仅改文案]
+  primary: delivery-pipeline
+  steps: 拆分构建、测试和发布权限，追踪同一工件并验证失败停止与回退。
+  follow:
+    git-delivery: 核对来源提交和发布范围。
+    automated-testing: 设计失败可见的验证任务。
+- title: 容器与 Linux 部署
+  match: [[dockerfile, docker compose, docker-compose, 容器化, 容器部署, 多阶段构建, systemd, nginx, linux 部署, 部署到 linux, 容器启动, compose.yaml]]
+  exclude: [只改文案, 仅改文案]
+  primary: container-linux
+  steps: 核对镜像、服务依赖、权限和卷，分开验证配置、启动、健康和恢复。
+  follow:
+    delivery-pipeline: 构建和晋级镜像。
+    secure-development: 检查凭据与运行权限。
+- title: 应用安全与权限设计
+  match: [[访问控制, 安全加固, 租户隔离, 跨租户, 权限校验, 身份认证, 权限设计, 授权设计, 依赖安全, 日志脱敏, 凭据管理, 最小权限, 应用安全, 敏感数据保护, access control]]
+  exclude: [只改文案, 仅改文案]
+  primary: secure-development
+  steps: 按主体、对象、动作核实授权，验证拒绝时无副作用并保护敏感数据。
+  follow:
+    automated-testing: 隔离环境覆盖允许与拒绝。
+    open-code-review-delegate: 复核权限变更的代码差异。
+- title: 性能测量与优化
+  match: [[性能基线, 性能剖析, 性能瓶颈, 性能回归, 基准测试, 压测, 压力测试, 负载测试, 内存泄漏, 吞吐, p95, p99, profiling, benchmark]]
+  exclude: [只改文案, 仅改文案]
+  primary: performance-engineering
+  steps: 固定负载与正确性条件，复测尾延迟、吞吐、错误率及资源代价。
+  follow:
+    systematic-debugging: 定位性能退化的首次差异。
+    database-engineering: 核对查询与锁等待。
+- title: 服务可观测性
+  match: [[可观测性, 结构化日志, 分布式追踪, 链路追踪, 告警规则, 告警设计, 监控指标, 指标采集, slo, opentelemetry, prometheus, trace id]]
+  exclude: [只改文案, 仅改文案]
+  primary: service-observability
+  steps: 从关键用户路径定义指标和追踪，验证故障、告警恢复及脱敏字段。
+  follow:
+    performance-engineering: 分析延迟或饱和。
+    secure-development: 核查遥测中的敏感数据。

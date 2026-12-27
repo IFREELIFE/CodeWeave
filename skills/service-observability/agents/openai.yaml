@@ -1,0 +1,4 @@
+interface:
+  display_name: "服务可观测性"
+  short_description: "从关键用户路径定义指标和追踪，验证故障、告警恢复及脱敏字段"
+  default_prompt: "用 $service-observability 为订单服务设计 SLO 与告警，验证失败和恢复时的信号。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "容器与 Linux 部署"
+  short_description: "核对镜像、服务依赖、权限和卷，分开验证配置、启动、健康和恢复"
+  default_prompt: "用 $container-linux 检查 Docker Compose 中数据库就绪条件和持久化配置。"

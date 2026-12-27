@@ -1,0 +1,22 @@
+# Configuration-only test. No external port or credentials.
+name: inventory-validation
+services:
+  cache:
+    image: redis:7.4-alpine
+    volumes: [cache-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+  observer:
+    image: redis:7.4-alpine
+    command: ["redis-cli", "-h", "cache", "ping"]
+    depends_on:
+      cache:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    user: redis
+volumes:
+  cache-data: {}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "持续集成与发布"
+  short_description: "拆分构建、测试和发布权限，追踪同一工件并验证失败停止与回退"
+  default_prompt: "用 $delivery-pipeline 设计 CI/CD 流水线，增加不可变工件校验和失败回退。"

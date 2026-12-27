@@ -1,0 +1,4 @@
+interface:
+  display_name: "性能测量与优化"
+  short_description: "固定负载与正确性条件，复测尾延迟、吞吐、错误率及资源代价"
+  default_prompt: "用 $performance-engineering 对比两版库存服务的吞吐和 P95 延迟，检查错误率及回归。"

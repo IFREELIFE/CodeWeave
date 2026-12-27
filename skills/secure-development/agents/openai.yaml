@@ -1,0 +1,4 @@
+interface:
+  display_name: "应用安全与权限设计"
+  short_description: "按主体、对象、动作核实授权，验证拒绝时无副作用并保护敏感数据"
+  default_prompt: "用 $secure-development 检查多租户授权设计，补跨租户拒绝和日志脱敏测试。"

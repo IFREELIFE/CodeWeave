@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git 变更与版本管理"
+  short_description: "核对工作区和提交边界，保护原有暂存内容，验证变更和回退路径"
+  default_prompt: "用 $git-delivery 拆分本次 Git 提交，保留其他已暂存和未提交工作。"
