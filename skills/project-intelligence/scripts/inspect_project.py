@@ -76,6 +76,10 @@ def inspect_project(root):
                     if not isinstance(pkg, dict):
                         raise ValueError()
                     item["workspaces"] |= bool(pkg.get("workspaces"))
+                    scripts = pkg.get("scripts")
+                    if isinstance(scripts, dict):
+                        item["script_names"] = [k for k in ("build", "dev", "test", "lint", "typecheck", "start")
+                                                if isinstance(scripts.get(k), str) and scripts[k].strip()]
                     for key in ("dependencies", "devDependencies", "peerDependencies"):
                         deps = pkg.get(key)
                         if isinstance(deps, dict):
@@ -194,6 +198,12 @@ def inspect_project(root):
             walk(folder / child, item, depth + 1)
 
     walk(root, None, 0)
+    for item in modules:
+        # No build commands or arbitrary package script bodies are returned.
+        hints = [k.lower() for k in item["languages"]]
+        if "Vue" in item["frameworks"]:
+            hints.append("vue")
+        item["stack_hints"] = sorted(set(hints))
     return dict(modules=modules, warnings=warnings, skipped_links_or_special=skipped)
 
 

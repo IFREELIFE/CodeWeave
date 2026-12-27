@@ -26,7 +26,7 @@ project-intelligence:
   include: [接手混合仓库, 分析项目结构]
   exclude: [用 Rust 新建一个工具, 只改 README]
 project-planning:
-  include: [制定分阶段实施计划, 继续项目开发]
+  include: [制定分阶段实施计划, 继续项目开发, 更新开发进度]
   exclude: [调整上课节奏, 创建技能]
 study-by-date:
   include: [按复习计划上课, 上今天的课]

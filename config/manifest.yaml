@@ -124,6 +124,7 @@ skills:
     network: offline
     resources:
       - skills/project-planning/agents/openai.yaml
+      - skills/project-planning/scripts/progress.py
       - skills/project-planning/references/handoff.md
       - vendor/spec-kit/LICENSE
       - vendor/spec-kit/tasks-template.md

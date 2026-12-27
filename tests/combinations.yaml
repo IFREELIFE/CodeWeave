@@ -109,3 +109,5 @@
   expect: [project-intelligence, project-planning]
 - task: "只改文案，前端弹窗标题改成登录"
   expect: []
+- task: "核对项目进度和交接记录，检查任务依赖"
+  expect: [project-planning, project-continuity]

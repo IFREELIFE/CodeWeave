@@ -1,0 +1,73 @@
+import json
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from doctor import ROOT
+
+SCRIPT = ROOT / "skills/project-planning/scripts/progress.py"
+summarize = runpy.run_path(str(SCRIPT))["summarize"]
+
+
+class Resume(unittest.TestCase):
+    def test_module_hints_and_safe_script_names(self):
+        scan = runpy.run_path(str(ROOT / "skills/project-intelligence/scripts/inspect_project.py"))["inspect_project"]
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t).resolve()
+            (p / "package.json").write_text('{"scripts":{"test":"secret body","private":"custom"}}')
+            (p / "ui.vue").write_text('<script setup lang="ts"></script>')
+            (p / "service").mkdir()
+            (p / "service/Cargo.toml").write_text('[package]\nname="inventory"')
+            web, service = scan(p)["modules"]
+            self.assertEqual(web["stack_hints"], ["typescript", "vue"])
+            self.assertEqual(service["stack_hints"], ["rust"])
+            self.assertEqual(web["script_names"], ["test"])
+            self.assertNotIn("secret", str(web))
+
+    def setUp(self):
+        self.graph = {
+            "api": dict(state="verified", needs=[], files=["src/main.py"], evidence="test-12"),
+            "client": dict(state="verified", needs=["api"], files=["web/a.ts"], evidence="test-13"),
+            "web": dict(state="active", needs=["client"], files=["web/main.vue"]),
+            "doc": dict(state="todo", needs=[], files=["guide.md"]),
+            "deploy": dict(state="blocked", needs=["web"], files=["ci.yml"], reason="approval")}
+        self.delta = dict(changes=[], conflicts=False)
+
+    def test_change_propagates_only_downstream(self):
+        self.assertEqual(summarize(self.graph, self.delta)["active"], ["web"])
+        self.delta["changes"] = ["file:src/main.py"]
+        result = summarize(self.graph, self.delta)
+        self.assertEqual(result["recheck"], ["api", "client"])
+        self.assertEqual(result["waiting"], ["web"])
+        self.assertEqual(result["ready"], ["doc"])
+        self.assertEqual(result["blocked"], ["deploy"])
+
+    def test_unknown_scope(self):
+        for delta in [None, dict(changes=[], conflicts=None), dict(changes=[], conflicts=True),
+                      dict(changes=["branch"], conflicts=False), dict(changes=["file:outside"], conflicts=False)]:
+            report = summarize(self.graph, delta)
+            self.assertTrue(report["review_workspace"])
+            self.assertFalse(report["verified"] or report["active"] or report["ready"])
+
+    def test_bad_graph_and_evidence(self):
+        for invalid in [dict(needs=["client"]), dict(needs=["bad"]), dict(files=["../secret"]),
+                        dict(evidence=""), dict(state="done")]:
+            with self.assertRaises(ValueError):
+                summarize({**self.graph, "api": {**self.graph["api"], **invalid}}, self.delta)
+
+    def test_fresh_process(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "tasks.json"
+            d = Path(t) / "delta.json"
+            p.write_text(json.dumps(self.graph))
+            d.write_text(json.dumps(self.delta))
+            cmd = [sys.executable, "-I", "-B", SCRIPT, p, "--delta", d]
+            out = subprocess.check_output(cmd, timeout=10)
+            self.assertEqual(json.loads(out)["verified"], ["api", "client"])
+            self.assertNotIn(b"test-12", out)
+            self.assertEqual(json.loads(p.read_text()), self.graph)
+            p.write_text('{"api":null,"api":{}}')
+            self.assertEqual(subprocess.run(cmd, capture_output=True, timeout=10).returncode, 2)

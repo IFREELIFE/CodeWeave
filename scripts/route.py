@@ -149,6 +149,8 @@ def project_intents(text):
                  r"|\b(?:create|scaffold|bootstrap|build) (?:a |an |new ){1,2}[^,.;!?]{0,24}\b(?:project|app|cli|service)\b", create):
         create += " 创建独立工程"
     planning = request
+    if re.search(r"(?:核对|更新|检查|恢复|同步)(?:项目|开发|任务|迭代)进度|任务依赖", request):
+        planning += " 项目规划"
     scope = re.sub(r"(?:下(?:一|个)?(?:阶段|步|版本)|后续)[^,。;!?]*", "", text)
     plan_only = re.search(r"(?:只|仅)(?:需要?|要|给出?|做|提供)?(?:开发|改造|实施|项目)?(?:计划|规划|方案)|\bplan only\b", scope)
     if plan_only and re.search(r"项目|工程|应用|开发|系统|程序|服务|工具|\b(?:project|app|cli|service)\b", text):
