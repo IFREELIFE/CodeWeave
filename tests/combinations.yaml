@@ -123,3 +123,5 @@
   expect: [project-planning, project-continuity]
 - task: "这个项目接下来怎么排，帮我拆下任务和依赖"
   expect: [project-planning]
+- task: "补浏览器到数据库的端到端测试"
+  expect: [automated-testing, contract-integration]

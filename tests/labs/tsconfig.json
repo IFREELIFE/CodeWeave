@@ -7,5 +7,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["page.ts", "Balance.vue", "stock.ts"]
+  "include": ["page.ts", "Balance.vue", "stock.ts", "browser.ts", "Order.vue"]
 }

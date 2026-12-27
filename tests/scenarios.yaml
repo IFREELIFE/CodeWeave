@@ -68,7 +68,7 @@ kotlin-engineering:
   include: [实现 Kotlin 协程库存服务, 修复 Android 生命周期问题, 排查 StateFlow 订阅重复]
   exclude: [Gradle Kotlin DSL 是什么, 识别 Kotlin 模块]
 contract-integration:
-  include: [联调库存接口, 验证跨语言 JSON 序列化差异, 补 API 契约测试]
+  include: [联调库存接口, 验证跨语言 JSON 序列化差异, 补 API 契约测试, 浏览器到数据库联合验收]
   exclude: [只设计 REST API, 评审网页配色]
 git-delivery:
   include: [拆分本次 Git 提交, 分析合并冲突, 制定版本回退方案]

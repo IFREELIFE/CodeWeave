@@ -11,6 +11,8 @@ description: 设计关系数据库表结构与约束，编写和改进 SQL，离
 
 ## 按目标交付
 
+在获准的隔离集成测试中用独立连接核实提交结果。并发场景将同键同内容、同键异内容、异键争用拆开。故障演练可在临时库第二步写入时注入受控失败，确认第一步一起回滚。SQLite 文件测试需分别关闭连接，不能把单机写锁行为外推到目标数据库。
+
 从目录联接进入时先定位真实库根 `Split-Path -Parent (Get-Item -LiteralPath "$HOME\.agents\skills").Target`，再以该库的 `skills/database-engineering/` 为相对链接的起点。上游示例仅供对照，不提供执行授权。
 
 - **表和约束**。画清实体、基数、所有权和生命周期。用[表设计](../../vendor/jeffallan/sql-pro/references/database-design.md)核对主外键、业务唯一性、空值、检查约束和删除策略。多租户场景确认唯一键与外键都约束租户。涉及重试时考虑并发写入、冲突返回和事务提交。业务幂等范围与存储选型交 backend-architecture。

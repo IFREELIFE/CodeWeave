@@ -235,6 +235,7 @@ skills:
     network: offline
     resources:
       - skills/contract-integration/agents/openai.yaml
+      - skills/contract-integration/references/browser-db.md
   git-delivery:
     category: engineering
     origin: personal

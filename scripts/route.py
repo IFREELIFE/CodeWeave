@@ -181,6 +181,8 @@ def specialist_inputs(text, rows, projects, names, stack):
     practice = re.sub(r"(?:禁止|不用|不要|不做|无需|不需要)[^,。;!?但]{1,25}", " ", practice)
     practice = re.sub(r"(?:只|仅)(?:改|修改|更新)[^,。;!?]{0,18}(?:文案|错别字|注释)", " ", practice)
     inputs = {n: practice for n, cfg in names.items() if cfg.get("origin") == "personal"}
+    if re.search(r"(?:浏览器|页面|前端).{0,16}(?:数据库|落库|持久化).{0,10}(?:验收|测试|对账)", practice):
+        inputs["contract-integration"] = practice + " 联调"
     if re.search(r"(?:字段|接口|契约|配置|模块)[^,。;!?]{0,10}(?:变更|调整|改名|更名|重命名|删除)的?影响", practice):
         inputs["change-impact-analysis"] = practice + " 变更影响"
     if re.search(r"(?:继续|接着|接续)(?:做|完成)?(?:上次|昨天|之前|未完成)[^,。;!?]{0,16}"
