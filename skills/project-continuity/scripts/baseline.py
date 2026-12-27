@@ -32,7 +32,7 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def baseline(root, files, *, files_only=False):
+def baseline(root, files, *, files_only=False, record=None, old_status=None):
     root = validate(Path(root).absolute())
     if not root.is_dir() or not 1 <= len(files) <= 100:
         raise ValueError("需要项目目录和 1 至 100 个关键文件")
@@ -64,8 +64,15 @@ def baseline(root, files, *, files_only=False):
     head = git("rev-parse", "--verify", "--quiet", "HEAD", optional=True)
     result["branch"] = branch.decode("utf8").strip() or "(detached)"
     result["head"] = head.decode("ascii").strip() or None
-    status = git("status", "--porcelain=v1", "-z", "--untracked-files=normal", "--ignore-submodules=all")
+    status = git("status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames",
+                 "--ignore-submodules=all")
     result["status"] = hashlib.sha256(status).hexdigest()
+    # A first save can introduce one untracked file. Never hide a tracked edit or sibling.
+    if record is not None and old_status and old_status != result["status"]:
+        own = b"?? " + os.fsencode(record.relative_to(root).as_posix())
+        filtered = b"\0".join(row for row in status.split(b"\0") if row != own)
+        if hashlib.sha256(filtered).hexdigest() == old_status:
+            result["status"] = old_status
     result["conflicts"] = bool(git("ls-files", "-u", "-z"))
     return result
 
@@ -88,16 +95,20 @@ if __name__ == "__main__":
     parser.add_argument("--files-only", action="store_true", help="仅比对所选普通文件，不启动 Git")
     args = parser.parse_args()
     try:
-        now = baseline(args.root, args.files, files_only=args.files_only)
         if args.previous:
             prev = validate(args.previous.absolute())
             info = prev.stat()
             if (not prev.is_relative_to(Path(args.root).absolute()) or not stat.S_ISREG(info.st_mode)
                     or info.st_nlink != 1 or info.st_size > 262144):
                 raise ValueError("请使用项目内小型 JSON 记录")
-            changes = delta(json.loads(prev.read_text(encoding="utf-8-sig")), now)
+            old = json.loads(prev.read_text(encoding="utf-8-sig"))
+            if not isinstance(old, dict):
+                raise ValueError("交接格式不符")
+            now = baseline(args.root, args.files, files_only=args.files_only,
+                           record=prev, old_status=old.get("status"))
+            changes = delta(old, now)
             print(json.dumps(dict(changes=changes, conflicts=now["conflicts"]), ensure_ascii=False))
             raise SystemExit(int(bool(changes or now["conflicts"])))
-        print(json.dumps(now, ensure_ascii=False, indent=2))
+        print(json.dumps(baseline(args.root, args.files, files_only=args.files_only), ensure_ascii=False, indent=2))
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         parser.error(str(exc))

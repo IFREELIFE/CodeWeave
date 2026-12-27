@@ -85,3 +85,27 @@
   expect: [project-planning, automated-testing, project-continuity]
 - task: "不补边界测试，只分析接口更名的影响"
   expect: [change-impact-analysis]
+- task: "请勿联网，查看 GitHub 仓库"
+  expect: []
+- task: "仅使用本机缓存，禁止一切网络请求，$agent-reach"
+  expect: []
+- task: "不要调用 $agent-reach，给本地订单服务补单元测试"
+  expect: [automated-testing]
+- task: "不要用 $java-engineering，请用 $rust-engineering 实现工具"
+  expect: [rust-engineering]
+- task: "禁止使用 $automated-testing，先做接口设计"
+  expect: [backend-architecture]
+- task: "参考 Java 工程，在空目录用 Kotlin 重写同款应用"
+  expect: [project-creation, reference-project-development, kotlin-engineering]
+- task: "参考现有 Java 项目，在新目录用 Rust 重写后端，Vue3 和 TypeScript 重写前端"
+  expect: [project-creation, modern-web-guidance, reference-project-development, rust-engineering, javascript-typescript, vue-engineering]
+- task: "原地用 Rust 重写解析器"
+  expect: [rust-engineering]
+- task: "前端只改文案，后端补单元测试"
+  expect: [automated-testing]
+- task: "只改文案。\n另外 $automated-testing 给订单服务补单元测试。"
+  expect: [automated-testing]
+- task: "只读查看这个 Python 项目，不要修改代码，只给改造方案"
+  expect: [project-intelligence, project-planning]
+- task: "只改文案，前端弹窗标题改成登录"
+  expect: []

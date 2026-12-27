@@ -70,6 +70,21 @@ class Continuity(unittest.TestCase):
         out = subprocess.check_output([*cmd, "--previous", previous], timeout=10)
         self.assertEqual(json.loads(out), {"changes": [], "conflicts": None})
 
+    def test_saved_record_does_not_mask_siblings(self):
+        self.git("init", "-b", "main")
+        self.git("add", "main.py")
+        cmd = [sys.executable, "-I", "-B", "-X", "utf8", CLI, self.root, "main.py"]
+        previous = self.root / "progress" / "交接.json"
+        previous.parent.mkdir()
+        for _ in range(2):
+            previous.write_bytes(subprocess.check_output(cmd, timeout=10))
+            output = subprocess.check_output([*cmd, "--previous", previous], timeout=10)
+            self.assertEqual(json.loads(output)["changes"], [])
+        (previous.parent / "extra.txt").write_text("new")
+        p = subprocess.run([*cmd, "--previous", previous], capture_output=True, timeout=10)
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(json.loads(p.stdout)["changes"], ["status"])
+
     def test_cli_readonly(self):
         cmd = [sys.executable, "-I", "-B", CLI, self.root, "main.py"]
         previous = self.root / "base.json"

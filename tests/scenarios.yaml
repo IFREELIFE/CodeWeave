@@ -1,6 +1,6 @@
 agent-reach:
   include: [核对公开 GitHub Issue, 查看 V2EX 讨论]
-  exclude: [读取私有 GitHub 仓库, 本地 GitHub Actions 流水线配置]
+  exclude: [读取私有 GitHub 仓库, 本地 GitHub Actions 流水线配置, 请勿联网查 GitHub]
 automated-testing:
   include: [补单元测试, 制定测试策略]
   exclude: [只运行现有测试, 测试网速]
@@ -20,7 +20,7 @@ open-code-review-delegate:
   include: [评审 Git 提交, 审查代码差异]
   exclude: [评审界面配色, 规划开发任务]
 project-creation:
-  include: [创建独立工程, 新建一个可运行的命令行工具]
+  include: [创建独立工程, 新建一个可运行的命令行工具, 参考旧工程在新目录重写同款系统]
   exclude: [只读分析项目结构, 创建项目只要计划]
 project-intelligence:
   include: [接手混合仓库, 分析项目结构]

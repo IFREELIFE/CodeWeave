@@ -60,8 +60,9 @@ def contains(text, words):
 # A limit covers all clauses, including an explicitly named network skill.
 LOCAL_ONLY = re.compile(
     r"保密|机密|非公开|内部资料|内部仓库|私有|私人|内网|离线|断网|需登录|do not browse|without internet|"
-    r"(?:不(?:得|许|要|准|能|可|需要|允许|用)?|严禁|禁止|别|无需|避免)\s*"
-    r"(?:使用|访问|连接|请求|调用|进行|向)?(?:任何|外部的?)?(?:网络|外网|公网|互联网|联网|外联|上网|在线检索|在线搜索)|"
+    r"(?:不(?:得|许|要|准|能|可|需要|允许|用)?|严禁|禁止|勿|别|无需|避免)\s*"
+    r"(?:使用|访问|连接|请求|调用|进行|向)?(?:任何|一切|所有|外部的?)?(?:网络|外网|公网|互联网|联网|连网|外联|上网|在线检索|在线搜索)|"
+    r"(?:只|仅)(?:允许|使用|用|查|读|看|限)?本机(?:缓存|文件|资料)|"
     r"(?:只|仅)(?:允许|使用|用|看|查看|检查|分析|审查|访问|读取|读查询|查询|限|在)?本地|"
     r"(?<![a-z])(?:private|confidential|internal[ -]only|non[ -]public|do not (?:access|use) (?:the )?(?:internet|network)|"
     r"no (?:internet|network|web)|offline|local[ -]only)(?![a-z])")
@@ -132,7 +133,7 @@ def project_intents(text):
     identify = request
     if re.search(r"(?:接手|接管|梳理|摸清|熟悉|了解)[^,。;!?]{0,14}(?:项目|仓库|工程|代码库|技术栈|模块结构)"
                  r"|(?:识别|分析|查看|检查)[^,。;!?]{0,14}(?:技术栈|工程结构|项目结构|模块依赖|调用链)"
-                 r"|只读(?:分析|检查|了解)[^,。;!?]{0,12}(?<!原)(?<!参考)(?<!源)(?:项目|仓库|工程|代码库)"
+                 r"|只读(?:分析|检查|查看|了解)[^,。;!?]{0,12}(?<!原)(?<!参考)(?<!源)(?:项目|仓库|工程|代码库)"
                  r"|(?:分析|评估|梳理|查找)[^,。;!?]{0,18}调用方", request):
         identify += " 接手工程"
 
@@ -141,14 +142,15 @@ def project_intents(text):
     create = re.sub(product + r"的?(?=单元测试|测试用例|文档|说明|配置文件|目录结构|开发计划|实施计划|建议|readme)",
                     " ", request)
     create = create.replace("设计系统", "设计规范")
-    if re.search(r"(?:新建|创建|搭建|初始化|从零开发|从头开发)[^,。;!?]{0,28}" + product +
+    if re.search(r"(?:空目录|新目录|独立目录)[^,。;!?]{0,24}重写|重写(?:一个)?(?:同款|同类|类似)" + product +
+                 r"|(?:新建|创建|搭建|初始化|从零开发|从头开发)[^,。;!?]{0,28}" + product +
                  r"|(?:做|写|开发|实现)一(?:个|套|款)[^,。;!?]{0,16}(?:项目|应用|系统|网站|工具|客户端)"
                  r"|(?:实现|开发|做|写)[^,。;!?]{0,12}(?:同类|类似|相似)(?:的)?(?:项目|工程|系统|服务|工具|应用|程序)"
                  r"|\b(?:create|scaffold|bootstrap|build) (?:a |an |new ){1,2}[^,.;!?]{0,24}\b(?:project|app|cli|service)\b", create):
         create += " 创建独立工程"
     planning = request
     scope = re.sub(r"(?:下(?:一|个)?(?:阶段|步|版本)|后续)[^,。;!?]*", "", text)
-    plan_only = re.search(r"(?:只|仅)(?:需要?|要|给出?|做|提供)?(?:开发|实施|项目)?(?:计划|规划|方案)|\bplan only\b", scope)
+    plan_only = re.search(r"(?:只|仅)(?:需要?|要|给出?|做|提供)?(?:开发|改造|实施|项目)?(?:计划|规划|方案)|\bplan only\b", scope)
     if plan_only and re.search(r"项目|工程|应用|开发|系统|程序|服务|工具|\b(?:project|app|cli|service)\b", text):
         planning += " 项目规划"
     if re.search(r"继续项目开发|持续开发|(?:继续|接着|接续)(?:做|完成)(?:上次|昨天|之前|未完成)"
@@ -185,14 +187,15 @@ def specialist_inputs(text, rows, projects, names, stack):
         inputs["multi-repo-delivery"] = practice + " 依赖图"
     creation = next((r for r in rows if r["primary"] == "project-creation"), None)
     creating = creation and all(contains(projects["project-creation"], g) for g in creation["match"])
-    if creating and re.search(r"(?:参考|参照|仿照|只读的?).{0,22}(?:工程|项目|样例|示例|仓库|系统|应用)", practice):
+    if (creating or "重写" in practice) and re.search(
+            r"(?:参考|参照|仿照|只读的?).{0,22}(?:工程|项目|样例|示例|仓库|系统|应用)", practice):
         inputs["reference-project-development"] = practice + " 参考开发"
 
     # Do not turn the language used by a reference into the target stack.
     code = re.sub(r"(?:参考|参照|仿照|(?:从|基于)只读的?)(?:(?!新建|创建|搭建|开发|实现|使用|改用)[^,。;!?]){0,18}?"
                   r"(?:项目|仓库|样例|示例|工程|应用|系统)",
                   " ", practice)
-    if creating:
+    if creating or "重写" in code:
         code += " 实现"
     if (stack and (creating or not re.search(r"只读|仅分析|只分析|不写代码|计划|规划|方案|read[ -]only|plan only", text))
             and re.search(r"实现|开发|编写|修复|排查|重构|优化|联调|编译|构建|debug|implement", code)):
@@ -213,17 +216,25 @@ def suggest(task, root=ROOT, *, offline=False, stack=()):
     return select(task, workflows(root, config=names), names, offline=offline, stack=stack)
 
 
+DENIED = re.compile(r"(?:请勿|勿|禁止|不要|不用|无需|不必|别|不允许|不得|不|do not|don't|never)\s*"
+                    r"(?:(?:再|直接|自动)?(?:使用|启用|用|调用|选择|运行|加载|推荐|use|call)\s*)?"
+                    r"(\$[a-z0-9-]+(?:\s*(?:、|和|或|以及|and|or)\s*\$[a-z0-9-]+)*)")
+
+
 def select(task, rows, names, *, offline=False, stack=()):
     """Select from a single validated configuration, also used for batch evaluation."""
     # Preserve line breaks as clause separators before folding whitespace.
     task = normalize(";".join(task.splitlines()))
     offline = offline or bool(LOCAL_ONLY.search(task))
     # Keep global access limits, but don't apply a copy-only instruction to independent work.
-    if contains(task, ["只改文案", "仅改文案"]) and "$" not in task:
-        clauses = re.split(r"[;。!?]|,?(?=另外|另行)", task)
+    denied = {n for group in DENIED.findall(task) for n in re.findall(r"\$([a-z0-9-]+)", group)}
+    task = DENIED.sub(" ", task)
+    if contains(task, ["只改文案", "仅改文案"]):
+        clauses = re.split(r"[;。!?]|,?(?=另外|另行)|,(?=(?:前端|后端|客户端|服务端)?"
+                           r"(?:请|再|也)?(?:补|写|修复|排查|实现|设计|重构|开发|新增|\$))", task)
         task = ";".join(c for c in clauses if not contains(c, ["只改文案", "仅改文案"]))
     projects = project_intents(task)
-    eligible = [r for r in rows if not contains(task, r.get("exclude", []))
+    eligible = [r for r in rows if r["primary"] not in denied and not contains(task, r.get("exclude", []))
                 and (r["primary"] != "project-creation" or projects["project-creation"])
                 and not (offline and names[r["primary"]].get("network") == "public")]
     explicit = dict.fromkeys(n for n in re.findall(r"\$([a-z0-9-]+)", task) if n in names)
