@@ -142,7 +142,8 @@ def design_check():
                                     "--json", cwd=tmp))
         design = result["design_system"]
         if (design["category"] != "Analytics Dashboard" or design["color_mode"] != "dark"
-                or design["source_derivations"]["pattern"] != "app_shell"
+                or design["page_type"] != "dashboard" or "Trend charts" not in design["pattern"]["sections"]
+                or design["theme_policy"]["default"] != "dark"
                 or result["persistence"] is not None or any(Path(tmp).iterdir())):
             raise ValueError("UI 离线设计结果或写入行为异常")
     return design["typography"]["body"]

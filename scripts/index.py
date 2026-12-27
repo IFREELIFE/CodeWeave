@@ -36,7 +36,7 @@ def catalog(root):
         from route import describe, workflows
         from usage import enabled, OUTCOMES
         lines += ["", "## 选择与协作", "",
-                  "先核对用户点名、限制和项目规则。按任务选主技能，阅读相应入口。只在满足条件时加入协作技能，同一环节只执行一次。可用项目或插件能力按需补充。流程未命中时按上方描述判断。", ""]
+                  "先由 Codex 读完整请求，确认权限、交付对象与排除项，逐项选择主技能，再读入口。只在需要时加入协作技能，同一环节只执行一次。候选脚本仅用于交叉检查。离线或私有任务禁止公开检索，含点名技能，检查时使用 --offline。按原始需求验收实际结果。", ""]
         lines.extend("- " + describe(row) for row in workflows(root))
         lines += ["", "交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。"]
         if enabled(root):

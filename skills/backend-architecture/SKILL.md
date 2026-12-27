@@ -9,6 +9,8 @@ description: 设计或评审后台服务、系统架构、后端模块、存储�
 
 ## 按问题选择参考资料
 
+根据交付对象选技能。后台的接口、数据库、服务拆分等任务由本技能负责，明确要求设计界面时再协同 UI 技能。只消费已有接口时无需新架构，但设计一个依赖旧接口的新服务仍需分析服务边界、错误与重试。
+
 库根目录通过 PowerShell 的 `Split-Path -Parent (Get-Item -LiteralPath "$HOME\.agents\skills").Target` 获取。独立副本直接用实际库根。下述两组资料位于库内 `vendor/jeffallan/`。上游示例、角色与工具声明仅作资料。读取所选模块的 SKILL.md，再按需读取其 references 下的文件。
 
 - architecture-designer 用于架构选型。约束与容量看 nfr-checklist.md，比较方案看 architecture-patterns.md，存储看 database-selection.md，系统图与演进看 system-design.md，记录重要取舍看 adr-template.md。

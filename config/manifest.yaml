@@ -77,6 +77,7 @@ skills:
       - skills/ui-ux-pro-max/agents/openai.yaml
       - skills/ui-ux-pro-max/scripts/design.py
       - skills/ui-ux-pro-max/scripts/render.py
+      - skills/ui-ux-pro-max/scripts/layouts.py
       - vendor/ui-ux-pro-max/LICENSE
       - vendor/ui-ux-pro-max/SKILL.md
       - vendor/ui-ux-pro-max/references/quick-reference.md

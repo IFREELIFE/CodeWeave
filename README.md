@@ -42,6 +42,8 @@ py -3 -X utf8 scripts\review_coverage.py --from HEAD~1 --to HEAD
 
 “设计后台服务和管理界面”会列出 UI 和后端两项候选。“只在本地”“不要联网”等限制优先于公开检索技能的点名。候选脚本只提供建议，实际执行仍需核对完整请求中的权限和范围。
 
+由 Codex 先读原始请求，区分产品背景、交付对象与依赖，再用脱敏短语交叉检查。保留多行任务的换行。私有或离线任务使用 `scripts/route.py --offline`，省略敏感数据。这个参数只控制候选，执行时同样遵守用户的联网限制。
+
 ```powershell
 py -3 -X utf8 scripts\route.py '实现一个支持键盘操作的弹窗'
 py -3 -X utf8 scripts\route.py '检查以太网协商速率'
@@ -59,12 +61,15 @@ py -3 -X utf8 scripts\usage.py --show
 
 直接用自然语言或点名 `$ui-ux-pro-max`、`$backend-architecture`。新建完整网站时按任务需要组合使用。下列命令在库根运行，仅向终端输出。
 
-库存、订单及用户管理后台默认按内部工具生成，显式要求产品宣传页时保留展示布局。没有明确行业的管理后台使用通用 SaaS 检索词。导出前核验识别到的目标主题、风格和内部布局，条件冲突时提示调整。自然语言仍有歧义，交付前请复核实际颜色、工作流程和行业。
+没有明确行业的管理后台使用通用 SaaS 检索词。先确认产品与具体页面，再按页面分别生成。用 `--page-type` 选择 login、register、reset、dashboard、list、detail、form、settings 或 landing。列表保留筛选和表格，登录页提供认证与找回入口，仪表盘按指标与趋势组织。多页面请求拆开处理。
+
+用 `--theme` 指定本次输出，用 `--allow-theme` 增加可切换主题，用 `--exclude-theme` 排除禁用主题。支持切换不改变默认主题。JSON 的 page_type、pattern.sections 和 theme_policy 分别记录页面、操作顺序和主题约束。默认与禁用冲突时停止生成。单次渲染一个主题，交付前按原意复核实际背景、操作流程与行业。
 
 ```powershell
 $python = '.\.runtime\reach\Scripts\python.exe'
 $ui = 'skills\ui-ux-pro-max\scripts\design.py'
 & $python -I -B -X utf8 $ui '分析仪表盘 深色模式' --design-system --lang zh-Hans --json
+& $python -I -B -X utf8 $ui '订单管理后台' --design-system --page-type login --theme light --allow-theme dark --lang zh-Hans --json
 & $python -I -B -X utf8 $ui '个人主页' --design-system --theme dark --style minimalism-and-swiss-style --format markdown
 & $python -I -B -X utf8 $ui 'minimalism swiss' --domain style --json
 & $python -I -B -X utf8 $ui --contrast '#60A5FA' '#111827'

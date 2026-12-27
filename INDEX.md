@@ -13,12 +13,12 @@
 
 ## 选择与协作
 
-先核对用户点名、限制和项目规则。按任务选主技能，阅读相应入口。只在满足条件时加入协作技能，同一环节只执行一次。可用项目或插件能力按需补充。流程未命中时按上方描述判断。
+先由 Codex 读完整请求，确认权限、交付对象与排除项，逐项选择主技能，再读入口。只在需要时加入协作技能，同一环节只执行一次。候选脚本仅用于交叉检查。离线或私有任务禁止公开检索，含点名技能，检查时使用 --offline。按原始需求验收实际结果。
 
 - 个人库维护 → manage-personal-skills。查重、最小修改、刷新索引、体检与回归，仅保存本次库改动。 配合 open-code-review-delegate（改动脚本时审查差异，并补读 Markdown）。
 - 代码审查 → open-code-review-delegate。确认本地 Git 范围，核对测试并报告覆盖。仅审查时不改代码。 配合 modern-web-guidance（涉及浏览器交互时核对对应指南）。 配合 backend-architecture（涉及服务边界、数据一致性或接口契约变更时复核设计）。
-- UI 视觉设计 → ui-ux-pro-max。先区分内部操作界面与对外宣传页，核对主题、风格、行业与实际生成的布局，再用真实内容验收。 配合 modern-web-guidance（落地网页交互、响应式和无障碍时核对）。 配合 backend-architecture（全栈任务需要设计数据和接口时协同）。
-- 后端架构与 API → backend-architecture。后台服务、系统架构和 REST API 设计优先处理后端。分析边界、存储、事务、接口及回滚。只要求设计时不执行变更。 配合 open-code-review-delegate（有本地实现差异且需要审查时按范围复核）。
+- UI 视觉设计 → ui-ux-pro-max。确认用户要操作的具体页面，区分默认、可切换和禁用主题，明确传入页面类型和主题，再核对实际布局与配色。 配合 modern-web-guidance（落地网页交互、响应式和无障碍时核对）。 配合 backend-architecture（全栈任务需要设计数据和接口时协同）。
+- 后端架构与 API → backend-architecture。根据交付对象判断架构与接口任务。提到管理后台不代表要画页面，调用已有接口也可能同时需要新架构。只要求设计时不执行变更。 配合 open-code-review-delegate（有本地实现差异且需要审查时按范围复核）。
 - 前端开发 → modern-web-guidance。查本地指南，按项目规范实现，验证交互和兼容性。 配合 ui-ux-pro-max（需要新视觉方案或调整设计系统时先确定视觉规范）。 配合 open-code-review-delegate（完整功能、重构或高风险改动交付前复核）。
 - 公开仓库与讨论 → agent-reach。用户限制联网或涉及私有资料时跳过公开检索，即使点名也遵守限制。其余情况按需使用，核对来源和分页。 配合 manage-personal-skills（明确要求接入个人库时先查重和评估权限）。 配合 open-code-review-delegate（需要审查且有本地差异时使用）。
 - 按计划上课 → study-by-date。根据已有计划和指定日期选课，独立练习后按原题号反馈。

@@ -15,14 +15,41 @@ ADMIN = re.compile(r"管理后台|后台管理|管理系统|管理界面|后台�
                    r"(?:订单|库存|用户|权限|运营|财务|数据|业务|电商)后台(?!服务|进程|任务|作业)|"
                    r"后台(?=$|[\s，。,.、;；]|的?(?:首页|主页|面板|设计|改版|主题|深色|浅色|暗色|配色|布局|系统))|"
                    r"\badmin (?:dashboard|panel|console|portal)\b", re.I)
-PAGE = r"(?:落地页|宣传页|营销页|推广页|产品官网|\blanding(?: page)?\b)"
+# Explicit screens outrank the product context (e.g. a login page for an admin app).
+PAGE_RULES = {
+    "landing": r"(?:营销|产品)?(?:落地页|宣传页|营销页|推广页|介绍页|产品官网)|\blanding(?: page)?\b",
+    "reset": r"密码重置|重置密码|忘记密码|找回密码|\b(?:password reset|reset password|forgot password)\b",
+    "register": r"注册(?:页|界面|表单|流程)|\b(?:sign[ -]?up|registration|register)\b",
+    "login": r"登[录陆](?:页|界面|表单|流程|框)|\b(?:sign[ -]?in|login)\b",
+    "settings": r"设置页|设置界面|系统设置|偏好设置|配置页|\bsettings\b",
+    "form": r"表单|编辑页|新建页|新增页|创建页|\b(?:form|(?:edit|create) (?:page|record|screen))\b",
+    "detail": r"详情(?:页|界面)?|明细页|\bdetails?\b",
+    "list": r"列表页?|数据表格|清单页|\b(?:list|table)\b",
+    "dashboard": r"仪表盘|数据看板|数据概览|\bdashboard\b",
+}
+NOT_PAGE = re.compile(r"(?:不要|不需要|不允许|不做|避免|不是|无需|拒绝|禁止|别|不含|排除|"
+                      r"\b(?:no|not|without|avoid))\s*(?:做成|使用|采用|设计|生成|包含|做|a |the )?\s*$", re.I)
 
 
-def normalize(query):
+def page_request(query, override):
+    selected = None
+    for page, pattern in PAGE_RULES.items():
+        def evaluate(match):
+            nonlocal selected
+            if NOT_PAGE.search(match.string[:match.start()]):
+                return " "
+            selected = selected or page
+            return match[0]
+        query = re.sub(pattern, evaluate, query, flags=re.I)
+    return query, override or selected
+
+
+def normalize(query, page_type=None):
     """Keep workflow intent separate from product keywords used by the search index."""
+    query, page = page_request(query, page_type)
     admin = bool(ADMIN.search(query))
-    query = re.sub(rf"(?:不要|避免|不是|无需|不做|拒绝)(?:做成|使用|采用)?\s*{PAGE}", " ", query, flags=re.I)
-    landing = bool(re.search(PAGE, query, re.I))
+    if not page and admin:
+        page = "list"
     dashboard = bool(re.search(r"分析仪表盘|数据看板|analytics dashboard", query, re.I))
     query = re.sub(r"(?i)\banalytics dashboard\b", "analytics dashboard kpi metric", query)
     if "个人主页" in query:
@@ -40,11 +67,11 @@ def normalize(query):
     if admin:
         # The upstream aliases for these expressions include IoT search terms.
         query = ADMIN.sub(" ", query)
-    if landing:
+    if page == "landing":
         query += " landing page"
-    elif admin or dashboard:
+    elif page or admin or dashboard:
         query += " internal tool"
-    return query, (admin or dashboard) and not landing
+    return query, page
 
 
 def main():
@@ -65,6 +92,9 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--design-system", action="store_true")
     parser.add_argument("--theme", choices=["dark", "light"], help="Target mode for --design-system")
+    parser.add_argument("--page-type", choices=tuple(PAGE_RULES), help="Target screen for --design-system")
+    parser.add_argument("--allow-theme", choices=["light", "dark"], action="append", help="Additional switchable theme")
+    parser.add_argument("--exclude-theme", choices=["light", "dark"], action="append", help="Forbidden theme")
     parser.add_argument("--style", help="Style ID or exact name for --design-system")
     mode.add_argument("--domain", "-d")
     mode.add_argument("--stack", "-s")
@@ -85,11 +115,12 @@ def main():
         parser.error("请提供简短的产品或界面描述")
     original = query
     if args["design_system"] or args["domain"] == "product":
-        query, internal = normalize(query)
+        query, page = normalize(query, args["page_type"])
     if args["design_system"] and not args["lang"] and "简体中文" in query:
         args["lang"] = "zh-Hans"
-    if not args["design_system"] and (args["style"] is not None or args["theme"] is not None):
-        parser.error("--style and --theme require --design-system")
+    design_options = ("style", "theme", "page_type", "allow_theme", "exclude_theme")
+    if not args["design_system"] and any(args[k] is not None for k in design_options):
+        parser.error("页面、主题与风格参数仅适用于 --design-system")
     policies(ROOT)
     vendor_check(ROOT)
     if args["design_system"]:
@@ -97,7 +128,7 @@ def main():
             parser.error("--rtl requires a style or product search")
         if args["full"] or args["max_results"]:
             print("忽略仅用于检索的 --full 或 --max-results", file=sys.stderr)
-        payload = json.dumps(dict(args, query=query, original=original, internal=internal)).encode("utf8")
+        payload = json.dumps(dict(args, query=query, original=original, page_type=page)).encode("utf8")
         renderer = Path(__file__).resolve().with_name("render.py")
         return subprocess.run([sys.executable, "-I", "-B", "-S", "-X", "utf8", renderer],
                               input=payload, timeout=30).returncode
