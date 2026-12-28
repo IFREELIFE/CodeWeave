@@ -29,7 +29,7 @@ python -I -B -X utf8 tests/v6/check_upgrade.py $checkout
 
 | 项目 | 本机演练内容 | 尚未覆盖 |
 |---|---|---|
-| Spring Boot + Vue | JDK 21 目标、本地依赖编译、HTTP 接口及页面资源、负数与刚好耗尽 | 本模板的 Maven 全新下载、真实浏览器操作 |
+| Spring Boot + Vue | JDK 21 目标、HTTP 接口、负数与刚好耗尽，Chrome 与 Edge 的冲突、重试和刷新 | 多账户、持久存储 |
 | FastAPI + SQLite | 真实 HTTP 请求、并发重放、冲突、重启读取、零值输入 | 多主机部署 |
 | egui | Rust 测试、零数量边界与原生窗口单独验证 | 发行版签名与安装 |
 | Tauri + Vue | 通过共享源码运行 WebView、表单和 Rust IPC | 打包分发 |
@@ -37,12 +37,12 @@ python -I -B -X utf8 tests/v6/check_upgrade.py $checkout
 | Axum | 编译、输入边界，另设独立 PostgreSQL 集成用例 | 连接池与故障转移 |
 | 多语言 | Java、Kotlin、Rust、Python、JS 的结果由 TypeScript 消费，Vue 状态验证 | 真实生产流量 |
 
-演练沿用本机已缓存的工具与包。需要 JAVA_HOME、KOTLIN_HOME、pnpm、Rust 及对应 Python 环境。Spring 使用 tests/labs/spring_check.py 列出的本地 JAR。另复跑原有三条集成流程，覆盖订单、后台任务和断线同步。这些是自建小项目，未验证长期客户项目或新的独立模型会话。
+演练沿用本机已缓存的工具与包。需要 JAVA_HOME、KOTLIN_HOME、pnpm、Rust 及对应 Python 环境。Spring 使用 tests/labs/spring_check.py 列出的本地 JAR。另用 Playwright 运行 `python tests/v6/spring_browser.py`，核对 360 像素的 Chrome 和 1200 像素的 Edge。原有三条集成流程也已复跑，覆盖订单、后台任务和断线同步。这些是自建小项目，未验证长期客户项目或新的独立模型会话。
 
 ## 验证深度
 
 - [七栈](tests/stacks/README.md)正常副本共 21 项检查。单点错误副本在各自首条检查均未暴露异常，后续断言检出 14/14。这个对照只比较同一批样例的浅层和深入检查。
 - [桌面](tests/gui/README.md)覆盖范围从原生 egui 一种扩展到四种。egui 测试从 4 个增加到 6 个，覆盖 12 组文本裁切检查。Tauri 用真实隐藏窗口，iced 测消息与视图构造，Slint 测组件回调。
-- [服务](tests/services/README.md)中 SQLite 四个进程退出点未导致重复记账。MySQL 8.0.46 争抢只有一方成功，接管后旧确认成功数为 0，回执 1 条。Linux CI 另跑 PostgreSQL、Redis、Axum 集成和 Android 调试构建，渲染 Kubernetes Job。具体结果以[对应提交的工作流](https://github.com/IFREELIFE/CodeWeave/actions/workflows/verify.yml)为准。未部署集群。
+- [服务](tests/services/README.md)中 SQLite 四个进程退出点未导致重复记账。MySQL 8.0.46 争抢只有一方成功，接管后旧确认成功数为 0，回执 1 条。[首轮 GitHub 验证](https://github.com/IFREELIFE/CodeWeave/actions/runs/52400389939)通过 Windows 回归、PostgreSQL、Redis、Axum 集成和 Android 调试构建，成功渲染 Kubernetes Job。后续增加 Maven 独立构建，结果见[发布工作流](https://github.com/IFREELIFE/CodeWeave/actions/workflows/verify.yml)。未部署集群。
 - 输入“用 Java、Vue、TypeScript 创建库存管理系统”，`scripts/route.py --context-chars 2500` 把 3599 字符的四个入口分批，首轮 2481 字符，余下 1118 字符保留待查。这是阅读安排，未测算实际 Token、成本或速度变化。
 - 本机核对[历史对照](tests/comparison/README.md)的冻结和交卷摘要，旧协议复现原成绩。新判分器复评同一批 24 份答卷，72 项仍通过。未发布原始答卷。没有新的随机分组实验，无法据此推算模型的项目成功率提升。

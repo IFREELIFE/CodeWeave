@@ -73,6 +73,7 @@ skills:
       - tests/v6/route.json
       - tests/v6/lifecycle.py
       - tests/v6/measure.py
+      - tests/v6/spring_browser.py
       - tests/v6/check_upgrade.py
       - tests/comparison/README.md
       - tests/comparison/pack.json

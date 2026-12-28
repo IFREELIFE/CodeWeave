@@ -10,6 +10,11 @@ public class Check {
         try (var app = SpringApplication.run(StockDesk.class, "--server.address=127.0.0.1", "--server.port=0");
              var http = HttpClient.newHttpClient()) {
             int port = ((ServletWebServerApplicationContext) app).getWebServer().getPort();
+            if (args.length == 1 && args[0].equals("--browser")) {
+                System.out.println("PORT " + port);
+                System.in.read();
+                return;
+            }
             String[] paths = {"/index.html", "/app.mjs", "/vue.runtime.esm-browser.prod.js", "/stock",
                               "/take?qty=0", "/take?qty=9", "/take?qty=8", "/stock"};
             int[] codes = {200, 200, 200, 200, 400, 409, 200, 200};

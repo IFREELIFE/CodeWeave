@@ -79,6 +79,27 @@ jobs:
           export TEST_POSTGRES="host=$socket user=postgres dbname=postgres"
           cargo test --locked -- --include-ignored
 
+  spring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the generated Maven project and serve its Vue assets
+        run: |
+          python3 skills/project-creation/scripts/scaffold.py spring-vue "$RUNNER_TEMP/stockdesk"
+          cd "$RUNNER_TEMP/stockdesk"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          npm install --prefix "$RUNNER_TEMP/web" --ignore-scripts --no-audit --no-fund pnpm@11.25.0
+          "$RUNNER_TEMP/web/node_modules/.bin/pnpm" install --frozen-lockfile --ignore-scripts
+          python3 check.py
+
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 20
