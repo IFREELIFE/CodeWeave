@@ -1,4 +1,6 @@
-# 我的 Codex 技能库
+# CodeWeave
+
+CodeWeave（经纬）是一套面向 Codex 的 AI 软件工程增强技能库，覆盖项目创建、需求分析、架构设计、编码实现、自动化测试、代码审查、故障诊断、项目交付及跨会话持续开发。重点支持 Java、Rust、Python、JavaScript、TypeScript、Vue 和 Kotlin，融合 UI/UX 设计、Rust GUI、数据库、分布式系统与 DevOps 等专业能力，通过模块化管理、多技能协作与自动化验证，提升 AI 的工程实践能力、开发效率和交付质量。
 
 当前为 **v5.0.1**。34 个个人技能各有独立入口和一条主流程。完整清单见[个人技能索引](INDEX.md)。本次修复和兼容性变化见[更新记录](CHANGELOG.md)。历史评审见 [v5.0](REVIEW-v5.md)、[v4.0](REVIEW-v4.md)、[v3.5](REVIEW-v3.5.md) 和 [v3.0](REVIEW-v3.md)。
 
@@ -181,6 +183,8 @@ git status --short
 
 ## 本机接入
 
+首次在新电脑上使用时，先克隆仓库并准备带 PyYAML 的 Python 3.11+。在仓库根目录运行 `py -3 -X utf8 scripts\restore.py` 可预览缺失组件的恢复计划。Git 不包含 `.runtime/`、本机目录联接或 Codex 用户配置。请按[工具与依赖说明](vendor/TOOLS.md)核对所需环境。以下路径以原 Windows 环境为例。
+
 - 文件保存在 `D:\MySkills\skills`。Windows 目录联接 `%USERPROFILE%\.agents\skills` 指向这里。两处看到的是同一批文件，删除一处的技能也会影响另一处。
 - 跨项目使用规则在 `%USERPROFILE%\.codex\AGENTS.md`。用户配置在 `%USERPROFILE%\.codex\config.toml`。这两个文件不在本库的 Git 历史里。
 - 如果找不到技能，检查目录联接、索引和入口文件。可在库外目录用 PowerShell 运行下列命令，检查新会话是否加载个人技能和全局规则。浏览器云端或其他电脑需要单独接入本库。
@@ -191,3 +195,7 @@ $context = codex debug prompt-input | Out-String
 $context.Contains('manage-personal-skills:')
 $context.Contains('每项任务先查个人技能库')
 ```
+
+## 许可
+
+CodeWeave 的原创内容采用 [MIT 许可证](LICENSE)。[vendor/](vendor/) 下的第三方内容保留各自的许可证和版权声明。
