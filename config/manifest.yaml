@@ -202,6 +202,7 @@ skills:
     resources:
       - skills/rust-engineering/agents/openai.yaml
       - skills/rust-engineering/references/framework.md
+      - skills/rust-engineering/references/gui.md
   python-engineering:
     category: development
     origin: personal

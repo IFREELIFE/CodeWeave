@@ -28,7 +28,7 @@
 - [project-planning](skills/project-planning/SKILL.md) — 制定软件项目开发计划，按功能拆解任务、依赖和分阶段验收，记录基础交接或恢复上次项目进度后继续开发。适合长期或跨模块项目。单文件小修、通用问答、课程进度和单项测试策略无需触发。
 - [python-engineering](skills/python-engineering/SKILL.md) — 实现 Python 包、CLI、异步服务和 FastAPI 接口，处理类型约束、隔离环境、事件循环与性能。单纯运行已有命令不触发。
 - [reference-project-development](skills/reference-project-development/SKILL.md) — 从参考源码、文档、截图或演示提取行为，对比功能差异，独立跨栈实现同类产品并核对结果。只读对比不生成工程，原地修复沿用现有项目。
-- [rust-engineering](skills/rust-engineering/SKILL.md) — 实现 Rust 库、CLI 和异步服务，解决借用与生命周期、Tokio 取消安全、工作区 feature 和性能问题。
+- [rust-engineering](skills/rust-engineering/SKILL.md) — 实现 Rust 库、CLI、异步服务和桌面 GUI（egui/eframe、iced、Slint、Tauri），解决借用与生命周期、Tokio 取消安全、工作区 feature 和性能问题。
 - [secure-development](skills/secure-development/SKILL.md) — 防御性设计身份认证、访问控制、租户隔离、敏感数据处理、依赖和配置权限。用于应用安全加固与负向回归。
 - [service-observability](skills/service-observability/SKILL.md) — 设计和排查结构化日志、指标、分布式追踪、告警及 SLO，核对日志隐私和告警可执行性。普通图表设计交给 UI 技能。
 - [study-by-date](skills/study-by-date/SKILL.md) — 已有按日期安排的学习计划，用户报出日期想上当天的课，约定按日期上课或结合新试题调整进度时使用。普通日期问答、考试时间通知、日程提醒不触发。

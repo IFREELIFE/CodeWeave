@@ -143,11 +143,12 @@
     database-engineering: 核对数据库约束、锁和执行计划。
     automated-testing: 验证真实事务和错误回滚。
 - title: Rust 与 Cargo 开发
-  match: [[rust, cargo, tokio, axum, clippy, rustc, 借用检查器], [实现, 开发, 构建, 编译, 排查, 重构, 优化, 修复, 生命周期, 借用, 所有权, 异步, 并发, 取消, 性能, 依赖, 特性, implement, build, debug]]
+  match: [[rust, cargo, tokio, axum, clippy, rustc, 借用检查器, egui, eframe, slint, tauri, iced.rs], [实现, 开发, 桌面应用, 桌面程序, 窗口, 图形界面, gui, 打包, 构建, 编译, 排查, 重构, 优化, 修复, 生命周期, 借用, 所有权, 异步, 并发, 取消, 性能, 依赖, 特性, implement, build, debug]]
   exclude: [只改文案, 仅改文案]
   primary: rust-engineering
   steps: 核实 Cargo 成员、特性和所有权边界，验证失败、取消与资源释放。
   follow:
+    ui-ux-pro-max: 桌面 GUI 需要视觉设计时核对布局、键盘和反馈。
     systematic-debugging: 复现挂起、吞吐或内存回归。
     automated-testing: 覆盖错误分支和并发交错。
 - title: Python 应用与服务

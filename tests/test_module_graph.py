@@ -62,3 +62,7 @@ class ModuleGraph(unittest.TestCase):
                    'val url="https://service" /* project(":a") */')
         info = scan(self.root)["dependencies"]
         self.assertEqual(plan(info["graph"], ["b"])["batches"], [["b"], ["a"]])
+
+    def test_gui_alias(self):
+        self.write("Cargo.toml", '[package]\nname="demo"\n[dependencies]\nui={package="eframe",version="0.32"}')
+        self.assertEqual(scan(self.root)["modules"][0]["frameworks"], {"eframe": "Cargo.toml"})

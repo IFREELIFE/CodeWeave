@@ -53,8 +53,8 @@ java-engineering:
   include: [实现 Spring Boot 事务服务, 排查 JVM 线程池阻塞, 构建 Maven 多模块工程]
   exclude: [Java 和 Rust 怎么选, 只读识别 Java 项目结构]
 rust-engineering:
-  include: [排查 Rust 借用冲突, 优化 Tokio 异步任务, 构建 Cargo 工作区]
-  exclude: [Rust 和 Java 怎么选, 只读识别 Rust 模块]
+  include: [排查 Rust 借用冲突, 优化 Tokio 异步任务, 构建 Cargo 工作区, Rust GUI 开发, 修复 egui 窗口, iced 桌面应用, Slint 界面开发, Tauri 打包]
+  exclude: [Rust 和 Java 怎么选, 只读识别 Rust 模块, Python GUI 开发, iced coffee]
 python-engineering:
   include: [实现 FastAPI 接口, 排查 Python 异步请求, Python 包打包]
   exclude: [运行 Python 脚本, Java 和 Python 的区别]

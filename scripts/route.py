@@ -211,6 +211,8 @@ def specialist_inputs(text, rows, projects, names, stack):
     code = re.sub(r"(?:参考|参照|仿照|(?:从|基于)只读的?)(?:(?!新建|创建|搭建|开发|实现|使用|改用)[^,。;!?]){0,18}?"
                   r"(?:项目|仓库|样例|示例|工程|应用|系统|版本|实现)",
                   " ", practice)
+    if re.search(r"(?<![a-z])iced(?![a-z]).{0,16}(?:桌面|窗口|界面|gui)|(?:桌面|窗口|界面|gui).{0,16}iced(?![a-z])", code):
+        code += " rust"
     if creating or "重写" in code:
         code += " 实现"
     if (stack and (creating or not re.search(r"只读|仅分析|只分析|不写代码|计划|规划|方案|read[ -]only|plan only", text))

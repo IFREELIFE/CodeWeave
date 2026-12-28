@@ -1,4 +1,4 @@
 interface:
-  display_name: "Rust 与 Cargo 开发"
+  display_name: "Rust、Cargo 与桌面 GUI"
   short_description: "核实 Cargo 成员、特性和所有权边界，验证失败、取消与资源释放"
   default_prompt: "用 $rust-engineering 排查 Rust 服务中持锁跨越 await 的问题，补取消和超时测试。"

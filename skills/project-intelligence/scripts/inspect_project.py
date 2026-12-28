@@ -106,8 +106,15 @@ def inspect_project(root):
                         if "package" in obj:
                             item["languages"]["Rust"] = name
                             deps = obj.get("dependencies", {})
-                            for k, label in (("tokio", "Tokio"), ("axum", "Axum"), ("actix-web", "Actix Web")):
-                                if isinstance(deps, dict) and k in deps:
+                            if not isinstance(deps, dict):
+                                raise ValueError("dependencies")
+                            crates = {(v.get("package", k) if isinstance(v, dict) else k)
+                                      for k, v in deps.items()
+                                      if not isinstance(v, dict) or isinstance(v.get("package", k), str)}
+                            for k, label in (("tokio", "Tokio"), ("axum", "Axum"), ("actix-web", "Actix Web"),
+                                             ("egui", "egui"), ("eframe", "eframe"), ("iced", "iced"),
+                                             ("slint", "Slint"), ("tauri", "Tauri")):
+                                if k in crates:
                                     item["frameworks"][label] = name
                     else:
                         project = obj.get("project", {})

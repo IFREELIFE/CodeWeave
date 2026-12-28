@@ -13,6 +13,7 @@
 核对实际 tsconfig 的 extends、模块解析和 project references。类型问题先看 tsc --showConfig，必要时针对最小样例查看 --traceResolution。Vite 转译与 vue-tsc 类型检查分别执行。
 
 把接口 JSON 当作 unknown。验证类型、可选性、精度和枚举后构造业务值，错误分支也要校验。用穷尽 switch 处理状态。对读请求分别控制新旧 Promise 的完成顺序，迟到的成功和失败都不得覆盖新页面。写请求遇到响应丢失时用原业务键核实，不能换键自动重发。
+
 ## 先定位运行时
 
 检查 packageManager、engines、锁文件、workspace、type、exports 和实际加载入口。区分 bundler、Node 和浏览器解析。核对 TypeScript 的 target、lib、moduleResolution、路径映射与输出目录。路径别名通过类型检查后仍需实际加载。发布双格式包时分别在干净消费目录验证 import、require 和声明文件，不用仓库源码代替产物。
@@ -26,3 +27,9 @@
 ## 复验
 
 从项目脚本选 lint、类型检查、测试和生产构建，逐项记结果。类型检查可用本地 `tsc --noEmit -p tsconfig.json`，项目引用用原有构建命令。实际运行编译后的模块，测试非预期 JSON、Unicode 文本、并发乱序、超时及失败退出。仅转译成功不代表类型检查通过。
+
+## 事件循环和包边界
+
+- 取消回调可能同步重入。先把新请求登记为当前，再中止旧请求。成功、失败与 finally 都用身份比较。对照 tests/bench/latest_check.mjs 重放 A 被 B 取消、A 的监听器又启动 C 的交错，最终只能发布 C。
+- 大流用 pipeline 传播错误和关闭。测慢消费者、提前断开、半包和异常。实时重连要记录已应用序号，按缺口补拉状态。对长期运行服务核对计时器、订阅和连接是否随客户端关闭释放。
+- TS 公共包用声明输出做消费者契约。把旧消费者在新包下编译，另用带说明的 @ts-expect-error 验证禁止输入确实报错。对判别联合用 never 约束分支遗漏，运行测试另验新版本未知枚举。跨包检查 project references 和生成物滞后。
