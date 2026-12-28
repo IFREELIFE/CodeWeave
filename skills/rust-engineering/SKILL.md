@@ -5,6 +5,8 @@ description: 实现 Rust 库、CLI、异步服务和桌面 GUI（egui/eframe、i
 
 # Rust 与 Cargo 开发
 
+桌面交互先把任务事件和 UI 状态更新分离。逐条检查事件所属任务、当前阶段、允许的状态变化和关闭后的晚到消息。为纯状态逻辑保留无需启动窗口的测试入口。
+
 查清 toolchain、MSRV、edition、锁文件和目标 feature 组合。先核实 build.rs 和过程宏。对选定包执行项目约定的 fmt、check、Clippy 与测试，区分默认和部署特性。
 
 先缩短借用或拆分字段，再决定是否需要拥有值。检查字节边界、溢出和错误后的状态。逐处说明 unsafe 前提。异步代码核对锁、取消时的消息所有权和关停顺序。

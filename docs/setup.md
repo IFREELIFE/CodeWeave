@@ -23,7 +23,22 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## 更新和撤回
 
-托管安装可将下一版本克隆到**另一个目录**（例如 git clone --branch v5.1.0 加仓库地址与新目录）。核对发行页和提交号，在新副本运行 `scripts/install.py switch`。先验证再切换，保留旧副本。需要回退，在旧副本再运行同一条 switch 命令并用 status 复核。每个副本单独恢复所需的可选工具。始终使用同一个用户和 CODEX_HOME。若手工接入的库只想更新源码，先保留本地改动，再按常规 Git 流程合并。
+托管安装可将下一版本克隆到**另一个目录**。例如从原副本根目录运行下列命令，使用当前环境的 Python 对另一副本进行独立体检。
+
+```powershell
+git clone --branch v5.2.0 https://github.com/IFREELIFE/CodeWeave.git ..\CodeWeave-next
+& $py -B -X utf8 ..\CodeWeave-next\scripts\install.py switch
+& $py -B -X utf8 ..\CodeWeave-next\scripts\install.py status
+```
+
+需要回退时，在原副本根目录执行以下命令。
+
+```powershell
+& $py -B -X utf8 scripts/install.py switch
+& $py -B -X utf8 scripts/install.py status
+```
+
+切换前核对发行页和提交号，保留旧副本。每个副本单独恢复所需的可选工具。始终使用同一个用户和 CODEX_HOME。若手工接入的库只想更新源码，先保留本地改动，再按常规 Git 流程合并。
 
 从当前托管副本运行 `scripts/install.py uninstall` 可移除接入并保留源码、虚拟环境和用户原有规则。若规则块已变动或后面又追加了内容，先人工核对。不要通过联接删除文件。
 

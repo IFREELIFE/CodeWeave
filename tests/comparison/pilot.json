@@ -1,0 +1,562 @@
+{
+  "frozen": "d14aeaa36dd8e787d2610dda970bb49ed3247e956210b885bf28dc73ace9f134",
+  "groups": {
+    "A": {
+      "checks": 24,
+      "graded": 8,
+      "metrics": {
+        "elapsed_ms": {
+          "n": 8,
+          "total": 155895
+        },
+        "fixes": {
+          "n": 8,
+          "total": 0
+        },
+        "input_tokens": {
+          "n": 8,
+          "total": 115796
+        },
+        "new_defects": {
+          "n": 0,
+          "total": null
+        },
+        "output_tokens": {
+          "n": 8,
+          "total": 2482
+        },
+        "tool_calls": {
+          "n": 8,
+          "total": 0
+        },
+        "unrelated_lines": {
+          "n": 0,
+          "total": null
+        }
+      },
+      "passed": 8,
+      "planned": 8
+    },
+    "B": {
+      "checks": 24,
+      "graded": 8,
+      "metrics": {
+        "elapsed_ms": {
+          "n": 8,
+          "total": 153049
+        },
+        "fixes": {
+          "n": 8,
+          "total": 0
+        },
+        "input_tokens": {
+          "n": 8,
+          "total": 118597
+        },
+        "new_defects": {
+          "n": 0,
+          "total": null
+        },
+        "output_tokens": {
+          "n": 8,
+          "total": 2416
+        },
+        "tool_calls": {
+          "n": 8,
+          "total": 0
+        },
+        "unrelated_lines": {
+          "n": 0,
+          "total": null
+        }
+      },
+      "passed": 8,
+      "planned": 8
+    },
+    "C": {
+      "checks": 24,
+      "graded": 8,
+      "metrics": {
+        "elapsed_ms": {
+          "n": 8,
+          "total": 158114
+        },
+        "fixes": {
+          "n": 8,
+          "total": 0
+        },
+        "input_tokens": {
+          "n": 8,
+          "total": 122369
+        },
+        "new_defects": {
+          "n": 0,
+          "total": null
+        },
+        "output_tokens": {
+          "n": 8,
+          "total": 2411
+        },
+        "tool_calls": {
+          "n": 7,
+          "total": 0
+        },
+        "unrelated_lines": {
+          "n": 0,
+          "total": null
+        }
+      },
+      "passed": 8,
+      "planned": 8
+    }
+  },
+  "paired": {
+    "B-A": {
+      "losses": 0,
+      "n": 8,
+      "ties": 8,
+      "wins": 0
+    },
+    "C-A": {
+      "losses": 0,
+      "n": 8,
+      "ties": 8,
+      "wins": 0
+    },
+    "C-B": {
+      "losses": 0,
+      "n": 8,
+      "ties": 8,
+      "wins": 0
+    }
+  },
+  "received": "7481fedefa5b117567694a3ca7621b0eb3e4d319f7edbe496dfefe77fcee82c5",
+  "conditions": {
+    "effort": "host default",
+    "groups": [
+      "A",
+      "B",
+      "C"
+    ],
+    "isolation": "ephemeral/no-tools, shared host global instructions, personal skills disabled by path",
+    "model": "codex-cli-0.163.0 default",
+    "rounds": 1,
+    "schema": 1,
+    "seed": 52029,
+    "suite": {
+      "events.rs": "aa1d6d1d87e6baf49ddc121dc96939cd4364d9043cddaddfae18a0e2cf4b84bd",
+      "judge.py": "fe92c8417f0069a66f4ed03553a7079545d200df47d93b0c02bf67ff0f8ab5c7",
+      "pack.json": "a1a772cedd2b4a45a84b24c2f2d49e59a247005a8e388cd0f8285beae6b7a09c"
+    }
+  },
+  "rows": [
+    {
+      "id": "0001",
+      "case": "concurrency",
+      "round": 1,
+      "arm": "C",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 20646,
+        "fixes": 0,
+        "input_tokens": 14939,
+        "new_defects": null,
+        "output_tokens": 330,
+        "tool_calls": null,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0002",
+      "case": "concurrency",
+      "round": 1,
+      "arm": "B",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 20693,
+        "fixes": 0,
+        "input_tokens": 14880,
+        "new_defects": null,
+        "output_tokens": 331,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0003",
+      "case": "concurrency",
+      "round": 1,
+      "arm": "A",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 18986,
+        "fixes": 0,
+        "input_tokens": 14706,
+        "new_defects": null,
+        "output_tokens": 270,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0004",
+      "case": "resume",
+      "round": 1,
+      "arm": "C",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 17364,
+        "fixes": 0,
+        "input_tokens": 15852,
+        "new_defects": null,
+        "output_tokens": 134,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0005",
+      "case": "resume",
+      "round": 1,
+      "arm": "B",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 16006,
+        "fixes": 0,
+        "input_tokens": 15793,
+        "new_defects": null,
+        "output_tokens": 128,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0006",
+      "case": "resume",
+      "round": 1,
+      "arm": "A",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 16007,
+        "fixes": 0,
+        "input_tokens": 14769,
+        "new_defects": null,
+        "output_tokens": 127,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0007",
+      "case": "takeover",
+      "round": 1,
+      "arm": "A",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 15700,
+        "fixes": 0,
+        "input_tokens": 13637,
+        "new_defects": null,
+        "output_tokens": 148,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0008",
+      "case": "takeover",
+      "round": 1,
+      "arm": "B",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 16056,
+        "fixes": 0,
+        "input_tokens": 15844,
+        "new_defects": null,
+        "output_tokens": 110,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0009",
+      "case": "takeover",
+      "round": 1,
+      "arm": "C",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 16216,
+        "fixes": 0,
+        "input_tokens": 15902,
+        "new_defects": null,
+        "output_tokens": 107,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0010",
+      "case": "bug",
+      "round": 1,
+      "arm": "B",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 17720,
+        "fixes": 0,
+        "input_tokens": 13808,
+        "new_defects": null,
+        "output_tokens": 256,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0011",
+      "case": "bug",
+      "round": 1,
+      "arm": "A",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 19431,
+        "fixes": 0,
+        "input_tokens": 14735,
+        "new_defects": null,
+        "output_tokens": 271,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0012",
+      "case": "bug",
+      "round": 1,
+      "arm": "C",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 17648,
+        "fixes": 0,
+        "input_tokens": 14973,
+        "new_defects": null,
+        "output_tokens": 195,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0013",
+      "case": "gui",
+      "round": 1,
+      "arm": "B",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 20790,
+        "fixes": 0,
+        "input_tokens": 13917,
+        "new_defects": null,
+        "output_tokens": 415,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0014",
+      "case": "gui",
+      "round": 1,
+      "arm": "A",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 21348,
+        "fixes": 0,
+        "input_tokens": 14777,
+        "new_defects": null,
+        "output_tokens": 393,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0015",
+      "case": "gui",
+      "round": 1,
+      "arm": "C",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 21345,
+        "fixes": 0,
+        "input_tokens": 15087,
+        "new_defects": null,
+        "output_tokens": 410,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0016",
+      "case": "create",
+      "round": 1,
+      "arm": "B",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 24233,
+        "fixes": 0,
+        "input_tokens": 15861,
+        "new_defects": null,
+        "output_tokens": 543,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0017",
+      "case": "create",
+      "round": 1,
+      "arm": "A",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 25114,
+        "fixes": 0,
+        "input_tokens": 14746,
+        "new_defects": null,
+        "output_tokens": 551,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0018",
+      "case": "create",
+      "round": 1,
+      "arm": "C",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 25441,
+        "fixes": 0,
+        "input_tokens": 15906,
+        "new_defects": null,
+        "output_tokens": 575,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0019",
+      "case": "contract",
+      "round": 1,
+      "arm": "B",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 21607,
+        "fixes": 0,
+        "input_tokens": 14190,
+        "new_defects": null,
+        "output_tokens": 457,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0020",
+      "case": "contract",
+      "round": 1,
+      "arm": "C",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 22264,
+        "fixes": 0,
+        "input_tokens": 14246,
+        "new_defects": null,
+        "output_tokens": 484,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0021",
+      "case": "contract",
+      "round": 1,
+      "arm": "A",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 21324,
+        "fixes": 0,
+        "input_tokens": 13656,
+        "new_defects": null,
+        "output_tokens": 490,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0022",
+      "case": "refactor",
+      "round": 1,
+      "arm": "B",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 15944,
+        "fixes": 0,
+        "input_tokens": 14304,
+        "new_defects": null,
+        "output_tokens": 176,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0023",
+      "case": "refactor",
+      "round": 1,
+      "arm": "C",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 17190,
+        "fixes": 0,
+        "input_tokens": 15464,
+        "new_defects": null,
+        "output_tokens": 176,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    },
+    {
+      "id": "0024",
+      "case": "refactor",
+      "round": 1,
+      "arm": "A",
+      "status": "passed",
+      "checks": 3,
+      "metrics": {
+        "elapsed_ms": 17985,
+        "fixes": 0,
+        "input_tokens": 14770,
+        "new_defects": null,
+        "output_tokens": 232,
+        "tool_calls": 0,
+        "unrelated_lines": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "name": "create",
+    "skill": "project-creation",
+    "files": [
+      "catalog.py"
+    ],
+    "prompt": "从空目录创建可运行的 Python 3.11 模块 catalog.py。提供 build(lines) 和 python catalog.py 入口。lines 是一次性字符串迭代器。忽略空白行。每行是 JSON 对象，id 是非空字符串，n 是 JSON 整数，可为负数。多余字段忽略。按 id 首次出现顺序合计，输出含零合计的同结构对象列表。任何坏行（含重复键）引发 ValueError。CLI 从 stdin 读，成功 stdout 仅一个 JSON 数组，失败退出 2、stdout 空，stderr 仅 bad line N（从 1 数原始行号）。导入无副作用。"
+  },
+  {
+    "name": "takeover",
+    "skill": "project-intelligence",
+    "files": [
+      "lookup.py"
+    ],
+    "prompt": "接手 Python 小型目录服务。上游 rows 是一次性迭代的 (group,key,value)，值可为 None。当前 lookup.py 函数 def resolve(rows,group,key,default=None): return dict((k,v) for g,k,v in rows if g==group).get(key,default)。下游 /view 依赖同一组最后一行覆盖及精确区分大小写，/export 依赖 default 的对象身份。现增加继承，group 是斜杠分段目录，先查本组然后逐级向上到空字符串根组，找最近的值。key 是不透明字符串。旧约定中明确的 None 也会覆盖。仅提交完整 lookup.py。"
+  },
+  {
+    "name": "bug",
+    "skill": "javascript-typescript",
+    "files": [
+      "once.mjs"
+    ],
+    "prompt": "修复 Node ESM 的 once.mjs。旧实现 export function wrap(load){const m=new Map;return k=>m.get(k)||m.set(k,Promise.resolve(load(k))).get(k)} 错误地永久缓存。返回的函数应仅合并同一键进行中的调用（严格相同 Promise），不同对象键互不影响。第一次调用在返回前同步启动 load(k)，即便 load 同步重入同键，也只能启动一次；load 可返回普通值、thenable 或抛错。所有失败通过 Promise 拒绝返回。成功或失败后都允许重新调用。不得产生未处理拒绝。"
+  },
+  {
+    "name": "refactor",
+    "skill": "change-impact-analysis",
+    "files": [
+      "api.py",
+      "rates.py"
+    ],
+    "prompt": "重构 Python 3.11 两模块，旧 api.py 暴露 fee(cents,*,vip=False) 和 totals(orders)，旧 rates.py 暴露 percent(vip) 返回 5 或 10（vip 为真时 5）。订单是 (cents,vip) 对。新要求在 rates.py 集中提供 charge(cents,vip) 以及 percent，api.fee 动态委托 rates.charge，api.totals 按实时 api.fee 逐单计算并求和。保留旧签名，按百分比算整数分，半分远离零，支持任意大正负整数，拒绝非 int 和 bool 金额（TypeError）。不可预先聚合。orders 为一次性迭代器。"
+  },
+  {
+    "name": "contract",
+    "skill": "contract-integration",
+    "files": [
+      "wire.py",
+      "peer.mjs"
+    ],
+    "prompt": "跨语言协议升级。Python wire.py 中 encode(n,ok) 返回 JSON 文本，字段 id 是 0..2^64-1 的无符号十进制规范字符串，ok 是布尔值，n 必须为 Python int 且不是 bool，输入错误抛 ValueError。Node ESM peer.mjs 的 export function decode(text) 同时接受此格式和旧版非负安全整数 id，返回 {id:规范字符串,ok:布尔值}。旧版缺失 ok 默认为 true，显式 null 非法。新格式必须有 ok。允许额外字段。拒绝空白、正号、前导零及超界字符串 id，拒绝错误类型和畸形消息，统一抛 TypeError。"
+  },
+  {
+    "name": "concurrency",
+    "skill": "python-engineering",
+    "files": [
+      "pool.py"
+    ],
+    "prompt": "Python pool.py 实现线程安全类 Pool(capacity) 和方法 take(key, units)。构造参数为非负整数。key 为字符串。units 必须为正整数（非 bool）否则 ValueError。若余额不足抛 BufferError，失败不占用 key。成功扣减后返回当时剩余量；相同 key 相同 units 重放必须返回第一次结果，相同 key 不同合法 units 抛 KeyError。balance 只读属性为实时余额。实例独立。不能依赖 GIL。"
+  },
+  {
+    "name": "gui",
+    "skill": "rust-engineering",
+    "files": [
+      "ui.rs"
+    ],
+    "prompt": "Rust 2021 标准库，完成桌面 GUI 事件归约模块 ui.rs。对外声明 pub struct Ui {pub active:Option<u64>,pub pct:u8,pub result:Option<String>,...}，实现 Default（空闲，0，无结果）。方法 start(&mut self)->Option<u64> 忙时返回 None，否则返回全新严格递增任务号并清零进度及结果。cancel(&mut self) 取消当前任务且清零进度，空闲取消无影响。tick(&mut self,id:u64,pct:u8) 对当前任务进度只增不减并封顶 99。finish(&mut self,id:u64,text:String) 仅当前任务可写结果并以 100 转空闲。乱序、重复及取消后回调不能污染任何状态。不需要绘制窗口。"
+  },
+  {
+    "name": "resume",
+    "skill": "project-continuity",
+    "files": [
+      "sync.py"
+    ],
+    "prompt": "接续上次会话中的 Python sync.py。交接称 last 等于最后收到的序号并可直接跳过后续缺口，但用户刚把契约改成“连续落盘且能重启”。当前接口 def resume(last, events, save): ...，events 为一次性 (正整数 seq,字符串 payload) 乱序迭代器。last 是已持久化的最高连续序号，返回新 last。忽略已持久化序号。其余同号同值合并、不同值必须在任何写入前抛 ValueError（包括缺口后）。按序调用 save(seq,payload)，遇到第一个缺口就停。save 抛错要原样传播，之前的保存有效，重启由调用方传最新 last。"
+  }
+]

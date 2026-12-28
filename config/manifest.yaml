@@ -66,6 +66,12 @@ skills:
       - scripts/restore.py
       - scripts/install.py
       - scripts/preflight.py
+      - scripts/compare.py
+      - tests/comparison/README.md
+      - tests/comparison/pack.json
+      - tests/comparison/events.rs
+      - tests/comparison/judge.py
+      - tests/comparison/pilot.json
       - docs/setup.md
       - README.en.md
       - .github/workflows/verify.yml
