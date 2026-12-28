@@ -61,12 +61,13 @@ def contains(text, words):
 LOCAL_ONLY = re.compile(
     r"保密|机密|非公开|内部资料|内部仓库|私有|私人|内网|离线|断网|需登录|do not browse|without internet|"
     r"(?:不(?:得|许|要|准|能|可|需要|允许|用)?|严禁|禁止|勿|别|无需|避免)\s*"
-    r"(?:使用|访问|连接|请求|调用|进行|向)?(?:任何|一切|所有|外部的?)?(?:网络|外网|公网|互联网|联网|连网|外联|上网|在线检索|在线搜索)|"
-    r"(?:只|仅)(?:允许|基于|使用|用|查|读|看|限)?本机(?:缓存|文件|资料)|"
+    r"(?:使用|访问|连接|请求|调用|进行|向|在)?(?:任何|一切|所有|外部的?)?(?:网络|外网|公网|互联网|联网|连网|外联|上网|网上|在线检索|在线搜索)|"
+    r"(?:只|仅)(?:允许|限|可|能|准)?(?:基于|依据|根据|使用|用|看|查看|检查|分析|审查|访问|读取|读查询|读|查询|查|在|以|从)?"
+    r"(?:本地|本机)|"
     r"(?:请勿|勿|禁止|不要|别|不得|不许|不用|无需|不允许|不准|不能|严禁|不)\s*"
-    r"(?:去|再)?(?:通过|查询|查|使用|用|访问|检索|搜|搜索|调用|打开|看|去)"
-    r"(?:任何|所有|一切)?(?:公开的?)?(?:github(?! actions)|外部网站|外部资料|公开网页|公网|youtube|v2ex|b站)|"
-    r"(?:只|仅)(?:允许|使用|用|看|查看|检查|分析|审查|访问|读取|读查询|查询|限|在)?本地|"
+    r"(?:去|再)?(?:通过|查询|查|使用|用|访问|检索|搜|搜索|调用|浏览|点击|打开|看|去)"
+    r"(?:任何|所有|一切)?(?:公开的?|外部的?|在线的?)?"
+    r"(?:github(?! actions)|外部的?资料|网站|网页|链接|网址|外链|公网|youtube|v2ex|b站)|"
     r"(?<![a-z])(?:private|confidential|internal[ -]only|non[ -]public|do not (?:access|use) (?:the )?(?:internet|network)|"
     r"no (?:internet|network|web)|offline|local[ -]only)(?![a-z])")
 BACKEND_OBJECT = re.compile(
@@ -141,7 +142,7 @@ def project_intents(text):
         identify += " 接手工程"
 
     # Creating an artifact for a project does not imply creating the project itself.
-    product = r"(?:项目|工程|应用|系统|工具|服务(?!器)|程序|网站|客户端|(?<![a-z])(?:app|cli)(?![a-z]))"
+    product = r"(?:项目|工程|应用|系统|工具|桌面软件|服务(?!器)|程序|网站|客户端|(?<![a-z])(?:app|cli)(?![a-z]))"
     create = re.sub(product + r"的?(?=单元测试|测试用例|文档|说明|配置文件|目录结构|开发计划|实施计划|建议|readme)",
                     " ", request)
     create = create.replace("设计系统", "设计规范")
@@ -179,6 +180,21 @@ STACK_SKILLS = {"java-engineering", "rust-engineering", "python-engineering",
                 "javascript-typescript", "vue-engineering", "kotlin-engineering"}
 
 
+def rust_desktop_input(code):
+    """Expand informal GUI requests only for Rust, without inferring project creation."""
+    for clause in re.split(r"[,。;!?]", code):
+        iced = re.search(r"(?<![a-z0-9])iced(?![a-z0-9]| (?:coffee|tea|latte|water)(?![a-z0-9]))", clause)
+        if not (iced or contains(clause, ["egui", "eframe", "slint", "tauri"])):
+            continue
+        if re.search(r"文档|说明|教程|文章|建议|方案|只读|只分析|不写代码", clause):
+            continue
+        if re.search(r"编写|制作|(?:写|做)一?[个款套]", clause):
+            return code + " rust 实现"
+        if iced and contains(clause, ["桌面", "窗口", "界面", "gui"]):
+            return code + " rust"
+    return code
+
+
 def specialist_inputs(text, rows, projects, names, stack):
     """Keep product scope separate from code actions and inferred stack hints."""
     practice = re.sub(r"(?:不改动?|不修改|保留)参考项目", " ", text)
@@ -204,15 +220,13 @@ def specialist_inputs(text, rows, projects, names, stack):
     creation = next((r for r in rows if r["primary"] == "project-creation"), None)
     creating = creation and all(contains(projects["project-creation"], g) for g in creation["match"])
     if (creating or "重写" in practice) and re.search(
-            r"(?:参考|参照|仿照|只读的?).{0,22}(?:工程|项目|样例|示例|仓库|系统|应用|版本|实现)", practice):
+            r"(?:参考|参照|仿照|只读的?).{0,22}(?:工程|项目|样例|示例|仓库|系统|应用|桌面软件|版本|实现)", practice):
         inputs["reference-project-development"] = practice + " 参考开发"
 
     # Do not turn the language used by a reference into the target stack.
     code = re.sub(r"(?:参考|参照|仿照|(?:从|基于)只读的?)(?:(?!新建|创建|搭建|开发|实现|使用|改用)[^,。;!?]){0,18}?"
-                  r"(?:项目|仓库|样例|示例|工程|应用|系统|版本|实现)",
+                  r"(?:项目|仓库|样例|示例|工程|应用|系统|桌面软件|版本|实现)",
                   " ", practice)
-    if re.search(r"(?<![a-z])iced(?![a-z]).{0,16}(?:桌面|窗口|界面|gui)|(?:桌面|窗口|界面|gui).{0,16}iced(?![a-z])", code):
-        code += " rust"
     if creating or "重写" in code:
         code += " 实现"
     if (stack and (creating or not re.search(r"只读|仅分析|只分析|不写代码|计划|规划|方案|read[ -]only|plan only", text))
@@ -222,6 +236,7 @@ def specialist_inputs(text, rows, projects, names, stack):
     if re.search(r"(?:仅|只)(?:做|进行)?(?:代码审查|审查代码|评审代码|识别技术栈|读识别)", code):
         code = ""
     inputs.update(dict.fromkeys(STACK_SKILLS, code))
+    inputs["rust-engineering"] = rust_desktop_input(code)
     if contains(text, REVIEW) and not re.search("拆分|分拆|回退|提交到|冲突|分支合并", text):
         inputs["git-delivery"] = ""
     if not re.search(r"搜索|查找|查阅|查资料|检索|公开仓库|github\.com|搜寻", text):

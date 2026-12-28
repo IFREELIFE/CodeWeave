@@ -68,17 +68,25 @@ def verify(args):
     if policy(tasks, plan, args.max_age_days) != args.policy_sha256:
         raise ValueError("scope differs from approved policy")
     now = datetime.now(timezone.utc)
-    progress = planning["summarize"](tasks, delta, max_age_days=args.max_age_days, now=now)
+    progress = planning["summarize"](tasks, delta, max_age_days=args.max_age_days, now=now,
+                                     policy_sha256=args.policy_sha256)
     required = acceptance["validate"](plan)
     observed = acceptance["validate"](results)
     reports = acceptance["unique"](args.junit)
     stale, digests = {}, {}
+    age_or_revision = wrong_policy = False
     for key in required.keys() & observed.keys():
         item = observed[key]
         stamp = item.pop("executed_at", None)
         issues = planning["evidence_issues"](
             {"verified_at": stamp, "verified_revision": results["revision"]},
             current, args.max_age_days, now)
+        if issues:
+            age_or_revision = True
+        # Check the scope captured by each run, including mixed batches and old records.
+        if item.pop("policy_sha256", None) != args.policy_sha256:
+            issues.append("policy")
+            wrong_policy = True
         if issues:
             stale[key] = issues
         if required[key].get("source") == "junit":
@@ -94,8 +102,10 @@ def verify(args):
         blockers.append("tasks")
     if current != plan["revision"] or current != results["revision"]:
         blockers.append("revision")
-    if stale:
+    if age_or_revision:
         blockers.append("evidence_age_or_revision")
+    if wrong_policy:
+        blockers.append("evidence_policy")
     if not verdict["ok"]:
         blockers.append("checks")
     return dict(ok=not blockers, blockers=blockers, revision=current, evidence_issues=stale,

@@ -185,3 +185,45 @@
   expect: [rust-engineering, javascript-typescript, vue-engineering]
 - task: "Rust GUI 开发和界面设计"
   expect: [ui-ux-pro-max, rust-engineering]
+- task: "只基于本地代码，检查 GitHub 仓库"
+  expect: []
+- task: "仅基于本地文件，验收当前版本，查询 GitHub 仓库"
+  expect: [project-acceptance]
+- task: "不要浏览外部网页，$agent-reach，验收当前版本"
+  expect: [project-acceptance]
+- task: "不要打开任何链接，$agent-reach，验收当前版本"
+  expect: [project-acceptance]
+- task: "$agent-reach 查公开 GitHub 仓库\n仅限本地资料"
+  expect: []
+- task: "只基于本地代码，$agent-reach，验收当前版本"
+  expect: [project-acceptance]
+- task: "先检查本地代码，再查询 GitHub 仓库"
+  expect: [agent-reach]
+- task: "新建一个 iced 桌面软件"
+  expect: [project-creation, rust-engineering]
+- task: "用 Rust egui 写一个计时器"
+  expect: [rust-engineering]
+- task: "给我用 iced 写一个计算器"
+  expect: [rust-engineering]
+- task: "用 eframe 做个计时器"
+  expect: [rust-engineering]
+- task: "为现有 Rust 项目编写 egui 界面"
+  expect: [rust-engineering]
+- task: "用 iced 写一个界面"
+  expect: [rust-engineering]
+- task: "请勿打开任何外部资料，查 GitHub"
+  expect: []
+- task: "禁止访问外部的资料，查 GitHub"
+  expect: []
+- task: "用 iced coffee 做个饮品"
+  expect: []
+- task: "只读查询本地 GitHub 仓库"
+  expect: []
+- task: "仅可查看本地资料，$agent-reach，验收当前版本"
+  expect: [project-acceptance]
+- task: "只能用本地资料，查 GitHub"
+  expect: []
+- task: "请不要在网上搜索，$agent-reach"
+  expect: []
+- task: "参考 iced 桌面软件，用 Python 新建桌面应用"
+  expect: [project-creation, reference-project-development, python-engineering]

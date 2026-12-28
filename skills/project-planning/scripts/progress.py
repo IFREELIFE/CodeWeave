@@ -51,7 +51,10 @@ def evidence_issues(row, revision, max_age_days, now):
     return issues
 
 
-def summarize(tasks, delta=None, *, max_age_days=None, now=None):
+def summarize(tasks, delta=None, *, max_age_days=None, now=None, policy_sha256=None):
+    if policy_sha256 is not None and (not isinstance(policy_sha256, str)
+                                      or not re.fullmatch("[0-9a-f]{64}", policy_sha256)):
+        raise ValueError("计划摘要格式错误")
     if max_age_days is not None and (type(max_age_days) is not int or not 1 <= max_age_days <= 36500):
         raise ValueError("证据有效天数应为 1 到 36500")
     now = now or datetime.now(timezone.utc)
@@ -96,6 +99,8 @@ def summarize(tasks, delta=None, *, max_age_days=None, now=None):
         waiting = not set(deps[key]) <= done
         if state == "verified":
             issues = evidence_issues(row, revision, max_age_days, now)
+            if policy_sha256 is not None and row.get("verified_policy_sha256") != policy_sha256:
+                issues.append("policy")
             if review:
                 issues.append("workspace")
             if waiting:
@@ -119,10 +124,11 @@ if __name__ == "__main__":
     parser.add_argument("tasks", type=Path)
     parser.add_argument("--delta", type=Path)
     parser.add_argument("--max-age-days", type=int, help="要求所有已验任务与版本对应且在指定天数内验证")
+    parser.add_argument("--policy-sha256", help="预存的严格里程碑计划摘要，范围不符的已验任务需要复验")
     args = parser.parse_args()
     try:
         report = summarize(load(args.tasks), load(args.delta) if args.delta else None,
-                           max_age_days=args.max_age_days)
+                           max_age_days=args.max_age_days, policy_sha256=args.policy_sha256)
     except (ValueError, OSError, RecursionError):
         parser.error("检查记录格式、任务证据、变更范围和依赖环")
     print(json.dumps(report))

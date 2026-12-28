@@ -66,3 +66,20 @@ class ModuleGraph(unittest.TestCase):
     def test_gui_alias(self):
         self.write("Cargo.toml", '[package]\nname="demo"\n[dependencies]\nui={package="eframe",version="0.32"}')
         self.assertEqual(scan(self.root)["modules"][0]["frameworks"], {"eframe": "Cargo.toml"})
+
+    def test_nested_kotlin_comment_does_not_create_cycle(self):
+        self.write("settings.gradle.kts", 'include(":a",":b",":c")')
+        self.write("a/build.gradle.kts", 'dependencies { implementation(project(":b")) }')
+        self.write("b/build.gradle.kts", 'val url = "https://example.test/*"\n'
+                   '/* outer /* inner /* deepest */ */ implementation(project(":a")) */\n'
+                   'dependencies { implementation(project(":c")) }')
+        self.write("c/build.gradle.kts", 'plugins { java }')
+        info = scan(self.root)["dependencies"]
+        self.assertEqual(info["graph"]["b"], ["c"])
+        self.assertEqual(plan(info["graph"], ["c"])["batches"], [["c"], ["b"], ["a"]])
+
+    def test_groovy_block_comment_ends_at_first_closer(self):
+        self.write("settings.gradle", 'include ":a",":b"')
+        self.write("a/build.gradle", '/* comment with /* marker */ implementation project(":b")')
+        self.write("b/build.gradle", 'plugins { id "java" }')
+        self.assertEqual(scan(self.root)["dependencies"]["graph"]["a"], ["b"])

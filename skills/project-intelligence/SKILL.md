@@ -26,7 +26,7 @@ py -3 -I -B -X utf8 (Join-Path $lib 'skills\project-intelligence\scripts\inspect
 
 [模块依赖分析](scripts/module_graph.py)只使用扫描期间已读的清单。`dependencies.graph` 的方向为使用方到提供方，路径相对本次扫描根。`evidence` 标明清单和识别方式，`unresolved` 列出继承、重名或缺失等待确认关系。先核对 warnings、跳过目录、构建约定和版本锁，再将确认过的图交给 multi-repo-delivery 排序。
 
-可识别 npm workspace 与本地路径、Cargo 路径、uv 与 Poetry 路径、Gradle 字面量 project 引用和 Maven 直接坐标。工作区别名、动态表达式、注释、条件依赖、同名外部包、跨仓服务调用仍需源码或构建证据。空数组只表示未发现可解析的本地边。大型项目先扫仓库，再缩小到模块，保留上层公共依赖的证据。
+可识别 npm workspace 与本地路径、Cargo 路径、uv 与 Poetry 路径、Gradle 字面量 project 引用和 Maven 直接坐标。扫描 build.gradle.kts 时按层跳过嵌套块注释，build.gradle 按首个结束符处理。工作区别名、动态表达式、复杂字符串插值、条件依赖、同名外部包、跨仓服务调用仍需源码或构建证据。空数组只表示未发现可解析的本地边。大型项目先扫仓库，再缩小到模块，保留上层公共依赖的证据。
 
 按当前任务的模块读取 `stack_hints` 和可选的 `script_names`。核实是业务代码、测试还是构建辅助工具，检查锁文件、工作区脚本及前后钩子。只给候选工具传已核实的目标栈，不能将全仓语言合并给每个任务。交接中保留模块相对路径、入口、验证点和无法静态判定的调用边。
 

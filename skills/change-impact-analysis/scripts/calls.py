@@ -12,6 +12,7 @@ def inspect(root, files, module, symbol):
         raise ValueError("expected dotted module and identifier")
     if not 1 <= len(files) <= 100:
         raise ValueError("choose 1..100 source files")
+    parent, _, leaf = module.rpartition(".")
     calls, gaps = [], []
     for name in sorted(set(files)):
         path = Path(name)
@@ -38,6 +39,9 @@ def inspect(root, files, module, symbol):
                     gaps.append([name, "relative_or_wildcard"])
                 elif node.module == module:
                     refs.update(a.asname or a.name for a in node.names if a.name == symbol)
+                elif parent and node.module == parent:
+                    # from shop import stock [as s] -> stock.take() or s.take()
+                    refs.update((a.asname or a.name) + "." + symbol for a in node.names if a.name == leaf)
             if isinstance(node, ast.Import):
                 refs.update((a.asname or a.name) + "." + symbol for a in node.names if a.name == module)
         if path.with_suffix("").as_posix().replace("/", ".") == module:

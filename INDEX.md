@@ -45,9 +45,9 @@
 - 续做先核对工作区和交接。参考开发先核实证据与未知项。新建工程确认独立目标。变更前后核对消费者。
 - 以目标模块的技术栈选择语言技能。按需补充架构、UI、数据库、测试与审查。构建、验证和实际发布分别报告。
 - 跨仓变更核对新旧依赖图。综合验收用 project-acceptance 对照修订、用户结果与实际证据，未验范围单列。
-- [长期项目里程碑](skills/project-acceptance/references/milestone.md)串联新建或接手、任务恢复、依赖复验和交付判断。验收通过不自动发布。
+- [长期项目里程碑](skills/project-acceptance/references/milestone.md)串联任务恢复、依赖复验和交付判断。严格验收须核对每项结果和已验任务的计划摘要。验收通过不自动发布。
 - [Rust 桌面开发](skills/rust-engineering/references/gui.md)包括框架选型、事件循环与原生样例。按任务选读[直接调用复核](skills/change-impact-analysis/references/calls.md)、[故障复现](tests/FAULTS.md)或[集成练习](tests/PROJECTS.md)。
-- [协作条件](config/workflows.yaml)按任务查阅。用脱敏短语运行 scripts/route.py，按需用 --offline、--stack 和 --json。工具只预览候选，最终以完整需求为准。
+- [协作条件](config/workflows.yaml)按任务查阅。用脱敏短语运行 scripts/route.py，私有或离线任务加 --offline，按需用 --stack 和 --json。工具只预览候选，最终以完整需求为准。
 
 交付前验证结果。可复用的经验按维护技能去重、脱敏和复测。只读或不留存时跳过写入。
 使用统计已关闭，无需记录。
