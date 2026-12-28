@@ -286,6 +286,7 @@ skills:
     network: offline
     resources:
       - skills/distributed-systems/agents/openai.yaml
+      - skills/distributed-systems/references/recovery.md
   multi-repo-delivery:
     category: engineering
     origin: personal
