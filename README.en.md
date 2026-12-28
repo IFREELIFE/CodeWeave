@@ -1,6 +1,6 @@
 # CodeWeave
 
-**v5.1.1** · [中文](README.md) · [Skill catalog](INDEX.md) · [Changes](CHANGELOG.md) · [Releases](https://github.com/IFREELIFE/CodeWeave/releases)
+**v5.1.2** · [中文](README.md) · [Skill catalog](INDEX.md) · [Changes](CHANGELOG.md) · [Releases](https://github.com/IFREELIFE/CodeWeave/releases)
 
 CodeWeave adds 34 engineering skills to Codex. Use them to explore a repository, build a new project, resume work, trace changes and verify delivery. The main stacks are Java, Rust, Python, JavaScript, TypeScript, Vue and Kotlin. Most skill content is in Chinese.
 

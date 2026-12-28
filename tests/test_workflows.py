@@ -127,6 +127,24 @@ class Usage(unittest.TestCase):
         self.set_enabled(True)
         self.assertEqual(counters(self.root)[1][-1], 2)
 
+    def test_runtime_redirection(self):
+        from install import bind, detach
+        self.set_enabled(True)
+        target = (self.root / "separate").resolve()
+        target.mkdir()
+        link = self.root / ".runtime"
+        bind(target, link)
+        try:
+            with self.assertRaisesRegex(ValueError, "重定向"):
+                counters(self.root, ("agent-reach", "success"))
+            self.assertEqual(list(target.iterdir()), [])
+        finally:
+            detach(link, target)
+
+    def test_canonical_checkout(self):
+        self.set_enabled(True)
+        self.assertEqual(counters(self.root / "config" / ".."), [])
+
     def test_unstructured_rejected(self):
         self.set_enabled(True)
         for record in [("agent-reach", "free text"), ("unknown skill", "other")]:

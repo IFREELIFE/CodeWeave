@@ -15,7 +15,9 @@ def enabled(root=ROOT):
 def counters(root=ROOT, record=None):
     if not enabled(root):
         return None
-    path = root / ".runtime/usage.sqlite3"
+    # Windows runner profiles can use short names for an ancestor of TEMP.
+    # Canonicalize the trusted checkout, then reject redirection inside it.
+    path = root.resolve(strict=True) / ".runtime/usage.sqlite3"
     if path.resolve() != path:
         raise ValueError("统计路径不允许重定向")
     if record is None:
