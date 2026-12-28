@@ -22,3 +22,4 @@ description: 排查程序报错、测试失败、偶发故障、并发重复写�
 
 - 难以缩小范围时看[最小复现和回溯](../../vendor/jeffallan/debugging-wizard/references/strategies.md)。在隔离副本里缩减输入，保留会影响结果的交互。
 - 排查竞态、边界、闭包或旧状态时看[常见缺陷模式](../../vendor/jeffallan/debugging-wizard/references/common-patterns.md)。用观察结果验证每个猜测。
+排查独占锁环或重复提交，先读[故障案例与输入约束](../../tests/FAULTS.md)，再用[只读诊断工具](../../scripts/diagnose.py)分析脱敏样本。关键字段缺失时回到原始证据。
