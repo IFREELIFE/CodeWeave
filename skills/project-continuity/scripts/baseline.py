@@ -89,6 +89,11 @@ def baseline(root, files, *, files_only=False, record=None, old_status=None, sha
     return result
 
 
+def revision(snapshot):
+    fields = {k: v for k, v in snapshot.items() if k not in {"status", "conflicts"}}
+    return hashlib.sha256(json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def delta(old, current):
     optional = {"repository", "module", "shared"}
     if (not isinstance(old, dict) or not isinstance(old.get("files"), dict)
@@ -124,7 +129,10 @@ if __name__ == "__main__":
             changes = delta(old, now)
             covered = sorted(k for k, value in now["files"].items()
                              if value is not None and old["files"].get(k) is not None)
-            print(json.dumps(dict(changes=changes, conflicts=now["conflicts"], covered=covered), ensure_ascii=False))
+            result = dict(changes=changes, conflicts=now["conflicts"], covered=covered)
+            if now.get("repository"):
+                result["revision"] = revision(now)
+            print(json.dumps(result, ensure_ascii=False))
             raise SystemExit(int(bool(changes or now["conflicts"])))
         print(json.dumps(baseline(args.root, args.files, files_only=args.files_only, shared=args.shared),
                          ensure_ascii=False, indent=2))

@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 import runpy
 import subprocess
 import sys
@@ -74,6 +75,32 @@ class Resume(unittest.TestCase):
                         dict(evidence=""), dict(state="done")]:
             with self.assertRaises(ValueError):
                 summarize({**self.graph, "api": {**self.graph["api"], **invalid}}, self.delta)
+
+    def test_expiry_propagates_without_losing_independent_work(self):
+        now = datetime(2026, 1, 8, tzinfo=timezone.utc)
+        self.delta["revision"] = "a" * 64
+        for name in ("api", "client"):
+            self.graph[name].update(verified_revision="a" * 64, verified_at="2026-01-01T00:00:00Z")
+        run = lambda: summarize(self.graph, self.delta, max_age_days=7, now=now)
+        self.assertEqual(run()["verified"], ["api", "client"])
+        for value, reason in [("2025-12-31T23:59:59Z", "expired"), ("2026-01-08T00:00:01Z", "future"),
+                              ("2026-02-31T00:00:00Z", "timestamp"), (None, "timestamp")]:
+            self.graph["api"]["verified_at"] = value
+            out = run()
+            self.assertEqual(out["recheck_reasons"], {"api": [reason], "client": ["dependency"]})
+            self.assertEqual(out["waiting"], ["web"])
+            self.assertEqual(out["ready"], ["doc"])
+
+    def test_revision_is_required_in_strict_mode(self):
+        legacy = summarize(self.graph, self.delta, max_age_days=1)
+        self.assertEqual(legacy["verified"], [])
+        self.assertEqual(legacy["recheck_reasons"]["api"], ["revision", "timestamp"])
+        self.delta["revision"] = "a" * 64
+        self.graph["api"]["verified_revision"] = "b" * 64
+        self.assertEqual(summarize(self.graph, self.delta)["recheck_reasons"]["api"], ["revision"])
+        for invalid in (True, 0, -1, 1.2, 36501):
+            with self.assertRaises(ValueError):
+                summarize(self.graph, self.delta, max_age_days=invalid)
 
     def test_fresh_process(self):
         with tempfile.TemporaryDirectory() as t:

@@ -88,6 +88,8 @@ class Continuity(unittest.TestCase):
         self.source.write_text("x=9")
         new = tools["baseline"](module, ["a.py"], shared=["main.py"])
         self.assertEqual(tools["delta"](old, new), ["shared"])
+        self.assertNotEqual(tools["revision"](old), tools["revision"](new))
+        self.assertEqual(tools["revision"](old), tools["revision"](dict(reversed(list(old.items())))))
         for name in ["../secret", "missing", ".env"]:
             with self.assertRaises(ValueError):
                 tools["baseline"](module, ["a.py"], shared=[name])
