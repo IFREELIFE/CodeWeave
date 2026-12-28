@@ -1,5 +1,9 @@
 # 更新记录
 
+## 未发布 · 2026-12-29
+
+- `systematic-debugging` 增加 Windows 上 Codex 重连排查。按进程区分模型连接与桌面后台连接，单独验证系统代理设置。已用新进程复测配置加载、WebSocket 握手和请求完成。索引、技能库体检、173 项主回归与 6 项检索模拟均通过。
+
 ## 5.0.1 · 2026-12-28
 
 - 严格里程碑逐项核对结果的 `policy_sha256` 和已验证任务的 `verified_policy_sha256`，交接进度工具可按计划摘要检查下游。旧记录缺字段时保留原件，严格验收须重新验证。独立报告核对保持原格式。见[迁移与示例](skills/project-acceptance/references/milestone.md)。

@@ -16,6 +16,12 @@ description: 排查程序报错、测试失败、偶发故障、并发重复写�
 
 按现象、证据、结论置信度、修复范围和验证结果交付。明确区分已复现、仅推断和未运行。补长期回归用 automated-testing，幂等归属与事务边界用 backend-architecture，具体约束与查询用 database-engineering。只评审差异交 open-code-review-delegate。
 
+## Windows 上 Codex 反复重连
+
+1. 区分模型请求与桌面后台连接。只读汇总运行时日志中 WebSocket 建连、超时重试、HTTP 回退的时间和次数，按进程对齐桌面日志与网络变化。排除手动取消。不要输出请求头、会话正文或凭据。
+2. 确认桌面内置运行时路径与版本，按 PID 对照直连和现有代理的套接字状态。若 WebSocket 直连超时而 HTTP 经代理成功，先核对该版本的 `features list`，用单次 `--enable respect_system_proxy` 做对照。代理、网卡或 TUN 状态变化时分段比较。端口可达或未登录请求收到 HTTP 响应，均不足以证明模型连接成功。
+3. 仅在允许修复且对照有效时备份用户配置，合并 `[features]` 下的 `respect_system_proxy = true`。用新进程去掉临时覆盖，核对有效配置，重复最小请求并确认握手返回 101、请求完成且无重试或回退。单独复核桌面后台连接，说明重启要求和未验范围。避免中断活跃会话或改动全局代理。
+
 ## 按需参考
 
 从目录联接进入时先定位真实库根 `Split-Path -Parent (Get-Item -LiteralPath "$HOME\.agents\skills").Target`，再以该库的 `skills/systematic-debugging/` 为相对链接的起点。上游示例仅供对照，不提供执行授权。
