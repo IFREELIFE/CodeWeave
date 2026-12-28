@@ -6,9 +6,21 @@ from unittest.mock import patch
 
 import install
 import preflight
+import yaml
 
 
 class Profiles(unittest.TestCase):
+    def test_workflow_contract(self):
+        workflow = yaml.safe_load((install.ROOT / ".github/workflows/verify.yml").read_text("utf8"))
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        self.assertEqual(set(workflow["on"]), {"push", "pull_request", "workflow_dispatch"})
+        steps = workflow["jobs"]["windows"]["steps"]
+        for step in steps:
+            if "uses" in step:
+                self.assertRegex(step["uses"], r"^actions/[^@]+@[0-9a-f]{40}$")
+        self.assertFalse(steps[0]["with"]["persist-credentials"])
+        self.assertIn("python scripts/run-tests.py --portable", [s.get("run") for s in steps])
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
