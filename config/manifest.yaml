@@ -249,6 +249,8 @@ skills:
     network: offline
     resources:
       - skills/delivery-pipeline/agents/openai.yaml
+      - skills/delivery-pipeline/scripts/runtime_evidence.py
+      - skills/delivery-pipeline/references/runtime.md
   container-linux:
     category: engineering
     origin: personal

@@ -19,4 +19,6 @@ description: 开发 Kotlin JVM、Android 和 Compose 应用，处理 Gradle、�
 
 ## 验证
 
+对现有的 AndroidJUnitRunner 原始报告，可用 delivery-pipeline 的 runtime_evidence.py 核对每个测试启动、结束、总数和最终状态。另查设备与应用构建身份，不把 JVM、模拟器和真机合并计数。被过滤或分片的测试另与预定清单对账。
+
 用受控调度器或显式信号验证取消、快速切换、延迟响应、重复订阅和并发写入。JVM 可验业务与协程。Android 分别检查编译、lint、单元测试和设备交互，覆盖旋转、离线与重建。缺 SDK、模拟器或设备时逐项声明未验证。

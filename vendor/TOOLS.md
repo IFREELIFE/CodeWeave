@@ -1,5 +1,11 @@
 # 审查与资料检索工具
 
+## v3.9 可选的环境验证
+
+[MySQL 本机演练](../scripts/mysql-lab.py)使用 Windows MySQL Community Server 8.0.46 的 mysqld.exe 与 mysql.exe。指定受信任的安装目录 `py -3 -I -B scripts/mysql-lab.py --mysql-bin $bin`。只创建临时实例，不接受外部连接信息。需有足够临时磁盘空间和本机共享内存权限。无可用程序时请保留未验证状态。
+
+Docker Compose 5.6.0 已解析合成配置。设备和运行中容器的实际结果按[运行证据说明](../skills/delivery-pipeline/references/runtime.md)另行核对。回归中的样例文本仅测试核对器。
+
 ## v3.8 框架复跑
 
 在 v3.5 环境基础上增加 SQLAlchemy 2.1.10 与 [Spring Boot 本机依赖清单](../tests/labs/spring_check.py)。按 Maven 标准布局从当前用户的 `.m2/repository` 选择已核实的指定版本 JAR，使用 JDK 25 编译为 Java 21 目标。只执行已知类路径，不运行 Maven 插件，不下载依赖。复跑前自行核实缓存来源。新增两项独立验收，缺少环境时报告失败，不能沿用上次成绩。
