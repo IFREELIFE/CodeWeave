@@ -65,5 +65,8 @@ if probe.returncode == 0 or b'Agent Reach does not let tools read' not in probe.
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--runtime-only"]:
+        check_tools()
+        sys.exit(0)
     run_args = [sys.executable, "-B", "-X", "utf8", root / "scripts/doctor.py", *sys.argv[1:]]
     sys.exit(subprocess.call(run_args))

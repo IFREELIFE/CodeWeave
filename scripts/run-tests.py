@@ -8,14 +8,30 @@ import unittest
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--online", action="store_true", help="离线测试通过后，另查五个公开样例")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--online", action="store_true", help="离线测试通过后，另查五个公开样例")
+mode.add_argument("--portable", action="store_true", help="运行独立仓库回归，不需要 Agent Reach 私有环境")
 args = parser.parse_args()
 sys.path.insert(0, str(root / "scripts"))
 sys.dont_write_bytecode = True
-suite = unittest.defaultTestLoader.discover(str(root / "tests"))
+loader = unittest.TestLoader()
+if args.portable:
+    class PortableLoader(unittest.TestLoader):
+        def getTestCaseNames(self, cls):
+            names = super().getTestCaseNames(cls)
+            if cls.__module__ == "test_library" and cls.__name__ == "Library":
+                names.remove("test_disallowed_workflows")
+            return names
+
+    loader = PortableLoader()
+    print("PORTABLE 不运行 Agent Reach 环境专用的 1 项入口检查和 6 项模拟", flush=True)
+suite = loader.discover(str(root / "tests"))
 if not suite.countTestCases():
     sys.exit("没有发现测试")
-passed = unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful()
+result = unittest.TextTestRunner(verbosity=2).run(suite)
+passed = result.wasSuccessful() and result.testsRun > len(result.skipped)
+if args.portable:
+    sys.exit(0 if passed else 1)
 reach = subprocess.run([root / ".runtime/reach/Scripts/python.exe", "-I", "-B", "-X", "utf8",
                         root / "tests/reach_cases.py"], timeout=60)
 if not passed or reach.returncode:

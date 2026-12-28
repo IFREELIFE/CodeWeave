@@ -58,19 +58,21 @@ def markdown(root):
 def review_files(root):
     files = [*root.glob("*.md"), root / "vendor/TOOLS.md", root / "VERSION",
              root / ".gitattributes", root / ".gitignore"]
-    for folder in ("skills", "scripts", "config", "templates", "tests"):
+    for folder in ("skills", "scripts", "config", "templates", "tests", ".github", "docs"):
         files.extend((root / folder).rglob("*"))
     return sorted(f.relative_to(root).as_posix() for f in files
                   if f.is_file() and (f.name in ("VERSION", ".gitattributes", ".gitignore") or
-                                      f.suffix in {".md", ".py", ".mjs", ".yaml", ".ps1", ".sha256", ".ts",
+                                      f.suffix in {".md", ".py", ".mjs", ".yaml", ".yml", ".ps1", ".sha256", ".ts",
                                                    ".vue", ".rs", ".kt", ".java", ".toml", ".json", ".lock"}))
 
 
-def check_index():
+def check_index(portable=False):
     expected = catalog(ROOT)
     if expected != (ROOT / "INDEX.md").read_text(encoding="utf8"):
         raise ValueError("索引过期，请运行 scripts/index.py")
     count = markdown(ROOT)
+    if portable:
+        return f"{count} 个入口（仅库内校验）"
     validator = Path(os.getenv("CODEX_HOME") or Path.home() / ".codex") / "skills/.system/skill-creator/scripts/quick_validate.py"
     if validator.is_file():
         for entry in sorted((ROOT / "skills").glob("*/SKILL.md")):
@@ -253,18 +255,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--discovery", action="store_true")
     parser.add_argument("--review", action="store_true", help="另列出人工审查范围")
+    parser.add_argument("--portable", action="store_true", help="只查仓库，独立于个人配置、Codex 和可选工具")
     args = parser.parse_args()
-    checks = [("清单与资源", lambda: len(manifest(ROOT))), ("索引、格式与链接", check_index),
-              ("协作流程", lambda: len(workflows())), ("全局接入", host),
+    if args.portable and args.discovery:
+        parser.error("--portable 与 --discovery 不能同时使用")
+    checks = [("清单与资源", lambda: len(manifest(ROOT))), ("索引、格式与链接", lambda: check_index(args.portable)),
+              ("协作流程", lambda: len(workflows())),
               ("固定上游资源", releases.vendor_check),
-              ("依赖版本", releases.dependencies), ("权限约束", lambda: bool(releases.policies())),
+              ("依赖版本", lambda: releases.dependencies(portable=args.portable)), ("权限约束", lambda: bool(releases.policies())),
               ("Web 离线检索", web_check),
               ("UI 离线设计", design_check), ("后端架构与接口", architecture_check),
               ("调试、测试与数据库", reference_check),
               ("项目识别、创建与规划", project_check),
               ("本地工程技能", lambda: len(practice_check())),
-              ("技能候选评估", evaluation_check),
-              ("委托审查与公开检索", lambda: runpy.run_path(str(ROOT / "scripts/check-tools.py"))["check_tools"]())]
+              ("技能候选评估", evaluation_check)]
+    if args.portable:
+        print("PORTABLE 不验证全局接入、Codex、OCR 和 Agent Reach 的运行环境")
+    else:
+        checks.extend([("全局接入", host),
+                       ("委托审查与公开检索", lambda: runpy.run_path(str(ROOT / "scripts/check-tools.py"))["check_tools"]())])
     if args.discovery:
         checks.append(("库外 Codex 发现", discovery))
     if args.review:

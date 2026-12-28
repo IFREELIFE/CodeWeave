@@ -1,0 +1,98 @@
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import install
+import preflight
+
+
+class Profiles(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name).resolve()
+        self.config = self.home / ".codex"
+        self.config.mkdir()
+        self.alias = self.home / ".agents/skills"
+        self.rules = self.config / "AGENTS.md"
+        self.a, self.b = self.home / "我的 library", self.home / "other"
+        for path in self.a, self.b:
+            (path / "skills").mkdir(parents=True)
+            (path / "INDEX.md").write_text("sample")
+            (path / "skills/data").write_text("kept")
+
+    def apply(self, action="install", root=None):
+        return install.configure(action, root or self.a, self.home, self.config)
+
+    def test_lifecycle(self):
+        original = b"\xef\xbb\xbf# existing\r\nline"
+        self.rules.write_bytes(original)
+        self.apply()
+        self.apply()
+        self.apply("status")
+        self.assertEqual(self.rules.read_bytes().count(install.MARKER), 1)
+        with self.assertRaises(ValueError):
+            self.apply(root=self.b)
+        self.apply("switch", self.b)
+        self.assertTrue(self.alias.samefile(self.b / "skills"))
+        with self.assertRaises(ValueError):
+            self.apply("uninstall")
+        self.apply("switch", self.a)
+        self.apply("uninstall")
+        self.apply("uninstall")
+        self.assertEqual(self.rules.read_bytes(), original)
+        self.assertFalse(os.path.lexists(self.alias))
+        for root in self.a, self.b:
+            self.assertEqual((root / "skills/data").read_text(), "kept")
+
+    def test_new_profile_and_override(self):
+        self.apply()
+        self.apply("uninstall")
+        self.assertFalse(self.rules.exists())
+        override = self.config / "AGENTS.override.md"
+        override.write_bytes(b"custom\n")
+        self.apply()
+        self.assertFalse(self.rules.exists())
+        self.apply("uninstall")
+        self.assertEqual(override.read_bytes(), b"custom\n")
+
+    def test_protect_existing(self):
+        self.alias.mkdir(parents=True)
+        (self.alias / "unrelated").write_text("unchanged")
+        with self.assertRaises(ValueError):
+            self.apply()
+        self.assertFalse(self.rules.exists())
+        self.assertEqual((self.alias / "unrelated").read_text(), "unchanged")
+
+    def test_protect_manual_link(self):
+        self.alias.parent.mkdir()
+        install.bind(self.a / "skills", self.alias)
+        for action in ("install", "switch", "uninstall"):
+            with self.assertRaises(ValueError):
+                self.apply(action)
+        self.assertTrue(self.alias.samefile(self.a / "skills"))
+
+    def test_restore_link_on_failure_and_drift(self):
+        self.apply()
+        old = self.rules.read_bytes()
+        with patch.object(install, "save", side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                self.apply("switch", self.b)
+        self.apply("status")
+        self.assertEqual(self.rules.read_bytes(), old)
+        self.rules.write_bytes(old + b"user edit")
+        with self.assertRaises(ValueError):
+            self.apply("uninstall")
+        self.assertTrue(self.alias.samefile(self.a / "skills"))
+        self.assertTrue(self.rules.read_bytes().endswith(b"user edit"))
+
+    def test_secret_scan_never_echoes_data(self):
+        sample = b"gh" + b"p_" + b"Z" * 36
+        for path, blob in [("src/test", sample), ("a/.env.prod", b""), (".runtime/x", b""),
+                           ("key", b"-----BEGIN " + b"PRIVATE KEY-----")]:
+            with self.assertRaises(ValueError) as exc:
+                preflight.inspect(path, blob)
+            self.assertNotIn(sample.decode(), str(exc.exception))
+        preflight.inspect("docs/setup.md", b"PyYAML==6.0.4")

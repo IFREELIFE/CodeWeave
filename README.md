@@ -2,7 +2,21 @@
 
 CodeWeave（经纬）是一套面向 Codex 的 AI 软件工程增强技能库，覆盖项目创建、需求分析、架构设计、编码实现、自动化测试、代码审查、故障诊断、项目交付及跨会话持续开发。重点支持 Java、Rust、Python、JavaScript、TypeScript、Vue 和 Kotlin，融合 UI/UX 设计、Rust GUI、数据库、分布式系统与 DevOps 等专业能力，通过模块化管理、多技能协作与自动化验证，提升 AI 的工程实践能力、开发效率和交付质量。
 
-当前为 **v5.0.1**。34 个个人技能各有独立入口和一条主流程。完整清单见[个人技能索引](INDEX.md)。本次修复和兼容性变化见[更新记录](CHANGELOG.md)。历史评审见 [v5.0](REVIEW-v5.md)、[v4.0](REVIEW-v4.md)、[v3.5](REVIEW-v3.5.md) 和 [v3.0](REVIEW-v3.md)。
+**v5.1.0** · [English](README.en.md) · [34 个技能](INDEX.md) · [安装与回退](docs/setup.md) · [更新记录](CHANGELOG.md) · [发布版本](https://github.com/IFREELIFE/CodeWeave/releases)
+
+## 快速开始
+
+在 Windows 安装 Git 2.41+、Python 3.11+、Node.js 22+ 和 Codex。可自选克隆目录。以下命令只接入基础技能，按需另装公开检索和委托审查工具。
+
+```powershell
+git clone https://github.com/IFREELIFE/CodeWeave.git
+Set-Location CodeWeave
+py -3 -m pip install --only-binary=:all: PyYAML==6.0.4
+py -3 -B -X utf8 scripts/install.py install
+py -3 -B -X utf8 scripts/install.py status
+```
+
+已有手工接入时保留原配置，只用 `status` 核对路径。仅体验仓库可运行 `py -3 -B -X utf8 scripts/doctor.py --portable`。完整验证需要[可选环境](vendor/TOOLS.md)。历史评审见 [v5.0](REVIEW-v5.md)、[v4.0](REVIEW-v4.md)、[v3.5](REVIEW-v3.5.md) 和 [v3.0](REVIEW-v3.md)。
 
 ## 如何开始一项工作
 

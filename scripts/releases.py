@@ -132,20 +132,25 @@ def check_environment(python, root=ROOT):
     return len(deps)
 
 
-def dependencies(root=ROOT):
+def dependencies(root=ROOT, *, portable=False):
     if sys.version_info < (3, 11):
         raise ValueError("需要 Python 3.11+")
     git = subprocess.check_output(["git", "--version"], timeout=10).decode()
     if tuple(map(int, re.search(r"(\d+)\.(\d+)", git).groups())) < (2, 41):
         raise ValueError("需要 Git 2.41+")
-    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "exit 0"],
-                   check=True, timeout=15)
+    if not portable or sys.platform == "win32":
+        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "exit 0"],
+                       check=True, timeout=15)
     config = settings(root)
     check_pins(config)
     used = {d for item in config.values() for d in item.get("dependencies", [])}
     unknown = used - {"python", "git", "node", "powershell", "reach", "ocr"}
     if unknown:
         raise ValueError(f"缺少依赖检查规则 {unknown}")
+    if portable:
+        for name in BUNDLES:
+            artifact(name, config[name])
+        return f"Python {sys.version.split()[0]} / {git.strip()} / {len(locked(root))} 个可选依赖已锁定"
     return check_environment(root/".runtime/reach/Scripts/python.exe", root)
 
 
