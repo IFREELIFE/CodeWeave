@@ -11,3 +11,4 @@ vendor/jeffallan/** -text
 vendor/awesome-copilot/** -text
 vendor/project-scaffolding/** -text
 vendor/spec-kit/** -text
+tests/services/*.sh text eol=lf

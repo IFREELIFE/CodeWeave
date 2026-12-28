@@ -14,6 +14,7 @@ def evaluate(root=ROOT):
     rows = workflows(root, config=names)
     scenarios = yaml.safe_load((root / "tests/scenarios.yaml").read_text(encoding="utf8"))
     combinations = yaml.safe_load((root / "tests/combinations.yaml").read_text(encoding="utf8"))
+    combinations.extend(json.loads((root / "tests/v6/route.json").read_text(encoding="utf8")))
     if set(scenarios) != set(names) or not combinations:
         raise ValueError("场景清单缺失或过期")
     failures, counts = [], dict(include=0, exclude=0, explicit=0, combined=0)

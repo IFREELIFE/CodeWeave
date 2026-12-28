@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS reservations (
+    request_id TEXT PRIMARY KEY,
+    units INTEGER NOT NULL CHECK (units BETWEEN 1 AND 500)
+);

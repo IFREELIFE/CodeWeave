@@ -126,14 +126,36 @@ impl Desk {
 
     fn draw(&mut self, ctx: &Context) {
         let busy = self.job.is_some();
+        // Consume the shortcut before the multiline editor sees it as a line break.
+        let submit = ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, Key::Enter));
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.spacing_mut().item_spacing.y = 12.0;
             ui.add_space(8.0);
-            ui.label(
-                RichText::new("LOCAL  /  INVENTORY")
-                    .monospace()
-                    .color(Color32::from_rgb(120, 207, 201)),
-            );
+            ui.horizontal(|ui| {
+                let dark = ui.visuals().dark_mode;
+                let accent = if dark {
+                    Color32::from_rgb(120, 207, 201)
+                } else {
+                    Color32::from_rgb(12, 95, 91)
+                };
+                ui.label(
+                    RichText::new("LOCAL  /  INVENTORY")
+                        .monospace()
+                        .color(accent),
+                );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui
+                        .button(if dark { "Light theme" } else { "Dark theme" })
+                        .clicked()
+                    {
+                        ctx.set_visuals(if dark {
+                            egui::Visuals::light()
+                        } else {
+                            egui::Visuals::dark()
+                        });
+                    }
+                });
+            });
             ui.heading("Batch inspector");
             ui.label("Enter whole quantities separated by spaces or new lines.");
             ui.add_enabled_ui(!busy, |ui| {
@@ -152,7 +174,7 @@ impl Desk {
             });
             ui.horizontal_wrapped(|ui| {
                 let run = ui.add_enabled(!busy, egui::Button::new("Calculate   Ctrl+Enter"));
-                if run.clicked() || ctx.input(|i| i.modifiers.ctrl && i.key_pressed(Key::Enter)) {
+                if run.clicked() || submit {
                     self.start(ctx);
                 }
                 if ui.add_enabled(busy, egui::Button::new("Cancel")).clicked() {
@@ -172,7 +194,7 @@ impl Desk {
                     ));
                 }
                 Some(Err(message)) => {
-                    ui.colored_label(Color32::LIGHT_RED, *message);
+                    ui.colored_label(ui.visuals().error_fg_color, *message);
                 }
                 None if !busy => {
                     ui.label("Ready to calculate");
@@ -306,5 +328,119 @@ mod tests {
         });
         let out = ctx.run(input, |c| desk.draw(c));
         assert!(!out.shapes.is_empty() && desk.job.is_some());
+    }
+
+    fn render(
+        desk: &mut Desk,
+        ctx: &Context,
+        width: f32,
+        scale: f32,
+        events: Vec<egui::Event>,
+    ) -> Vec<(String, egui::Rect)> {
+        let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, 360.0));
+        let mut input = egui::RawInput {
+            screen_rect: Some(rect),
+            events,
+            ..Default::default()
+        };
+        input
+            .viewports
+            .get_mut(&egui::ViewportId::ROOT)
+            .unwrap()
+            .native_pixels_per_point = Some(scale);
+        let frame = ctx.run(input, |c| desk.draw(c));
+        assert_eq!(frame.pixels_per_point, scale);
+        frame
+            .shapes
+            .into_iter()
+            .filter_map(|paint| {
+                let egui::Shape::Text(label) = paint.shape else {
+                    return None;
+                };
+                let area = egui::Rect::from_min_size(label.pos, label.galley.size());
+                let name = label.galley.text().to_owned();
+                assert!(
+                    paint.clip_rect.expand(1.0).contains_rect(area),
+                    "clipped {name} at {area:?}"
+                );
+                assert!(
+                    rect.expand(1.0).contains_rect(area),
+                    "off screen {name} at {area:?}"
+                );
+                Some((name, area))
+            })
+            .collect()
+    }
+
+    fn click(desk: &mut Desk, ctx: &Context, text: &str) {
+        let pos = render(desk, ctx, 480., 1., vec![])
+            .into_iter()
+            .find(|(label, _)| label == text)
+            .unwrap()
+            .1
+            .center();
+        for pressed in [true, false] {
+            render(
+                desk,
+                ctx,
+                480.,
+                1.,
+                vec![
+                    egui::Event::PointerMoved(pos),
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+        }
+    }
+
+    #[test]
+    fn theme_and_result_fit_minimum_and_regular_viewports() {
+        for visuals in [egui::Visuals::dark(), egui::Visuals::light()] {
+            for width in [320., 480.] {
+                for scale in [1., 1.5, 2.] {
+                    let ctx = Context::default();
+                    ctx.set_visuals(visuals.clone());
+                    let mut desk = Desk::new(false, Arc::default());
+                    desk.report = Some(compute(&desk.input, &AtomicBool::new(false)));
+                    let labels = render(&mut desk, &ctx, width, scale, vec![]);
+                    for name in [
+                        "Calculate   Ctrl+Enter",
+                        "Cancel",
+                        "96 units",
+                        "7 entries    /    Largest batch 31",
+                    ] {
+                        assert!(labels.iter().any(|(s, _)| s == name), "missing {name}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pointer_changes_theme_and_retries_bad_batch() {
+        let ctx = Context::default();
+        ctx.set_visuals(egui::Visuals::dark());
+        let mut desk = Desk::new(false, Arc::default());
+        click(&mut desk, &ctx, "Light theme");
+        assert!(!ctx.style().visuals.dark_mode);
+        for (input, expected) in [("2 -1", "Use nonnegative quantities"), ("1 2", "3 units")] {
+            desk.input = input.into();
+            click(&mut desk, &ctx, "Calculate   Ctrl+Enter");
+            assert!(desk.job.is_some());
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            while desk.job.is_some() {
+                desk.poll(&ctx);
+                assert!(std::time::Instant::now() < deadline);
+                thread::yield_now();
+            }
+            assert!(render(&mut desk, &ctx, 480., 1., vec![])
+                .iter()
+                .any(|(s, _)| s == expected));
+        }
     }
 }

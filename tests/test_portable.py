@@ -78,6 +78,22 @@ class Profiles(unittest.TestCase):
         self.assertFalse(self.rules.exists())
         self.assertEqual((self.alias / "unrelated").read_text(), "unchanged")
 
+    def test_incomplete_install_can_be_detached(self):
+        self.apply()
+        (self.a / "INDEX.md").unlink()
+        for action in ("install", "status"):
+            with self.assertRaisesRegex(ValueError, "INDEX"):
+                self.apply(action)
+        self.apply("uninstall")
+
+    def test_quoted_keys_and_negative_controls(self):
+        for key in ("api_key", "secret-key", "access_token", "password"):
+            for separator in (":", "="):
+                with self.assertRaises(ValueError):
+                    preflight.inspect("settings", ('"' + key + '"' + separator + '"'+ "demo"*6 + '"').encode())
+        for value in (b'{"password":"${PASSWORD}"}', b'{"password_hint":"Use long passphrases"}'):
+            preflight.inspect("settings", value)
+
     def test_protect_manual_link(self):
         self.alias.parent.mkdir()
         install.bind(self.a / "skills", self.alias)
@@ -101,6 +117,8 @@ class Profiles(unittest.TestCase):
         self.assertTrue(self.rules.read_bytes().endswith(b"user edit"))
 
     def test_secret_scan_never_echoes_data(self):
+        with self.assertRaises(ValueError):
+            preflight.inspect("settings", b'"access_token":\n  "' + b"demo"*6 + b'"')
         sample = b"gh" + b"p_" + b"Z" * 36
         for path, blob in [("src/test", sample), ("a/.env.prod", b""), (".runtime/x", b""),
                            ("key", b"-----BEGIN " + b"PRIVATE KEY-----")]:

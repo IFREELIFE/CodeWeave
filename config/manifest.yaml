@@ -67,10 +67,18 @@ skills:
       - scripts/install.py
       - scripts/preflight.py
       - scripts/compare.py
+      - scripts/stack_lab.py
+      - scripts/service_lab.py
+      - scripts/gui_lab.py
+      - tests/v6/route.json
+      - tests/v6/lifecycle.py
+      - tests/v6/measure.py
+      - tests/v6/check_upgrade.py
       - tests/comparison/README.md
       - tests/comparison/pack.json
       - tests/comparison/events.rs
       - tests/comparison/judge.py
+      - tests/comparison/judge_v6.py
       - tests/comparison/pilot.json
       - docs/setup.md
       - README.en.md
@@ -112,6 +120,7 @@ skills:
     resources:
       - skills/project-creation/agents/openai.yaml
       - skills/project-creation/scripts/check_target.py
+      - skills/project-creation/scripts/scaffold.py
       - skills/project-planning/references/handoff.md
       - vendor/project-scaffolding/LICENSE
       - vendor/project-scaffolding/working-slice.md
@@ -194,6 +203,7 @@ skills:
       - skills/project-continuity/agents/openai.yaml
       - skills/project-continuity/scripts/baseline.py
       - skills/project-continuity/scripts/scope_diff.py
+      - skills/project-continuity/scripts/resume_map.py
   change-impact-analysis:
     category: development
     origin: personal

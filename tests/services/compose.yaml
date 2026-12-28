@@ -1,0 +1,28 @@
+# One-shot drills on private sockets. No network, published ports or persistent data.
+x-drill: &drill
+  read_only: true
+  network_mode: none
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=160m,mode=1777"]
+  pids_limit: 64
+  mem_limit: 384m
+  restart: "no"
+services:
+  postgres:
+    <<: *drill
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    user: "70:70"
+    entrypoint: ["/bin/sh", "/postgres.sh"]
+    configs: [postgres.sh]
+  redis:
+    <<: *drill
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: "999:999"
+    entrypoint: ["/bin/sh", "/redis.sh"]
+    configs: [redis.sh]
+configs:
+  postgres.sh:
+    file: ./postgres.sh
+  redis.sh:
+    file: ./redis.sh

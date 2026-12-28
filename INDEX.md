@@ -23,7 +23,7 @@
 - [performance-engineering](skills/performance-engineering/SKILL.md) — 建立性能基线，定位 CPU、内存、I/O、排队与吞吐瓶颈，进行受控基准、负载测试和优化前后对照。单条 SQL 调优优先数据库工程。
 - [project-acceptance](skills/project-acceptance/SKILL.md) — 对真实项目、功能里程碑或交付版本做综合验收。把需求对齐到修订、测试报告、实测范围和未验证项，核对 JUnit 与跨端证据，给出是否满足约定的结论。单纯编写测试、代码审查、生成计划或实际部署使用对应技能。
 - [project-continuity](skills/project-continuity/SKILL.md) — 根据项目交接、实际分支和文件内容恢复进度。用于中断后接手、跨会话续做、检查过期记录和用户改动。初次拆解任务由项目规划负责。
-- [project-creation](skills/project-creation/SKILL.md) — 从空目录或只读参考样例创建独立可运行的项目、服务、应用或命令行工具。完成源码、依赖配置、启动、业务验证和交接，支持跨技术栈实现同类功能。仅要求分析、规划或在原工程内改功能时无需新建项目。
+- [project-creation](skills/project-creation/SKILL.md) — 从空目录或只读参考样例创建独立可运行的项目、服务、应用或命令行工具。含 Spring Boot + Vue、Axum、FastAPI、egui、Tauri + Vue、Android Compose 和多语言项目生成、验证与交接。仅分析、规划或改原工程时无需新建项目。
 - [project-intelligence](skills/project-intelligence/SKILL.md) — 接手已有项目，识别技术栈、工作区、模块结构、入口、构建与测试方式，梳理真实调用关系。适用于多语言仓库和只读项目分析。简单改动、技术选型问答和从空目录创建工程无需全库扫描。
 - [project-planning](skills/project-planning/SKILL.md) — 制定软件项目开发计划，按功能拆解任务、依赖和分阶段验收，记录基础交接或恢复上次项目进度后继续开发。适合长期或跨模块项目。单文件小修、通用问答、课程进度和单项测试策略无需触发。
 - [python-engineering](skills/python-engineering/SKILL.md) — 实现 Python 包、CLI、异步服务和 FastAPI 接口，处理类型约束、隔离环境、事件循环与性能。单纯运行已有命令不触发。

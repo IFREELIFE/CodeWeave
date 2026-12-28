@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = ["model", "iced", "slint", "tauri"]
+default-members = ["model"]
+
+[profile.dev]
+debug = 0
+incremental = false

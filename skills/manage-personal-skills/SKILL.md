@@ -35,3 +35,9 @@ description: 在 CodeWeave 创建、改进、查重、归档个人 Codex 技能�
 按用户要求停用时，先检查引用，再把对应目录移至 `archive\` 下的唯一名称，刷新索引并记录。归档目录不在个人技能扫描路径内。
 
 若技能没有出现，检查 `$HOME\.agents\skills` 是否指向当前库的 skills，核对入口文件、同名技能及禁用设置。在其他目录的新会话复查。已有目录有内容时保留原文件，不直接覆盖。全新副本先运行 `scripts/doctor.py --portable`，按[安装说明](../../docs/setup.md)复核当前接入与回退路径。
+
+## 对照与阅读预算
+
+`scripts/route.py --context-chars 2500` 以技能入口正文字符数安排首轮阅读。later 里的职责保留，执行对应操作前补读，若主入口超限则先调整预算。字符数不能当作模型用量。
+
+用同一份 `tests/v6/measure.py` 和 `tests/v6/check_upgrade.py` 分别检查两个已审查的副本。固定输入与环境，记录旧结果、新结果和不适用的部分。七栈、桌面、服务与项目演练分别使用 `scripts/stack_lab.py`、`scripts/gui_lab.py`、`scripts/service_lab.py` 和 `tests/v6/lifecycle.py`。按实测区分构建、功能、交互和部署。

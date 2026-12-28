@@ -20,7 +20,7 @@ class Selection(unittest.TestCase):
         self.assertEqual(result["passed"], result["total"], result["failures"])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for item in ("config/manifest.yaml", "config/workflows.yaml", "tests/scenarios.yaml"):
+            for item in ("config/manifest.yaml", "config/workflows.yaml", "tests/scenarios.yaml", "tests/v6/route.json"):
                 (root / item).parent.mkdir(exist_ok=True)
                 shutil.copyfile(ROOT / item, root / item)
             (root / "tests/combinations.yaml").write_text("- task: '$project-creation'\n  expect: []\n")

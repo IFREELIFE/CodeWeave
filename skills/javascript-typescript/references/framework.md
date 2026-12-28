@@ -33,3 +33,9 @@
 - 取消回调可能同步重入。先把新请求登记为当前，再中止旧请求。成功、失败与 finally 都用身份比较。对照 tests/bench/latest_check.mjs 重放 A 被 B 取消、A 的监听器又启动 C 的交错，最终只能发布 C。
 - 大流用 pipeline 传播错误和关闭。测慢消费者、提前断开、半包和异常。实时重连要记录已应用序号，按缺口补拉状态。对长期运行服务核对计时器、订阅和连接是否随客户端关闭释放。
 - TS 公共包用声明输出做消费者契约。把旧消费者在新包下编译，另用带说明的 @ts-expect-error 验证禁止输入确实报错。对判别联合用 never 约束分支遗漏，运行测试另验新版本未知枚举。跨包检查 project references 和生成物滞后。
+
+## 可复现的边界检查
+
+JavaScript 流处理在多字节字符、CRLF 之间逐字节切块并在最后 flush。核对末尾残缺字符实际被拒绝。TypeScript 局部更新打开 strict 和 exactOptionalPropertyTypes，分别测字段缺省、false、0、null 清空及非法外部输入。让类型拒绝和运行时解析各有独立反例。
+
+从完整 CodeWeave 仓库运行 `python scripts/stack_lab.py --stack javascript --stack typescript`。依赖见 `tests/stacks/README.md`。先验证正常路径，再要求每个有意改坏的副本在指定断言处失败。把同一风险转写为目标项目的测试。

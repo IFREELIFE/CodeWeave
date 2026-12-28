@@ -1,0 +1,5 @@
+/target/
+/tauri/node_modules/
+/tauri/dist/
+/tauri/gen/
+/tauri/icons/

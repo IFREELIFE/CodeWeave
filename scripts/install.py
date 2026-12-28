@@ -84,6 +84,11 @@ def configure(action, root, home, config):
         raise ValueError("已有技能目录或文件，拒绝覆盖")
     target = root / "skills"
     current = alias.resolve() if linked else None
+    if action != "uninstall":
+        index = root / "INDEX.md"
+        if (linklike(target) or not target.is_dir() or linklike(index)
+                or not index.is_file() or not index.stat().st_size):
+            raise ValueError("副本不完整，检查 skills 与 INDEX.md")
     if action == "status":
         if current != target or not alias.is_dir() or str(root / "INDEX.md").encode() not in data:
             raise ValueError("此副本未接入或索引路径不匹配")
@@ -109,8 +114,6 @@ def configure(action, root, home, config):
         base, created = data, before is None
     remove = action == "uninstall"
     after = (None if created and not base else base) if remove else base + block(root, created)
-    if not remove and (linklike(target) or not target.is_dir() or not (root / "INDEX.md").is_file()):
-        raise ValueError("副本不完整")
     parent.mkdir(exist_ok=True, parents=True)
     config.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=parent) as scratch:

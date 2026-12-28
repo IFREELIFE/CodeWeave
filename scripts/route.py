@@ -86,6 +86,10 @@ def design_intents(text):
     for clause in re.split(r"[,。;.!?\n]|(?:另外|另行|同时|并且|以及|并|和)(?=设计|规划|评审)", text):
         # Remove only the consumption phrase, retaining new design work around it.
         target = CONSUME.sub(" ", clause)
+        if re.search(r"客户端.{0,10}(?:切到|切换到|迁移到|适配|接入)", target) and not re.search(r"设计|定义|新增接口", target):
+            target = re.sub(r"(?:api|接口)契约", " ", target)
+        if keyboard_work(clause):
+            clause += " 界面设计"
         if re.search(r"(?:设计|规划|建模).{0,18}?(?:(?<![a-z0-9])api(?![a-z0-9])|接口|后端服务|后端任务|后端进程|数据库)"
                      r"|(?:评审|审查|审核)(?:一个)?后端服务(?!的?代码)", target):
             target += " 接口设计"
@@ -98,6 +102,11 @@ def design_intents(text):
             clause += " 界面设计"
         visual.append(clause)
     return " ".join(backend), " ".join(visual)
+
+
+def keyboard_work(text):
+    return bool(re.search(r"(?:加上?|补充?|优化|改进|实现|修复).{0,10}(?:键盘导航|焦点管理|键盘无障碍)", text)
+                and not re.search(r"(?:不|不要|禁止|无需)(?:加上?|实现|改动?).{0,8}(?:键盘|焦点)", text))
 
 
 def engineering_intent(text):
@@ -127,6 +136,12 @@ def engineering_intent(text):
         text += " 数据库工程"
     if re.search(r"(?:补充?|编写|增加|设计)(?:一组|一些)?(?:边界|异常|兼容性|并发)(?:测试|用例)", text):
         text += " 补测试"
+    if re.search(r"(?:排查|修复|定位)(?:kafka|队列|消息|事件|消费者|服务)?重复消费", text):
+        text += " 排查报错"
+    if re.search(r"(?:补充?|新增|增加|编写)(?:协程|异步|请求|任务)(?:取消|超时|重入|失败)测试", text):
+        text += " 补测试"
+    if re.search(r"(?:postgresql|mysql|sqlite|数据库).{0,14}表迁移", text):
+        text += " 数据库工程"
     return text
 
 
@@ -135,6 +150,8 @@ def project_intents(text):
     request = re.sub(r"(?:不要|不用|无需|不必|别|禁止)(?:再|做)?(?:继续开发|接手|分析|识别|规划|制定|创建|新建|初始化)"
                      r"[^,。;!?但]{0,18}", " ", text)
     identify = request
+    if re.search(r"(?:画出?|绘制|生成|分析|梳理|查看).{0,12}模块依赖图", request):
+        identify += " 梳理模块依赖"
     if re.search(r"(?:接手|接管|梳理|摸清|熟悉|了解)[^,。;!?]{0,14}(?:项目|仓库|工程|代码库|技术栈|模块结构)"
                  r"|(?:识别|分析|查看|检查)[^,。;!?]{0,14}(?:技术栈|工程结构|项目结构|模块依赖|调用链)"
                  r"|只读(?:分析|检查|查看|了解)[^,。;!?]{0,12}(?<!原)(?<!参考)(?<!源)(?:项目|仓库|工程|代码库)"
@@ -146,6 +163,8 @@ def project_intents(text):
     create = re.sub(product + r"的?(?=单元测试|测试用例|文档|说明|配置文件|目录结构|开发计划|实施计划|建议|readme)",
                     " ", request)
     create = create.replace("设计系统", "设计规范")
+    if re.search(r"生成(?:一个|一套)?.{0,32}(?:可运行|可启动|可编译)的?" + product, create):
+        create += " 创建独立工程"
     if re.search(r"(?:空目录|新目录|独立目录)[^,。;!?]{0,24}重写|重写(?:一个)?(?:同款|同类|类似)" + product +
                  r"|(?:新建|创建|搭建|初始化|从零开发|从头开发)[^,。;!?]{0,28}" + product +
                  r"|(?:做|写|开发|实现)一(?:个|套|款)[^,。;!?]{0,16}(?:项目|应用|系统|网站|工具|客户端)"
@@ -153,6 +172,8 @@ def project_intents(text):
                  r"|\b(?:create|scaffold|bootstrap|build) (?:a |an |new ){1,2}[^,.;!?]{0,24}\b(?:project|app|cli|service)\b", create):
         create += " 创建独立工程"
     planning = request
+    if re.search(r"交接(?:记录)?(?:继续|接着)(?:做|完成|实现|开发)", request):
+        planning += " 项目规划"
     if re.search(r"(?:核对|更新|检查|恢复|同步)(?:项目|开发|任务|迭代)进度|任务依赖"
                  r"|(?:给|做|列|出|制定|提供)[^,。;!?]{0,10}(?:改造|开发|实施)方案"
                  r"|(?:项目|工程|开发).{0,22}拆(?:解|分|下|一下)?任务", request):
@@ -201,6 +222,10 @@ def specialist_inputs(text, rows, projects, names, stack):
     practice = re.sub(r"(?:禁止(?!依赖|路径)|不用|不要|不做|无需|不需要)[^,。;!?但]{1,25}", " ", practice)
     practice = re.sub(r"(?:只|仅)(?:改|修改|更新)[^,。;!?]{0,18}(?:文案|错别字|注释)", " ", practice)
     inputs = {n: practice for n, cfg in names.items() if cfg.get("origin") == "personal"}
+    if re.search(r"(?:消息|事件|kafka|排查|修复|定位|处理|避免|防止)重复消费|死信队列", practice):
+        inputs["distributed-systems"] = practice + " 幂等消费"
+    if re.search(r"交接(?:记录)?(?:继续|接着)|(?:检查|比较|对比|核对).{0,8}交接前后", practice):
+        inputs["project-continuity"] = practice + " 交接记录"
     if re.search(r"验收(?:一下|下|本次)?(?:这个|这次|当前|我的|本)?(?:工程|项目|里程碑|版本)"
                  r"|(?:项目|版本|工程)[^,。;!?]{0,10}(?:能否|能不能|是否可以)交付", practice):
         inputs["project-acceptance"] = practice + " 项目验收"
@@ -235,7 +260,14 @@ def specialist_inputs(text, rows, projects, names, stack):
             code += " 实现 " + " ".join(stack)
     if re.search(r"(?:仅|只)(?:做|进行)?(?:代码审查|审查代码|评审代码|识别技术栈|读识别)", code):
         code = ""
+    if re.search(r"(?:只|仅)(?:写|编写|提供)(?:教程|说明|文档|介绍)", code) and not re.search(
+            r"[,;。](?:另外|还要|再|同时)?(?:实现|开发|修复|编写代码)", code):
+        code = ""
     inputs.update(dict.fromkeys(STACK_SKILLS, code))
+    if re.search(r"客户端.{0,10}(?:切到|切换到|迁移到|适配|接入).{0,10}(?:api|接口)", code):
+        inputs["javascript-typescript"] = code + " 实现"
+    if keyboard_work(code):
+        inputs["vue-engineering"] = code + " 交互"
     inputs["rust-engineering"] = rust_desktop_input(code)
     if contains(text, REVIEW) and not re.search("拆分|分拆|回退|提交到|冲突|分支合并", text):
         inputs["git-delivery"] = ""
@@ -327,6 +359,25 @@ def describe(row):
     return text
 
 
+def reading_plan(rows, limit, root=ROOT):
+    """Bound the first read; never drop a matched responsibility."""
+    if limit < 1:
+        raise ValueError("预算必须为正数")
+    used, entries, seen = 0, [], set()
+    for row in rows:
+        name = row["primary"]
+        if name in seen:
+            continue
+        seen.add(name)
+        path = f"skills/{name}/SKILL.md"
+        size = len((root / path).read_text("utf8"))
+        now = size + used <= limit
+        if now:
+            used += size
+        entries.append(dict(name=name, entry=path, chars=size, phase="now" if now else "later"))
+    return dict(budget=limit, planned=used, total=sum(e["chars"] for e in entries), entries=entries)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", nargs="?", help="仅输入脱敏短语，也可通过标准输入提供")
@@ -335,8 +386,14 @@ def main():
                         choices=("java", "kotlin", "rust", "python", "py", "vue", "javascript", "typescript", "js", "ts"),
                         help="已核实的目标模块技术栈，可重复。仅为未指定语言的实现工作补充线索")
     parser.add_argument("--json", action="store_true", help="仅输出候选技能与相对入口，不回显请求")
+    parser.add_argument("--context-chars", type=int, help="首轮正文字符预算。仅生成阅读顺序，未选入的责任仍须后续检查")
     args = parser.parse_args()
     matches = suggest(args.task if args.task is not None else sys.stdin.read(), offline=args.offline, stack=args.stack)
+    if args.context_chars is not None:
+        if args.context_chars < 1:
+            parser.error("预算必须为正数")
+        print(json.dumps(reading_plan(matches, args.context_chars), ensure_ascii=False))
+        return
     if args.json:
         print(json.dumps([{"name": r["primary"], "entry": f"skills/{r['primary']}/SKILL.md"}
                           for r in matches], ensure_ascii=False))

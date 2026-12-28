@@ -1,0 +1,151 @@
+[
+  {
+    "task": "我想写个能拖入 CSV 的 Rust 桌面程序，选 iced",
+    "expect": [
+      "rust-engineering"
+    ]
+  },
+  {
+    "task": "为 Slint 的 Rust 窗口加上取消按钮",
+    "expect": [
+      "rust-engineering"
+    ]
+  },
+  {
+    "task": "给旧仓库画出模块依赖图",
+    "expect": [
+      "project-intelligence",
+      "multi-repo-delivery"
+    ]
+  },
+  {
+    "task": "对比交接前后的需求正文并找出要重跑的检查",
+    "expect": [
+      "project-continuity"
+    ]
+  },
+  {
+    "task": "生成一个 Vue + Java 后台的可运行工程",
+    "expect": [
+      "project-creation",
+      "java-engineering",
+      "vue-engineering"
+    ]
+  },
+  {
+    "task": "从零做一个 Rust 桌面工具",
+    "expect": [
+      "project-creation",
+      "rust-engineering"
+    ]
+  },
+  {
+    "task": "处理旧的 outbox 消息重投并做消费者去重",
+    "expect": [
+      "distributed-systems"
+    ]
+  },
+  {
+    "task": "排查重复消费，核对死信和租约",
+    "expect": [
+      "systematic-debugging",
+      "distributed-systems"
+    ]
+  },
+  {
+    "task": "给 Kotlin 服务补协程取消测试",
+    "expect": [
+      "automated-testing",
+      "kotlin-engineering"
+    ]
+  },
+  {
+    "task": "把 TypeScript 客户端切到新 API 契约并联调",
+    "expect": [
+      "javascript-typescript",
+      "contract-integration"
+    ]
+  },
+  {
+    "task": "不要联网，接手旧的 Java 工程并梳理模块依赖",
+    "expect": [
+      "project-intelligence"
+    ]
+  },
+  {
+    "task": "只写说明，介绍 Rust 的 GUI 生态",
+    "expect": []
+  },
+  {
+    "task": "按原来的交接继续做，先核对上次的变更范围",
+    "expect": [
+      "project-planning",
+      "project-continuity"
+    ]
+  },
+  {
+    "task": "不要做界面，只排查 Kafka 重复消费",
+    "expect": [
+      "systematic-debugging",
+      "distributed-systems"
+    ]
+  },
+  {
+    "task": "为 PostgreSQL 设计可回滚的表迁移",
+    "expect": [
+      "database-engineering"
+    ]
+  },
+  {
+    "task": "给 Vue 页面加上键盘导航和焦点管理",
+    "expect": [
+      "ui-ux-pro-max",
+      "vue-engineering"
+    ]
+  },
+  {
+    "task": "请不要排查重复消费，只改文案",
+    "expect": []
+  },
+  {
+    "task": "生成一个 Kotlin 项目的说明文档",
+    "expect": []
+  },
+  {
+    "task": "只读查看现有仓库的模块依赖图",
+    "expect": [
+      "project-intelligence",
+      "multi-repo-delivery"
+    ]
+  },
+  {
+    "task": "禁止联网，$agent-reach 查询公开仓库",
+    "expect": []
+  },
+  {
+    "task": "按交接继续做订单功能，补充并发测试",
+    "expect": [
+      "project-planning",
+      "automated-testing",
+      "project-continuity"
+    ]
+  },
+  {
+    "task": "不要补测试，只修复重复消费",
+    "expect": [
+      "systematic-debugging",
+      "distributed-systems"
+    ]
+  },
+  {
+    "task": "不要改实现，只运行现有测试",
+    "expect": []
+  },
+  {
+    "task": "给这个 Vue 组件加键盘导航，不要改后台服务",
+    "expect": [
+      "ui-ux-pro-max",
+      "vue-engineering"
+    ]
+  }
+]

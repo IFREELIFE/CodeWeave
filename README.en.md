@@ -1,6 +1,8 @@
 # CodeWeave
 
-**v5.2.0** · [中文](README.md) · [Skill catalog](INDEX.md) · [Changes](CHANGELOG.md) · [Releases](https://github.com/IFREELIFE/CodeWeave/releases)
+**v6.0.0** · [中文](README.md) · [Skill catalog](INDEX.md) · [Changes](CHANGELOG.md) · [Releases](https://github.com/IFREELIFE/CodeWeave/releases)
+
+Run `python skills/project-creation/scripts/scaffold.py --help` from the complete checkout. Choose one of seven starters and an empty directory outside the library. Read HANDOFF.md and use impact.json to plan retests after changes. See the [v6 evidence and limits](REVIEW-v6.md), [language drills](tests/stacks/README.md), [Rust desktop checks](tests/gui/README.md) and [service recovery exercises](tests/services/README.md).
 
 CodeWeave adds 34 engineering skills to Codex. Use them to explore a repository, build a new project, resume work, trace changes and verify delivery. The main stacks are Java, Rust, Python, JavaScript, TypeScript, Vue and Kotlin. Most skill content is in Chinese.
 

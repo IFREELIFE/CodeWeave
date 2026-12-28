@@ -47,3 +47,51 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - run: python scripts/preflight.py
+
+  services:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: docker compose -f tests/services/compose.yaml run --rm --no-deps postgres
+      - run: docker compose -f tests/services/compose.yaml run --rm --no-deps redis
+      - run: kubectl kustomize tests/services > "$RUNNER_TEMP/job.yaml"
+
+  reservations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test the generated Axum server against private PostgreSQL
+        run: |
+          python3 skills/project-creation/scripts/scaffold.py axum "$RUNNER_TEMP/reserve"
+          cd "$RUNNER_TEMP/reserve"
+          export PATH="$(pg_config --bindir):$PATH"
+          export PGDATA="$RUNNER_TEMP/pg"
+          socket="$(mktemp -d)"
+          initdb -D "$PGDATA" -U postgres -A trust --no-locale -E UTF8
+          trap 'pg_ctl -m fast -w stop' EXIT
+          pg_ctl -o "-c listen_addresses='' -c unix_socket_directories=$socket" -l "$RUNNER_TEMP/pg.log" -w start
+          export TEST_POSTGRES="host=$socket user=postgres dbname=postgres"
+          cargo test --locked -- --include-ignored
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and test the generated Compose project
+        run: |
+          python3 skills/project-creation/scripts/scaffold.py android "$RUNNER_TEMP/mobile"
+          cd "$RUNNER_TEMP"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          curl -fsSL --retry 3 -o gradle.zip https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+          echo 'bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531  gradle.zip' | sha256sum -c -
+          unzip -q gradle.zip
+          ./gradle-8.14.3/bin/gradle --no-daemon -p mobile :app:testDebugUnitTest :app:assembleDebug

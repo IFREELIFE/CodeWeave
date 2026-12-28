@@ -46,9 +46,14 @@ def read(path):
     return json.loads(path.read_text("utf8"), object_pairs_hook=unique)
 
 
-def suite():
+def suite(schema=2):
+    if type(schema) is not int or schema not in (1, 2):
+        raise ValueError("未知评测版本")
+    names = ("pack.json", "judge.py", "events.rs")
+    if schema == 2:
+        names += ("judge_v6.py",)
     return {name: digest((SUITE / name).read_bytes().replace(b"\r\n", b"\n"))
-            for name in ("pack.json", "judge.py", "events.rs")}
+            for name in names}
 
 
 def prepare(folder, stable, candidate, seed, model, effort, isolation, rounds=1):
@@ -60,7 +65,7 @@ def prepare(folder, stable, candidate, seed, model, effort, isolation, rounds=1)
     if len(pack) != 8 or len({item["name"] for item in pack}) != 8:
         raise ValueError("expected eight distinct tasks")
     folder.mkdir(parents=True)
-    plan = dict(schema=1, seed=seed, model=model, effort=effort, isolation=isolation,
+    plan = dict(schema=2, seed=seed, model=model, effort=effort, isolation=isolation,
                 rounds=rounds, suite=suite(), groups=list(GROUPS), jobs=[])
     rng = random.Random(seed)
     for turn in range(1, rounds+1):
@@ -84,7 +89,7 @@ def prepare(folder, stable, candidate, seed, model, effort, isolation, rounds=1)
 
 def verify_plan(folder, expected):
     plan = read(folder / "plan.json")
-    if digest(canonical(plan)) != expected or plan["suite"] != suite():
+    if digest(canonical(plan)) != expected or plan["suite"] != suite(plan["schema"]):
         raise ValueError("冻结摘要或题库不一致")
     tasks = {t["name"]: t for t in read(SUITE / "pack.json")}
     expected_set = {(r, k, a) for r in range(1, plan["rounds"]+1) for k in tasks for a in GROUPS}
@@ -126,28 +131,36 @@ def telemetry(events, elapsed_ms):
     return metrics
 
 
-def grade(folder, job):
+def grade(folder, job, schema=2):
     answer = folder / job["id"] / "answer.json"
     if not answer.exists():
         return {"status": "missing", "checks": None, "answer": None}
     if answer.is_symlink() or answer.stat().st_size > 256000:
         raise ValueError("异常答卷")
-    sha = digest(answer.read_bytes())
-    files = read(answer)
+    data = answer.read_bytes()
+    sha = digest(data)
+    try:
+        files = json.loads(data.decode("utf8"), object_pairs_hook=unique)
+        if isinstance(files, dict):
+            for source in files.values():
+                if isinstance(source, str):
+                    source.encode("utf8")
+    except (ValueError, RecursionError):
+        return {"status": "invalid", "checks": 0, "answer": sha}
     if (not isinstance(files, dict) or set(files) != set(job["files"]) or
             any(not isinstance(v, str) or not v.strip() for v in files.values())):
         return {"status": "invalid", "checks": 0, "answer": sha}
-    if job["case"] in ("contract", "bug") and not shutil.which("node"):
-        raise ValueError("缺少 Node")
-    if job["case"] == "gui" and not shutil.which("rustc"):
-        raise ValueError("缺少 Rust")
+    tool = {"contract": "node", "bug": "node", "gui": "rustc"}.get(job["case"])
+    if tool and not shutil.which(tool):
+        return {"status": "unverified", "checks": None, "answer": sha, "reason": "missing " + tool}
+    judge = SUITE / ("judge.py" if schema == 1 else "judge_v6.py")
     with tempfile.TemporaryDirectory() as tmp:
         for name, source in files.items():
             if not re.fullmatch(r"[a-z]+[.](?:py|mjs|rs)", name):
                 raise ValueError("文件名越界")
             (Path(tmp) / name).write_bytes(source.encode())
         try:
-            result = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", SUITE / "judge.py", job["case"]],
+            result = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", judge, job["case"]],
                                     cwd=tmp, capture_output=True, timeout=75)
         except subprocess.TimeoutExpired:
             return {"status": "timeout", "checks": None, "answer": sha}
@@ -207,7 +220,7 @@ def evaluate(folder, expected, received):
         path = folder / job["id"] / "metrics.json"
         metrics = read(path) if path.exists() else dict.fromkeys(METRICS)
         validate_metrics(metrics)
-        rows.append(dict(**job, **grade(folder, job), metrics=metrics))
+        rows.append(dict(**job, **grade(folder, job, plan["schema"]), metrics=metrics))
     if receipt(folder, verify_plan(folder, expected)) != received:
         raise ValueError("评分期间答卷或指标发生变化")
     return dict(frozen=expected, received=received, rows=rows, **summarize(rows))

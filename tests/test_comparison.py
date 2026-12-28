@@ -11,7 +11,7 @@ class MatchedTrials(unittest.TestCase):
     def test_public_summary_recomputes(self):
         report = c.read(c.SUITE / "pilot.json")
         self.assertEqual(len(report["rows"]), 24)
-        self.assertEqual(report["conditions"]["suite"], c.suite())
+        self.assertEqual(report["conditions"]["suite"], c.suite(1))
         for k, value in c.summarize(report["rows"]).items():
             self.assertEqual(report[k], value)
 
@@ -23,6 +23,8 @@ class MatchedTrials(unittest.TestCase):
         self.plan = c.verify_plan(self.folder, self.frozen)
 
     def test_paired_and_private(self):
+        self.assertEqual(self.plan["schema"], 2)
+        self.assertIn("judge_v6.py", self.plan["suite"])
         self.assertEqual(len(self.plan["jobs"]), 24)
         for trial in self.plan["jobs"]:
             text = (self.folder / trial["id"] / "prompt.txt").read_text("utf8")
@@ -94,3 +96,22 @@ class MatchedTrials(unittest.TestCase):
         report = c.summarize(rows)
         self.assertEqual(report["paired"]["C-A"]["wins"], 1)
         self.assertEqual(report["paired"]["C-B"]["n"], 0)
+
+    def test_bad_files_do_not_cancel_other_jobs(self):
+        for i, data in enumerate((b'{"a":', b'{"a":1,"a":2}', b'\xff'), 1):
+            (self.folder / f"{i:04d}/answer.json").write_bytes(data)
+        receipt = c.receipt(self.folder, self.plan)
+        rows = c.evaluate(self.folder, self.frozen, receipt)["rows"]
+        self.assertEqual([r["status"] for r in rows], ["invalid"] * 3 + ["missing"] * 21)
+
+    def test_race_and_toolchain(self):
+        import runpy
+        source = runpy.run_path(str(c.ROOT / "tests/v6/check_upgrade.py"))["UNSAFE_POOL"]
+        job = next(j for j in self.plan["jobs"] if j["case"] == "concurrency")
+        c.write(self.folder / job["id"] / "answer.json", {"pool.py": source})
+        result = c.grade(self.folder, job)
+        self.assertEqual((result["status"], result["checks"]), ("failed", 2))
+        job = next(j for j in self.plan["jobs"] if j["case"] == "gui")
+        c.write(self.folder / job["id"] / "answer.json", {"ui.rs": "pub struct Ui;"})
+        with patch.object(c.shutil, "which", return_value=None):
+            self.assertEqual(c.grade(self.folder, job)["status"], "unverified")

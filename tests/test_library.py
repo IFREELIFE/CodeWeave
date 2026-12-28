@@ -30,7 +30,8 @@ class Library(unittest.TestCase):
     def test_missing_resource(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for folder in ["config", "skills", "templates", "scripts", "vendor", "docs", ".github", "tests/comparison"]:
+            for folder in ["config", "skills", "templates", "scripts", "vendor", "docs", ".github", "tests/comparison",
+                           "tests/v6"]:
                 shutil.copytree(ROOT / folder, root / folder)
             shutil.copyfile(ROOT / "README.en.md", root / "README.en.md")
             manifest(root)

@@ -11,7 +11,7 @@ GRADLE_TOKEN = re.compile(
     r"'''[\s\S]*?(?:'''|\Z)|"
     r'"(?:\\.|[^"\\])*"|'
     r"'(?:\\.|[^'\\])*'|"
-    r"""\bproject\(\s*(?P<quote>["']):(?P<path>[\w.:-]+)(?P=quote)\s*\)"""
+    r"""\bproject\(\s*(?:path\s*[:=]\s*)?(?P<quote>["']):(?P<path>[\w.:-]+)(?P=quote)\s*\)"""
 )
 KOTLIN_MARKER = re.compile(r"/\*|\*/")
 GROOVY_MARKER = re.compile(r"\*/")
@@ -42,6 +42,7 @@ class LocalDependencies:
         self.requests = []
         self.gradle_roots = set()
         self.gradle_modules = set()
+        self.cargo_roots = {}
 
     def collect(self, source, name, data):
         def request(kind, target):
@@ -69,17 +70,32 @@ class LocalDependencies:
                         else:
                             request("workspace", value.rsplit("@", 1)[0] if "@" in value[1:] else dep)
         elif name in {"Cargo.toml", "pyproject.toml"}:
-            groups = (data.get(k, {}) for k in ("dependencies", "dev-dependencies", "build-dependencies"))
+            sections = ("dependencies", "dev-dependencies", "build-dependencies")
+            groups = [data.get(k, {}) for k in sections]
+            if name == "Cargo.toml":
+                workspace = data.get("workspace")
+                if isinstance(workspace, dict):
+                    self.cargo_roots[source] = workspace
+                targets = data.get("target", {})
+                if isinstance(targets, dict):
+                    for table in targets.values():
+                        if isinstance(table, dict):
+                            groups.extend(table.get(k, {}) for k in sections)
             if name == "pyproject.toml":
                 tool = data.get("tool", {})
-                groups = (tool.get("uv", {}).get("sources", {}), tool.get("poetry", {}).get("dependencies", {}))
+                poetry = tool.get("poetry", {})
+                groups = [tool.get("uv", {}).get("sources", {}), poetry.get("dependencies", {})]
+                if isinstance(poetry.get("group"), dict):
+                    groups.extend(v.get("dependencies", {}) for v in poetry["group"].values()
+                                  if isinstance(v, dict))
             for deps in groups:
                 if isinstance(deps, dict):
-                    for spec in deps.values():
-                        if isinstance(spec, dict) and "path" in spec:
-                            request("path", spec["path"])
-                        elif isinstance(spec, dict) and spec.get("workspace") is True:
-                            request("inherited", None)
+                    for dep, specs in deps.items():
+                        for spec in (specs if isinstance(specs, list) else [specs]):
+                            if isinstance(spec, dict) and "path" in spec:
+                                request("path", spec["path"])
+                            elif isinstance(spec, dict) and spec.get("workspace") is True:
+                                request("inherited", dep)
         elif name.startswith("settings.gradle"):
             self.gradle_roots.add(source)
         elif name.startswith("build.gradle"):
@@ -110,6 +126,24 @@ class LocalDependencies:
         unresolved, edges = Counter(), set()
         for source, name, kind, target in self.requests:
             dest = None
+            if name == "Cargo.toml" and kind == "inherited":
+                member = PurePosixPath(source)
+                base = next((p.as_posix() for p in (member, *member.parents)
+                             if p.as_posix() in self.cargo_roots), None)
+                if base is not None:
+                    ws = self.cargo_roots[base]
+                    deps = ws.get("dependencies", {})
+                    members = ws.get("members", [])
+                    rel = member.relative_to(base).as_posix()
+                    if (isinstance(deps, dict) and isinstance(members, list)
+                            and (rel in members or source == base)
+                            and not ws.get("exclude")):
+                        spec = deps.get(target)
+                        value = spec.get("path") if isinstance(spec, dict) else None
+                        if isinstance(value, str) and value and ":" not in value and value[0] not in "/\\":
+                            path = posixpath.normpath(posixpath.join(base, value.replace("\\", "/")))
+                            if name in known.get(path, ()):
+                                dest = path
             if kind == "path" and isinstance(target, str) and target:
                 value = target.replace("\\", "/")
                 if not value.startswith("/") and ":" not in value:

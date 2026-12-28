@@ -13,8 +13,8 @@ SECRETS = re.compile(rb"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----"
                      rb"|\b(?:gh[opusr]_|github_pat_|sk-(?:proj-)?)[A-Za-z0-9_-]{30,}"
                      rb"|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"
                      rb"|https?://[^\s/:@]{1,80}:[^\s/@]{3,100}@"
-                     rb"|(?i:\b(?:api[_-]?key|access[_-]?token|secret[_-]?key|password)\s*[:=]\s*"
-                     rb"""['"][A-Za-z0-9+_./=-]{16,}['"])""")
+                     rb"""|(?i:(?<!\w)["']?(?:api[_-]?key|access[_-]?token|secret[_-]?key|password)["']?\s*[:=]\s*"""
+                     rb"""(?:["'][^"'\r\n\s]{16,}["']|[A-Za-z0-9+_./=-]{16,}(?=\s|$|[,}#])))""")
 
 
 def git(*args):

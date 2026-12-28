@@ -63,7 +63,8 @@ def review_files(root):
     return sorted(f.relative_to(root).as_posix() for f in files
                   if f.is_file() and (f.name in ("VERSION", ".gitattributes", ".gitignore") or
                                       f.suffix in {".md", ".py", ".mjs", ".yaml", ".yml", ".ps1", ".sha256", ".ts",
-                                                   ".vue", ".rs", ".kt", ".java", ".toml", ".json", ".lock"}))
+                                                   ".vue", ".rs", ".kt", ".java", ".toml", ".json", ".lock",
+                                                   ".kts", ".html", ".css", ".sh", ".properties", ".xml", ".sql", ".txt"}))
 
 
 def check_index(portable=False):

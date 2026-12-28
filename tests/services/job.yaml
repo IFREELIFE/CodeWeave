@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cw-service-drills
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+        runAsNonRoot: true
+        fsGroup: 2200
+      containers:
+        - name: redis
+          image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+          command: ["/bin/sh", "/drills/redis.sh"]
+          securityContext:
+            runAsUser: 999
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 384Mi}
+          volumeMounts:
+            - {name: scripts, mountPath: /drills, readOnly: true}
+            - {name: redis, mountPath: /tmp}
+        - name: postgres
+          image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+          command: ["/bin/sh", "/drills/postgres.sh"]
+          securityContext:
+            runAsUser: 70
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 384Mi}
+          volumeMounts:
+            - {name: scripts, mountPath: /drills, readOnly: true}
+            - {name: postgres, mountPath: /tmp}
+      volumes:
+        - name: scripts
+          configMap:
+            name: cw-service-drills
+        - name: postgres
+          emptyDir: {sizeLimit: 160Mi}
+        - name: redis
+          emptyDir: {sizeLimit: 160Mi}

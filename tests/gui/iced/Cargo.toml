@@ -1,0 +1,9 @@
+[package]
+name = "batch-iced"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+batch-model = { path = "../model" }
+iced = { version = "=0.13.1", default-features = false, features = ["tiny-skia", "fira-sans"] }
