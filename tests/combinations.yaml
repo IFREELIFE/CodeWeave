@@ -143,3 +143,25 @@
   expect: [project-acceptance]
 - task: "只读接手这个仓库，梳理模块依赖，给我一份改造方案"
   expect: [project-intelligence, project-planning]
+- task: "不允许访问 GitHub，核对版本验收证据"
+  expect: [project-acceptance]
+- task: "不要用 GitHub，核对项目验收报告"
+  expect: [project-acceptance]
+- task: "不访问 GitHub，只核对测试报告"
+  expect: [project-acceptance]
+- task: "参考现有 Java 版本，在空目录用 Rust 重写一个同类项目"
+  expect: [project-creation, reference-project-development, rust-engineering]
+- task: "前端只改文案，后端验收当前版本"
+  expect: [project-acceptance]
+- task: "验收当前版本，前端只改文案"
+  expect: [project-acceptance]
+- task: "按上次交接继续改库存"
+  expect: [project-planning, project-continuity]
+- task: "继续完成"
+  expect: [project-continuity]
+- task: "继续完成今天的练习"
+  expect: []
+- task: "按上次交接继续改库存，验收当前版本，不要部署"
+  expect: [project-planning, project-continuity, project-acceptance]
+- task: "不要联网，$agent-reach，核对项目验收报告"
+  expect: [project-acceptance]

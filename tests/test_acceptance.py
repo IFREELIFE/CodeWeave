@@ -103,6 +103,8 @@ class Acceptance(unittest.TestCase):
             ("test('ok',()=>{})", True, 0),
             ("test.skip('deferred',()=>{})", False, 0),
             ("test.todo('wip')", False, 0),
+            ("test('main',async t=>{await t.test('child',()=>{});t.skip('blocked')})", False, 0),
+            ("test('main',async t=>{await t.test('child',()=>{});t.todo('pending')})", False, 0),
             ("test('bad',()=>{throw Error('red')})", False, 1),
             ("test('parent',async t=>{await t.test('ok',()=>{});throw Error('parent')})", False, 1),
             ("describe('suite',()=>{after(()=>{throw Error('teardown')});test('ok',()=>{})})", False, 1),
@@ -115,9 +117,35 @@ class Acceptance(unittest.TestCase):
             self.xml.write_bytes(p.stdout)
             self.result["checks"]["api"]["exit_code"] = p.returncode
             report = self.check()
-            self.assertEqual(report["ok"], expected)
+            self.assertEqual(report["ok"], expected, body)
+            if not code and not expected:
+                self.assertGreater(report["checks"]["api"]["skipped"], 0)
             if code:
                 self.assertIn("process", report["checks"]["api"]["issues"])
+
+    def test_run_totals_never_add_passes(self):
+        report = ('<testsuites><testcase name="leaf"/><!-- tests 2 --><!-- pass 2 -->'
+                  '<!-- fail 0 --><!-- skipped 0 --><!-- cancelled 0 --><!-- todo 0 --></testsuites>')
+        self.xml.write_text(report)
+        self.assertEqual(self.check()["checks"]["api"]["passed"], 1)
+        for invalid in (report.replace("pass 2", "pass 1"), report.replace("<!-- todo 0 -->", ""),
+                        report.replace("<!-- todo 0 -->", "<!-- todo 0 --><!-- todo 0 -->")):
+            self.xml.write_text(invalid)
+            with self.assertRaises(ValueError):
+                self.check()
+
+    def test_node_distinct_files(self):
+        for name in ("a.mjs", "b.mjs"):
+            (self.root / name).write_text("import test from 'node:test';test('same title',()=>{});")
+        p = subprocess.run(["node", "--test", "--test-reporter=junit", "a.mjs", "b.mjs"],
+                           cwd=self.root, capture_output=True, timeout=20, check=True)
+        self.xml.write_bytes(p.stdout)
+        self.result["checks"]["api"]["exit_code"] = p.returncode
+        self.assertEqual(self.check()["checks"]["api"]["passed"], 2)
+        self.xml.write_text('<testsuite><testcase file="a.mjs" name="x"/>'
+                            '<testcase file="./a.mjs" name="x"/></testsuite>')
+        with self.assertRaises(ValueError):
+            self.check()
 
     def test_lab_copy_must_match(self):
         revision = runpy.run_path(str(ROOT / "scripts/accept-labs.py"))["revision"]

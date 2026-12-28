@@ -1,6 +1,6 @@
 agent-reach:
   include: [核对公开 GitHub Issue, 查看 V2EX 讨论]
-  exclude: [读取私有 GitHub 仓库, 本地 GitHub Actions 流水线配置, 请勿联网查 GitHub]
+  exclude: [读取私有 GitHub 仓库, 本地 GitHub Actions 流水线配置, 请勿联网查 GitHub, 不允许访问 GitHub]
 automated-testing:
   include: [补单元测试, 制定测试策略]
   exclude: [只运行现有测试, 测试网速]
@@ -44,7 +44,7 @@ reference-project-development:
   include: [只读对比参考项目和现有实现的功能差异, 按参考截图整理可观察行为, 跨栈重写命令行应用]
   exclude: [查找项目文档, 修正一个库存字段]
 project-continuity:
-  include: [分支切换后核对交接记录是否过期, 从中断处继续实现下单, 按交接继续昨天的修复]
+  include: [分支切换后核对交接记录是否过期, 从中断处继续实现下单, 按交接继续昨天的修复, 按之前交接继续改报表]
   exclude: [按日期复习课程, 创建空白项目, 继续上次的学习计划]
 change-impact-analysis:
   include: [库存字段从 qty 改为 available，列出影响范围和回归计划, 评估接口变更影响, 改库存字段前评估调用方]

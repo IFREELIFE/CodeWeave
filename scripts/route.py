@@ -63,7 +63,8 @@ LOCAL_ONLY = re.compile(
     r"(?:不(?:得|许|要|准|能|可|需要|允许|用)?|严禁|禁止|勿|别|无需|避免)\s*"
     r"(?:使用|访问|连接|请求|调用|进行|向)?(?:任何|一切|所有|外部的?)?(?:网络|外网|公网|互联网|联网|连网|外联|上网|在线检索|在线搜索)|"
     r"(?:只|仅)(?:允许|使用|用|查|读|看|限)?本机(?:缓存|文件|资料)|"
-    r"(?:请勿|禁止|不要|别|不得|不许|不用|无需)\s*(?:去|再)?(?:查询|查|使用|访问|检索|搜|搜索|调用|打开|看)"
+    r"(?:请勿|勿|禁止|不要|别|不得|不许|不用|无需|不允许|不准|不能|严禁|不)\s*"
+    r"(?:去|再)?(?:查询|查|使用|用|访问|检索|搜|搜索|调用|打开|看)"
     r"(?:公开的?)?(?:github(?! actions)|外部资料|公开网页|公网|youtube|v2ex|b站)|"
     r"(?:只|仅)(?:允许|使用|用|看|查看|检查|分析|审查|访问|读取|读查询|查询|限|在)?本地|"
     r"(?<![a-z])(?:private|confidential|internal[ -]only|non[ -]public|do not (?:access|use) (?:the )?(?:internet|network)|"
@@ -203,12 +204,12 @@ def specialist_inputs(text, rows, projects, names, stack):
     creation = next((r for r in rows if r["primary"] == "project-creation"), None)
     creating = creation and all(contains(projects["project-creation"], g) for g in creation["match"])
     if (creating or "重写" in practice) and re.search(
-            r"(?:参考|参照|仿照|只读的?).{0,22}(?:工程|项目|样例|示例|仓库|系统|应用)", practice):
+            r"(?:参考|参照|仿照|只读的?).{0,22}(?:工程|项目|样例|示例|仓库|系统|应用|版本|实现)", practice):
         inputs["reference-project-development"] = practice + " 参考开发"
 
     # Do not turn the language used by a reference into the target stack.
     code = re.sub(r"(?:参考|参照|仿照|(?:从|基于)只读的?)(?:(?!新建|创建|搭建|开发|实现|使用|改用)[^,。;!?]){0,18}?"
-                  r"(?:项目|仓库|样例|示例|工程|应用|系统)",
+                  r"(?:项目|仓库|样例|示例|工程|应用|系统|版本|实现)",
                   " ", practice)
     if creating or "重写" in code:
         code += " 实现"
@@ -241,15 +242,19 @@ def select(task, rows, names, *, offline=False, stack=()):
     # Preserve line breaks as clause separators before folding whitespace.
     task = normalize(";".join(task.splitlines()))
     offline = offline or bool(LOCAL_ONLY.search(task))
+    if re.fullmatch(r"(?:请)?(?:继续完成|接着做|接着完成|继续做完)[。!.]?", task):
+        task += " 恢复开发"
+    if re.search(r"(?:按|根据|接着)(?:上次|之前|昨天)的?交接(?:记录)?(?:继续|接着)(?:改|做|写|开发|实现|完成)", task):
+        task += ";继续项目开发"
     if (re.search(r"(?:昨天|上次|之前)(?:做到哪|做了一半|没做完).{0,30}(?:继续|接着)", task)
             and not re.search(r"学习|复习|上课|课程|不继续", task)):
-        task += " 继续项目开发"
+        task += ";继续项目开发"
     # Keep global access limits, but don't apply a copy-only instruction to independent work.
     denied = {n for group in DENIED.findall(task) for n in re.findall(r"\$([a-z0-9-]+)", group)}
     task = DENIED.sub(" ", task)
     if contains(task, ["只改文案", "仅改文案"]):
         clauses = re.split(r"[;。!?]|,?(?=另外|另行)|,(?=(?:前端|后端|客户端|服务端)?"
-                           r"(?:请|再|也)?(?:补|写|修复|排查|实现|设计|重构|开发|新增|\$))", task)
+                           r"(?:请|再|也)?(?:只改文案|仅改文案|核对|验收|补|写|修复|排查|实现|设计|重构|开发|新增|\$))", task)
         task = ";".join(c for c in clauses if not contains(c, ["只改文案", "仅改文案"]))
     projects = project_intents(task)
     eligible = [r for r in rows if r["primary"] not in denied and not contains(task, r.get("exclude", []))
@@ -262,7 +267,8 @@ def select(task, rows, names, *, offline=False, stack=()):
             row = next((r for r in eligible if r["primary"] == name), None)
             if row:
                 selected.append(row)
-        return selected
+        if selected or not all(offline and names[n].get("network") == "public" for n in explicit):
+            return selected
 
     text = re.sub(r"后台(?=服务|进程|任务|作业|守护程序)", "后端", task)
     text = re.sub(r"设计系统(?=架构|容量|边界|存储|数据库)", "系统设计 ", text)

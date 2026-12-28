@@ -37,7 +37,7 @@ def baseline(root, files, *, files_only=False, record=None, old_status=None):
     if not root.is_dir() or not 1 <= len(files) <= 100:
         raise ValueError("需要项目目录和 1 至 100 个关键文件")
     result = {"workspace": hashlib.sha256(os.fsencode(root)).hexdigest(),
-              "branch": None, "head": None, "status": None, "conflicts": False, "files": {}}
+              "branch": None, "head": None, "status": None, "conflicts": None, "files": {}}
     for file in files:
         rel = Path(file)
         if (rel.anchor or not rel.parts or any(p.startswith(".") or ":" in p for p in rel.parts)
@@ -45,16 +45,18 @@ def baseline(root, files, *, files_only=False, record=None, old_status=None):
             raise ValueError("只支持普通项目相对路径")
         result["files"][rel.as_posix()] = digest(root / rel)
     if files_only:
-        result["conflicts"] = None
         return result
-    if not os.path.lexists(root / ".git"):
+    repo = next((p for p in (root, *root.parents) if os.path.lexists(p / ".git")), None)
+    if repo is None:
         return result
-    validate(root / ".git")
+    validate(repo / ".git")
+    result["repository"] = hashlib.sha256(os.fsencode(repo)).hexdigest()
+    result["module"] = root.relative_to(repo).as_posix()
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
 
     def git(*args, optional=False):
         p = subprocess.run(["git", "--no-optional-locks", "-c", "core.fsmonitor=false",
-                            "-c", "core.untrackedCache=false", *args], cwd=root,
+                            "-c", "core.untrackedCache=false", *args], cwd=repo,
                            capture_output=True, timeout=15, env=env)
         if p.returncode and not (optional and p.returncode == 1):
             raise ValueError("无法核实本地 Git 状态")
@@ -69,7 +71,7 @@ def baseline(root, files, *, files_only=False, record=None, old_status=None):
     result["status"] = hashlib.sha256(status).hexdigest()
     # A first save can introduce one untracked file. Never hide a tracked edit or sibling.
     if record is not None and old_status and old_status != result["status"]:
-        own = b"?? " + os.fsencode(record.relative_to(root).as_posix())
+        own = b"?? " + os.fsencode(record.relative_to(repo).as_posix())
         filtered = b"\0".join(row for row in status.split(b"\0") if row != own)
         if hashlib.sha256(filtered).hexdigest() == old_status:
             result["status"] = old_status
@@ -78,11 +80,13 @@ def baseline(root, files, *, files_only=False, record=None, old_status=None):
 
 
 def delta(old, current):
-    if not isinstance(old, dict) or not isinstance(old.get("files"), dict) or old.keys() != current.keys():
+    optional = {"repository", "module"}
+    if (not isinstance(old, dict) or not isinstance(old.get("files"), dict)
+            or old.keys() - optional != current.keys() - optional):
         raise ValueError("交接格式不符")
     if old["workspace"] != current["workspace"]:
         return ["workspace"]
-    return sorted(k for k in current if k != "files" and current[k] != old[k]) + [
+    return sorted(k for k in current.keys() | old.keys() if k != "files" and current.get(k) != old.get(k)) + [
         "file:" + k for k in sorted(old["files"].keys() | current["files"].keys())
         if k not in old["files"] or k not in current["files"] or current["files"][k] != old["files"][k]]
 

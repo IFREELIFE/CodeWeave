@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import json
+import posixpath
 from pathlib import Path
 import re
 import stat
@@ -44,11 +45,27 @@ def tag(element):
     return element.tag.rsplit("}", 1)[-1]
 
 
+class ReportTree(ET.TreeBuilder):
+    """Node emits outcomes for parents only in its run summary, outside testcase."""
+
+    def __init__(self):
+        super().__init__()
+        self.totals = {}
+
+    def comment(self, text):
+        match = re.fullmatch(r"\s*(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*", text)
+        if match:
+            if match[1] in self.totals:
+                raise ValueError("duplicate run totals")
+            self.totals[match[1]] = int(match[2])
+
+
 def junit(path):
     raw = read(path, 8 << 20)
     if re.search(r"<!\s*(?:DOCTYPE|ENTITY)|\x00", raw, re.I):
         raise ValueError("declaration")
-    root = ET.fromstring(raw)
+    tree = ReportTree()
+    root = ET.fromstring(raw, parser=ET.XMLParser(target=tree))
     seen = set()
     ignored = {"properties", "system-out", "system-err"}
     common = {"name", "id", "time", "timestamp", "file", "line", "url", "hostname", "package",
@@ -76,7 +93,9 @@ def junit(path):
             if name in {"testsuites", "testsuite"}:
                 counts.update(suite(child, group, depth + 1))
             elif name == "testcase":
-                identity = (group, child.get("classname", ""), child.get("name", "").strip())
+                file = posixpath.normpath(child.get("file", "").strip().replace("\\", "/"))
+                identity = (group, file, child.get("classname", child.get("class", "")),
+                            child.get("name", "").strip())
                 if not identity[-1] or identity in seen:
                     raise ValueError("test identity")
                 seen.add(identity)
@@ -115,8 +134,18 @@ def junit(path):
         return counts
 
     counts = suite(root, (), 0)
-    return dict(passed=counts["passed"], failed=counts["failure"] + counts["error"],
-                skipped=counts["skipped"])
+    failed = counts["failure"] + counts["error"]
+    skipped = counts["skipped"]
+    totals = tree.totals
+    if totals.keys() & {"cancelled", "skipped", "todo", "fail"}:
+        if (set(totals) != {"tests", "pass", "fail", "cancelled", "skipped", "todo"}
+                or totals["tests"] != sum(v for k, v in totals.items() if k != "tests")
+                or totals["pass"] < counts["passed"]):
+            raise ValueError("inconsistent run totals")
+        # A parent isn't another leaf assertion. Never increase the pass count.
+        failed = max(failed, totals["fail"] + totals["cancelled"])
+        skipped = max(skipped, totals["skipped"] + totals["todo"])
+    return dict(passed=counts["passed"], failed=failed, skipped=skipped)
 
 
 def validate(doc):

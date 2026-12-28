@@ -30,6 +30,7 @@ class Continuity(unittest.TestCase):
 
     def test_non_git(self):
         old = self.scan()
+        self.assertIsNone(old["conflicts"])
         self.source.unlink()
         (self.root / "new.py").write_text("x=2")
         self.assertEqual(tools["delta"](old, self.scan()), ["file:main.py", "file:new.py"])
@@ -59,6 +60,24 @@ class Continuity(unittest.TestCase):
         before = self.source.read_bytes()
         self.assertTrue(self.scan()["conflicts"])
         self.assertEqual(self.source.read_bytes(), before)
+
+    def test_nested_module_does_not_miss_branch(self):
+        self.git("init", "-b", "main")
+        module = self.root / "api"
+        module.mkdir()
+        (module / "source.py").write_text("v=1")
+        self.git("add", ".")
+        self.git("commit", "-m", "start")
+        old = tools["baseline"](module, ["source.py"])
+        self.assertEqual(old["branch"], "main")
+        legacy = {k: v for k,v in old.items() if k not in {"module", "repository"}}
+        self.assertEqual(tools["delta"](legacy, old), ["module", "repository"])
+        self.git("switch", "-c", "other")
+        self.source.write_text("x=3")
+        self.git("commit", "-am", "config")
+        new = tools["baseline"](module, ["source.py"])
+        self.assertEqual(tools["delta"](old, new), ["branch", "head"])
+        self.assertIsNone(tools["baseline"](module, ["source.py"], files_only=True)["branch"])
 
     def test_files_only(self):
         (self.root / ".git").write_text("not a git file")
