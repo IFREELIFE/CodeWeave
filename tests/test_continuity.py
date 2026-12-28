@@ -79,6 +79,19 @@ class Continuity(unittest.TestCase):
         self.assertEqual(tools["delta"](old, new), ["branch", "head"])
         self.assertIsNone(tools["baseline"](module, ["source.py"], files_only=True)["branch"])
 
+    def test_shared_file_content_not_just_git_status(self):
+        self.git("init", "-b", "main")
+        module = self.root / "lib"
+        module.mkdir()
+        (module / "a.py").write_text("test")
+        old = tools["baseline"](module, ["a.py"], shared=["main.py"])
+        self.source.write_text("x=9")
+        new = tools["baseline"](module, ["a.py"], shared=["main.py"])
+        self.assertEqual(tools["delta"](old, new), ["shared"])
+        for name in ["../secret", "missing", ".env"]:
+            with self.assertRaises(ValueError):
+                tools["baseline"](module, ["a.py"], shared=[name])
+
     def test_files_only(self):
         (self.root / ".git").write_text("not a git file")
         cmd = [sys.executable, "-I", "-B", CLI, self.root, "main.py", "--files-only"]

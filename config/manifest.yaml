@@ -113,6 +113,7 @@ skills:
     resources:
       - skills/project-intelligence/agents/openai.yaml
       - skills/project-intelligence/scripts/inspect_project.py
+      - skills/project-intelligence/scripts/module_graph.py
       - vendor/awesome-copilot/LICENSE
       - vendor/awesome-copilot/stack-detection.md
       - vendor/awesome-copilot/inquiry-checkpoints.md

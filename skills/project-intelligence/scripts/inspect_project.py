@@ -4,8 +4,11 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import tomllib
+
+LocalDependencies = runpy.run_path(str(Path(__file__).with_name("module_graph.py")))["LocalDependencies"]
 
 MANIFESTS = {
     "pom.xml": "Maven", "build.gradle": "Gradle", "build.gradle.kts": "Gradle",
@@ -40,6 +43,7 @@ def inspect_project(root):
     if not root.is_dir():
         raise ValueError("请指定项目目录")
     modules, warnings = [], []
+    links = LocalDependencies()
     remaining, budget, skipped = MAX_FILES, MAX_TOTAL, 0
 
     def warn(message):
@@ -75,6 +79,7 @@ def inspect_project(root):
                     pkg = json.loads(read(path))
                     if not isinstance(pkg, dict):
                         raise ValueError()
+                    links.collect(item["path"], name, pkg)
                     item["workspaces"] |= bool(pkg.get("workspaces"))
                     scripts = pkg.get("scripts")
                     if isinstance(scripts, dict):
@@ -94,6 +99,7 @@ def inspect_project(root):
                         version(item, "Node.js", engines.get("node"))
                 elif name in {"Cargo.toml", "pyproject.toml"}:
                     obj = tomllib.loads(read(path))
+                    links.collect(item["path"], name, obj)
                     if name == "Cargo.toml":
                         item["workspaces"] |= "workspace" in obj
                         version(item, "Rust", obj.get("package", {}).get("rust-version"))
@@ -122,8 +128,11 @@ def inspect_project(root):
                     java = re.search(r"(?:<java\.version>|<maven\.compiler\.release>|JavaLanguageVersion\.of\()\s*(\d+(?:\.\d+)*)", config)
                     if java:
                         version(item, "Java", java[1])
+                    if name != "pom.xml" or re.search(r"<(?:\w+:)?project\b", config):
+                        links.collect(item["path"], name, config)
                 elif name.startswith("settings.gradle") or name == "pnpm-workspace.yaml":
                     item["workspaces"] = True
+                    links.collect(item["path"], name, None)
             except (ValueError, TypeError, AttributeError, RecursionError):
                 warn("配置需复核 " + path.relative_to(root).as_posix())
         return item
@@ -223,7 +232,8 @@ def inspect_project(root):
         if "Vue" in item["frameworks"]:
             hints.append("vue")
         item["stack_hints"] = sorted(set(hints))
-    return dict(modules=modules, warnings=warnings, skipped_links_or_special=skipped)
+    return dict(modules=modules, warnings=warnings, skipped_links_or_special=skipped,
+                dependencies=links.resolve(modules))
 
 
 if __name__ == "__main__":

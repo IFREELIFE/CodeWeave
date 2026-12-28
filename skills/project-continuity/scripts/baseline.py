@@ -32,26 +32,36 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def baseline(root, files, *, files_only=False, record=None, old_status=None):
+def baseline(root, files, *, files_only=False, record=None, old_status=None, shared=()):
     root = validate(Path(root).absolute())
     if not root.is_dir() or not 1 <= len(files) <= 100:
         raise ValueError("需要项目目录和 1 至 100 个关键文件")
     result = {"workspace": hashlib.sha256(os.fsencode(root)).hexdigest(),
               "branch": None, "head": None, "status": None, "conflicts": None, "files": {}}
-    for file in files:
+    def selected(base, file):
         rel = Path(file)
         if (rel.anchor or not rel.parts or any(p.startswith(".") or ":" in p for p in rel.parts)
                 or rel.suffix.lower() in {".key", ".pem", ".env", ".pfx", ".p12"}):
             raise ValueError("只支持普通项目相对路径")
-        result["files"][rel.as_posix()] = digest(root / rel)
+        return rel.as_posix(), digest(base / rel)
+
+    result["files"] = dict(selected(root, file) for file in files)
+    if shared and (files_only or len(shared) > 50):
+        raise ValueError("公共文件需 Git 仓库，最多 50 个")
     if files_only:
         return result
     repo = next((p for p in (root, *root.parents) if os.path.lexists(p / ".git")), None)
     if repo is None:
+        if shared:
+            raise ValueError("无法定位公共文件所属仓库")
         return result
     validate(repo / ".git")
     result["repository"] = hashlib.sha256(os.fsencode(repo)).hexdigest()
     result["module"] = root.relative_to(repo).as_posix()
+    if shared:
+        result["shared"] = dict(selected(repo, file) for file in shared)
+        if any(v is None for v in result["shared"].values()):
+            raise ValueError("公共文件缺失，请核实依赖范围")
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
 
     def git(*args, optional=False):
@@ -80,7 +90,7 @@ def baseline(root, files, *, files_only=False, record=None, old_status=None):
 
 
 def delta(old, current):
-    optional = {"repository", "module"}
+    optional = {"repository", "module", "shared"}
     if (not isinstance(old, dict) or not isinstance(old.get("files"), dict)
             or old.keys() - optional != current.keys() - optional):
         raise ValueError("交接格式不符")
@@ -96,6 +106,7 @@ if __name__ == "__main__":
     parser.add_argument("root")
     parser.add_argument("files", nargs="+")
     parser.add_argument("--previous", type=Path)
+    parser.add_argument("--shared", action="append", default=[], help="已获准核对的仓库根相对路径，可重复")
     parser.add_argument("--files-only", action="store_true", help="仅比对所选普通文件，不启动 Git")
     args = parser.parse_args()
     try:
@@ -109,12 +120,13 @@ if __name__ == "__main__":
             if not isinstance(old, dict):
                 raise ValueError("交接格式不符")
             now = baseline(args.root, args.files, files_only=args.files_only,
-                           record=prev, old_status=old.get("status"))
+                           record=prev, old_status=old.get("status"), shared=args.shared)
             changes = delta(old, now)
             covered = sorted(k for k, value in now["files"].items()
                              if value is not None and old["files"].get(k) is not None)
             print(json.dumps(dict(changes=changes, conflicts=now["conflicts"], covered=covered), ensure_ascii=False))
             raise SystemExit(int(bool(changes or now["conflicts"])))
-        print(json.dumps(baseline(args.root, args.files, files_only=args.files_only), ensure_ascii=False, indent=2))
+        print(json.dumps(baseline(args.root, args.files, files_only=args.files_only, shared=args.shared),
+                         ensure_ascii=False, indent=2))
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         parser.error(str(exc))

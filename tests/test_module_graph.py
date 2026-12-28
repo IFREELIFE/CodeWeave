@@ -1,0 +1,55 @@
+from pathlib import Path
+import json
+import runpy
+import tempfile
+import unittest
+
+from doctor import ROOT
+
+scan = runpy.run_path(str(ROOT / "skills/project-intelligence/scripts/inspect_project.py"))["inspect_project"]
+plan = runpy.run_path(str(ROOT / "skills/multi-repo-delivery/scripts/batches.py"))["plan"]
+
+
+class ModuleGraph(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+
+    def write(self, name, data=""):
+        dst = self.root / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(data, encoding="utf8")
+
+    def test_mixed_modules_and_downstream_batches(self):
+        self.write("ui/package.json", '{"dependencies":{"@x/sdk":"workspace:*"}}')
+        self.write("sdk/package.json", '{"name":"@x/sdk","devDependencies":{"types":"file:../types"}}')
+        self.write("types/package.json", '{}')
+        self.write("worker/Cargo.toml", '[dependencies]\ncommon={path="../common"}')
+        self.write("common/Cargo.toml", '[package]\nname="lib"')
+        self.write("api/pyproject.toml", '[tool.uv.sources]\nlib={path="../lib"}')
+        self.write("lib/pyproject.toml", '[project]\nname="lib"')
+        self.write("jvm/settings.gradle.kts", 'include(":core",":app")')
+        self.write("jvm/app/build.gradle.kts", 'implementation(project(":core"))')
+        self.write("jvm/core/build.gradle")
+        gav = '<groupId>org.demo</groupId><artifactId>common</artifactId>'
+        self.write("java/pom.xml", '<project xmlns="urn:test">' + gav + '</project>')
+        self.write("cli/pom.xml", '<project><dependencies><dependency>' + gav + '</dependency></dependencies></project>')
+        info = scan(self.root)["dependencies"]
+        self.assertEqual(info["unresolved"], [])
+        self.assertEqual(len(info["evidence"]), 6)
+        for src, dest in [("jvm/app", "jvm/core"), ("worker", "common"), ("cli", "java"), ("api", "lib")]:
+            self.assertEqual(info["graph"][src], [dest])
+        self.assertEqual(plan(info["graph"], ["types"])["batches"], [["types"], ["sdk"], ["ui"]])
+
+    def test_ambiguous_or_external_declarations(self):
+        self.write("a/package.json", '{"name":"shared"}')
+        self.write("b/package.json", '{"name":"shared"}')
+        self.write("package.json", '{"dependencies":{"shared":"workspace:*","item":"file:../private-demo"}}')
+        self.write("Cargo.toml", '[dependencies]\na={workspace=true}')
+        self.write("pom.xml", '<!DOCTYPE project><project/>')
+        report = scan(self.root)
+        self.assertTrue(report["warnings"])
+        self.assertNotIn("private-demo", json.dumps(report))
+        self.assertEqual(report["dependencies"]["graph"]["."], [])
+        self.assertEqual(len(report["dependencies"]["unresolved"]), 3)
