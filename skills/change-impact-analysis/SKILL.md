@@ -18,6 +18,8 @@ description: 改字段、接口、事件、配置或模块前后追踪消费者�
 
 每条结论给出相对路径或接口证据、直接或间接依赖、风险、修改建议和最小回归。已有证据不足时不要宣称全覆盖。只要求分析则不改文件。
 
+Python 显式导入或 JS/TS 导出变更，按[调用分析说明](references/calls.md)使用[Python AST 工具](scripts/calls.py)或[TypeScript 符号工具](scripts/calls.mjs)。只在核准范围内查直接调用，动态路径与未选文件另核。
+
 ## 实施后复核
 
 改动依赖时用 multi-repo-delivery 的双快照模式。节点更名先按删除与新增比对，逐项确认历史调用方已切换。另列锁定版本、公共配置与生成物的变化。用 reference-project-development 的精确变化对照区分预期改变和回归，任何缺口回到对应消费者和断言。
