@@ -1,5 +1,11 @@
 # 审查与资料检索工具
 
+## v5.0 桌面与集成练习
+
+- [桌面工程](../tests/desktop/README.md)独立使用 [Cargo.lock](../tests/desktop/Cargo.lock) 中的 eframe 0.32.3 和 Glow 后端。Windows 上用 rustc 1.99.1、rustfmt、Clippy 和本机图形环境验证。先检查锁文件和依赖来源，离线缺包时单列缺口。已编译文件与 Cargo 缓存不随 Git 分发。
+- [三条集成流程](../tests/PROJECTS.md)沿用下方的 JVM、MySQL 和浏览器依赖。复测使用 Python 3.14.5、Node 24.22.3。类型分析从练习副本选用已核实的 TypeScript 编译器。不要传入未知项目提供的编译器路径。
+- [对照阅卷](../tests/bench/README.md)只依赖 Python 标准库、Node 和 rustc。仅执行已审过的自建提交。常规离线回归只测阅卷逻辑，不调用模型。
+
 ## v3.9 可选的环境验证
 
 [MySQL 本机演练](../scripts/mysql-lab.py)使用 Windows MySQL Community Server 8.0.46 的 mysqld.exe 与 mysql.exe。指定受信任的安装目录 `py -3 -I -B scripts/mysql-lab.py --mysql-bin $bin`。只创建临时实例，不接受外部连接信息。需有足够临时磁盘空间和本机共享内存权限。无可用程序时请保留未验证状态。

@@ -1,6 +1,6 @@
 # 我的 Codex 技能库
 
-当前为 **v4.9.0**。34 个个人技能各有独立入口和一条主流程。完整清单见[个人技能索引](INDEX.md)。本轮核对结果与使用边界见[v4.0 评审](REVIEW-v4.md)。历史记录见[v3.5](REVIEW-v3.5.md) 和 [v3.0](REVIEW-v3.md)。
+当前为 **v5.0.0**。34 个个人技能各有独立入口和一条主流程。完整清单见[个人技能索引](INDEX.md)。本轮核对结果与使用边界见 [v5.0 评审](REVIEW-v5.md)。历史记录见 [v4.0](REVIEW-v4.md)、[v3.5](REVIEW-v3.5.md) 和 [v3.0](REVIEW-v3.md)。
 
 ## 如何开始一项工作
 
@@ -21,6 +21,13 @@
 | 交付和运行 | Git、CI/CD、Docker 与 Linux、应用安全、性能、可观测性 |
 | 复杂工程 | 分布式一致性、多仓库与多模块协同、旧系统迁移 |
 | 其他 | 个人库维护、公开资料检索、按日期学习、有线网络排查 |
+
+## v5.0 常用场景
+
+- **Rust 桌面应用**　“使用 Rust 创建一个 egui 桌面应用。导入一批数据，后台计算并显示结果，允许取消，关闭时回收任务。”从 [Rust GUI 指南](skills/rust-engineering/references/gui.md) 选择框架，可先试用 [eframe 样例](tests/desktop/README.md)。
+- **追踪消费者**　对选定 Python、JS 或 TS 源码做[直接调用复核](skills/change-impact-analysis/references/calls.md)。改动前后对比命中，补查模板、动态注册和跨服务调用。
+- **排障与恢复**　按[故障复现](tests/FAULTS.md)核实锁等待、重复写入和取消，再参考[三条集成流程](tests/PROJECTS.md)核对刷新、超时和重启后的业务状态。
+- **跨会话验收**　按[交接约定](skills/project-planning/references/handoff.md)记录需求与决策编号。严格里程碑从 v4.0.1 起要在测试前用 `--freeze` 固定范围，验收时从独立记录取得 `--policy-sha256`。没有预存摘要的旧记录转人工复核。
 
 ## 维护入口
 
