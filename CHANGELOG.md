@@ -1,5 +1,10 @@
 # 更新记录
 
+## 4.9.0 · 2026-12-28
+
+- project-acceptance 在冻结阶段拒绝无效规则、空映射和遗漏检查，工程验收强制核对 Node 契约原始汇总。对照阅卷增加逐例和汇总检查，三种错误均判失败，空跑判未验证。
+- rust-engineering 的桌面样例在取回结果前处理 Esc，拒绝超过 32768 字符的输入。4 项测试、Clippy 和 Windows 原生窗口自动检查通过。
+
 ## 4.8.0 · 2026-12-28
 
 - 新增三项端到端集成练习。Chrome、Vue、Spring、独立 MySQL 核实丢响应后刷新重试。FastAPI 与 Tokio 核实过载、超时关闭与恢复。Kotlin/JVM 跨进程重放并与 Vue 对账。详情见[实战说明](tests/PROJECTS.md)。

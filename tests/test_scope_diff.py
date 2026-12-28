@@ -43,3 +43,13 @@ class PlanDiff(unittest.TestCase):
         self.assertIn("decisions", compare(self.before, self.after)["recheck"]["api"])
         self.after["api"]["needs"] = ["client"]
         self.assertRaises(ValueError, compare, self.before, self.after)
+
+    def test_invalid_freeze(self):
+        self.assertRaises(ValueError, policy, self.before, self.plan, True)
+        self.after["docs"]["checks"] = []
+        self.assertRaises(ValueError, policy, self.after, self.plan, 3)
+        self.plan["checks"]["other"] = dict(kind="browser", minimum=1, source="junit")
+        self.assertRaises(ValueError, policy, self.before, self.plan, 3)
+        self.plan["checks"].pop("other")
+        self.plan["checks"]["run"]["minimum"] = 0
+        self.assertRaises(ValueError, policy, self.before, self.plan, 3)

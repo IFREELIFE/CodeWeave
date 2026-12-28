@@ -16,7 +16,12 @@ struct Stats {
 
 type Report = Result<Stats, &'static str>;
 
+const MAX_CHARS: usize = 32768;
+
 fn compute(input: &str, cancelled: &AtomicBool) -> Report {
+    if input.chars().count() > MAX_CHARS {
+        return Err("Input too long. Split into smaller batches.");
+    }
     let mut stats = Stats {
         count: 0,
         total: 0,
@@ -132,22 +137,25 @@ impl Desk {
             ui.heading("Batch inspector");
             ui.label("Enter whole quantities separated by spaces or new lines.");
             ui.add_enabled_ui(!busy, |ui| {
-                let edit = egui::TextEdit::multiline(&mut self.input)
-                    .desired_rows(4)
-                    .desired_width(f32::INFINITY)
-                    .char_limit(32768);
-                if ui.add(edit).changed() {
-                    self.report = None;
-                }
+                egui::ScrollArea::vertical()
+                    .max_height(110.0)
+                    .show(ui, |ui| {
+                        // One extra character prevents silently accepting a truncated batch.
+                        let edit = egui::TextEdit::multiline(&mut self.input)
+                            .desired_rows(4)
+                            .desired_width(f32::INFINITY)
+                            .char_limit(MAX_CHARS + 1);
+                        if ui.add(edit).changed() {
+                            self.report = None;
+                        }
+                    });
             });
             ui.horizontal_wrapped(|ui| {
                 let run = ui.add_enabled(!busy, egui::Button::new("Calculate   Ctrl+Enter"));
                 if run.clicked() || ctx.input(|i| i.modifiers.ctrl && i.key_pressed(Key::Enter)) {
                     self.start(ctx);
                 }
-                if ui.add_enabled(busy, egui::Button::new("Cancel")).clicked()
-                    || ctx.input(|i| i.key_pressed(Key::Escape))
-                {
+                if ui.add_enabled(busy, egui::Button::new("Cancel")).clicked() {
                     self.cancel();
                 }
                 if busy {
@@ -186,6 +194,9 @@ impl Drop for Desk {
 
 impl eframe::App for Desk {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
+        if ctx.input(|i| i.key_pressed(Key::Escape)) {
+            self.cancel();
+        }
         self.poll(ctx);
         if self.smoke && self.job.is_none() && self.report.is_none() {
             self.start(ctx);
@@ -247,6 +258,15 @@ mod tests {
         assert_eq!(compute("0\n9  1", &flag).unwrap().total, 10);
         flag.store(true, Ordering::Relaxed);
         assert_eq!(compute("1", &flag), Err("Cancelled"));
+    }
+
+    #[test]
+    fn truncated_batch_cannot_pass() {
+        let flag = AtomicBool::new(false);
+        let mut value = "0 ".repeat(MAX_CHARS / 2);
+        assert_eq!(compute(&value, &flag).unwrap().count, MAX_CHARS / 2);
+        value.push('8');
+        assert!(compute(&value, &flag).is_err());
     }
 
     #[test]

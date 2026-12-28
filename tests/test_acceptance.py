@@ -31,7 +31,7 @@ class Acceptance(unittest.TestCase):
     def check(self):
         return assess(self.plan, self.result, {"api": self.xml})
 
-    def test_partial_node_totals_and_copies(self):
+    def test_independent_reports_and_locators(self):
         raw = self.xml.read_text()
         other = self.root / "browser.xml"
         other.write_text(raw)
@@ -44,6 +44,11 @@ class Acceptance(unittest.TestCase):
         self.result["checks"]["page"]["evidence"] = "run-11"
         with self.assertRaises(ValueError):
             assess(self.plan, self.result, {"api": self.xml, "page": other})
+
+    def test_node_without_statistics(self):
+        self.result["checks"]["api"]["kind"] = self.plan["checks"]["api"]["kind"] = "node"
+        with self.assertRaises(ValueError):
+            self.check()
 
     def test_partial_totals(self):
         self.xml.write_text('<testsuites><testcase name="leaf"/><!-- tests 2 --><!-- pass 1 --></testsuites>')

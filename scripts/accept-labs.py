@@ -56,7 +56,7 @@ def main():
         "edge": [*python, "browser_check.py", "--channel", "msedge"],
     }
     rules = {k: dict(kind=k, minimum=1, source="summary") for k in cases}
-    rules["contract"].update(minimum=4, source="junit")
+    rules["contract"].update(minimum=4, source="junit", kind="node")
     observed, reports = {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         for key, cmd in cases.items():
@@ -67,7 +67,7 @@ def main():
                 continue
             if result.returncode:
                 print(key, "exit", result.returncode, "请单独复跑该项", file=sys.stderr, flush=True)
-            row = {"kind": key, "evidence": key + "-" + hashlib.sha256(result.stdout).hexdigest()}
+            row = {"kind": rules[key]["kind"], "evidence": key + "-" + hashlib.sha256(result.stdout).hexdigest()}
             if key == "contract":
                 if not result.stdout:
                     continue

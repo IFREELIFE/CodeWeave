@@ -18,14 +18,19 @@ planning = runpy.run_path(str(SKILLS / "project-planning/scripts/progress.py"))
 
 def policy(tasks, plan, days):
     """Exclude changing progress and run data, retain the agreed delivery scope."""
-    if not isinstance(tasks, dict) or not tasks or not 1 <= days <= 36500:
+    if type(days) is not int or not 1 <= days <= 36500:
         raise ValueError("scope")
+    planning["summarize"](tasks)
     checks = acceptance["validate"](plan)
+    # Check every rule before signing off a plan, even without results.
+    acceptance["assess"](plan, {"revision": plan["revision"], "checks": {}})
+    mapped = set()
     fixed = {}
     for name, task in tasks.items():
-        if not isinstance(task, dict) or not all(planning["strings"](task.get(k))
-                                                for k in ("checks", "needs", "files")):
-            raise ValueError("incomplete task")
+        ids = task.get("checks")
+        if not planning["strings"](ids) or not ids or not set(ids) <= checks.keys():
+            raise ValueError("task check mapping")
+        mapped.update(ids)
         fixed[name] = {k: sorted(task[k]) for k in ("checks", "needs", "files")}
         for field in ("requirements", "decisions"):
             values = task.get(field, [])
@@ -33,6 +38,8 @@ def policy(tasks, plan, days):
                 raise ValueError("invalid policy reference")
             if values:
                 fixed[name][field] = sorted(values)
+    if mapped != checks.keys():
+        raise ValueError("unmapped check")
     payload = dict(version=1, checks=checks, tasks=fixed, max_age_days=days)
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -64,14 +71,6 @@ def verify(args):
     progress = planning["summarize"](tasks, delta, max_age_days=args.max_age_days, now=now)
     required = acceptance["validate"](plan)
     observed = acceptance["validate"](results)
-    mapped = set()
-    for task in tasks.values():
-        checks = task.get("checks")
-        if not planning["strings"](checks) or not checks or not set(checks) <= required.keys():
-            raise ValueError("task check mapping")
-        mapped.update(checks)
-    if mapped != required.keys():
-        raise ValueError("unmapped check")
     reports = acceptance["unique"](args.junit)
     stale, digests = {}, {}
     for key in required.keys() & observed.keys():

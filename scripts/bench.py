@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -23,15 +24,37 @@ def fingerprint(folder, names):
     return digest.hexdigest()
 
 
+def completed(filename, stdout, stderr):
+    """A successful exit without the expected individual tests is inconclusive."""
+    out = stdout.replace(b"\r", b"").decode("utf8", "replace")
+    err = stderr.replace(b"\r", b"").decode("utf8", "replace")
+    if filename == "ledger.py":
+        names = re.findall(r"^test_(\w+) \([^\n]+\) \.\.\. ok$", err, re.M)
+        return (sorted(names) == ["different", "exact_replay", "invalid", "rollback", "same"]
+                and "\nRan 5 tests in " in err and err.strip().endswith("\nOK"))
+    if filename == "latest.mjs":
+        names = re.findall(r"^ok \d+ - (.+)$", out, re.M)
+        return (names == ["late and zero", "cancel then stale error", "throw and rejection",
+                          "synchronous abort reentry"]
+                and all(out.splitlines().count("# " + item) == 1 for item in
+                        ("tests 4", "pass 4", "fail 0", "cancelled 0", "skipped 0", "todo 0")))
+    if filename == "frames.rs":
+        names = re.findall(r"^test (\w+) \.\.\. ok$", out, re.M)
+        return (sorted(names) == ["chunked", "invalid", "max", "recovery", "zero"]
+                and "test result: ok. 5 passed; 0 failed; 0 ignored;" in out)
+    return False
+
+
 def score(submission):
     start = time.monotonic()
     cases = [
-        ("ledger.py", "ledger_check.py", [[sys.executable, "-I", "-B", "ledger_check.py"]]),
-        ("latest.mjs", "latest_check.mjs", [["node", "--test", "latest_check.mjs"]]),
+        ("ledger.py", "ledger_check.py", [[sys.executable, "-I", "-B", "ledger_check.py", "-v"]]),
+        ("latest.mjs", "latest_check.mjs", [["node", "--test", "--test-reporter=tap", "latest_check.mjs"]]),
         ("frames.rs", "frames_check.rs", [["rustc", "--edition=2021", "--test", "frames_check.rs",
                                            "-o", "verify.exe"], ["./verify.exe"]])
     ]
-    version = fingerprint(SUITE, ["task.md", *(x[1] for x in cases)])
+    suite_files = ["task.md", *(x[1] for x in cases)]
+    version = fingerprint(SUITE, suite_files)
     source = fingerprint(submission, FILES)
     results = {}
     for filename, test, commands in cases:
@@ -51,10 +74,11 @@ def score(submission):
                     results[filename] = "failed"
                     break
             else:
-                results[filename] = "passed"
-    if source != fingerprint(submission, FILES):
+                results[filename] = "passed" if completed(filename, p.stdout, p.stderr) else "unverified"
+    if version != fingerprint(SUITE, suite_files) or source != fingerprint(submission, FILES):
         raise ValueError("changed during test")
-    return dict(suite=version, source=source, modules=results, test_seconds=round(time.monotonic()-start, 3))
+    return dict(suite=version, source=source, modules=results,
+                test_seconds=round(time.monotonic() - start, 3))
 
 
 if __name__ == "__main__":
