@@ -30,6 +30,18 @@ py -3 -I -B -X utf8 $base $project @files --previous $record
 {"revision":"R","checks":{"stock":{"kind":"node","source":"junit","minimum":2}}}
 ```
 
+### v4.0.1 起需要先保存计划摘要
+
+在执行测试之前，用待办任务表和约定计划运行下列命令。任务尚未验证时用 active 或 todo，无需提前填完成时间和结果。计划 revision 可以暂填 pending。
+
+```powershell
+$tool = ".\skills\project-acceptance\scripts\milestone.py"
+$approved = py -3 -I -B -X utf8 $tool --freeze $tasks $plan --max-age-days 7
+if ($LASTEXITCODE -ne 0) { throw "冻结失败" }
+```
+
+将输出保存到独立可信的项目审批记录。验收时从该处取得 $approved，禁止用待验资料现场重算。摘要约束任务编号、前置依赖、文件、检查映射、规则和天数。任务进度可变，代码修订单独对照现场。验收标准调整时保留旧摘要、变更依据和新摘要，重验受影响项目。历史记录没有预存摘要时，只能标为人工复核，不能补造历史证据。工具不提供签名或外部存证。
+
 严格结果表对每一项增加 `executed_at`。JUnit 还须增加 `report_sha256`，用 `(Get-FileHash -LiteralPath $xml -Algorithm SHA256).Hash.ToLowerInvariant()` 对测试原始文件取值。保留原始进程退出码，不能重新导出 XML 后套用旧摘要。summary 使用 passed、failed、skipped 及真实来源和时间，实际命令失败须如实记入失败数。严格结果表交给 milestone.py，独立 assess.py 仍使用原有格式。
 
 ```json
@@ -37,7 +49,7 @@ py -3 -I -B -X utf8 $base $project @files --previous $record
 ```
 
 ```powershell
-py -3 -I -B -X utf8 .\skills\project-acceptance\scripts\milestone.py $project $record $tasks $plan $results --files @files --max-age-days 7 --junit stock $xml
+py -3 -I -B -X utf8 .\skills\project-acceptance\scripts\milestone.py $project $record $tasks $plan $results --files @files --max-age-days 7 --policy-sha256 $approved --junit stock $xml
 ```
 
 ## 交付与续做

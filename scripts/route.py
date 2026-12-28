@@ -62,10 +62,10 @@ LOCAL_ONLY = re.compile(
     r"保密|机密|非公开|内部资料|内部仓库|私有|私人|内网|离线|断网|需登录|do not browse|without internet|"
     r"(?:不(?:得|许|要|准|能|可|需要|允许|用)?|严禁|禁止|勿|别|无需|避免)\s*"
     r"(?:使用|访问|连接|请求|调用|进行|向)?(?:任何|一切|所有|外部的?)?(?:网络|外网|公网|互联网|联网|连网|外联|上网|在线检索|在线搜索)|"
-    r"(?:只|仅)(?:允许|使用|用|查|读|看|限)?本机(?:缓存|文件|资料)|"
+    r"(?:只|仅)(?:允许|基于|使用|用|查|读|看|限)?本机(?:缓存|文件|资料)|"
     r"(?:请勿|勿|禁止|不要|别|不得|不许|不用|无需|不允许|不准|不能|严禁|不)\s*"
-    r"(?:去|再)?(?:查询|查|使用|用|访问|检索|搜|搜索|调用|打开|看)"
-    r"(?:公开的?)?(?:github(?! actions)|外部资料|公开网页|公网|youtube|v2ex|b站)|"
+    r"(?:去|再)?(?:通过|查询|查|使用|用|访问|检索|搜|搜索|调用|打开|看|去)"
+    r"(?:任何|所有|一切)?(?:公开的?)?(?:github(?! actions)|外部网站|外部资料|公开网页|公网|youtube|v2ex|b站)|"
     r"(?:只|仅)(?:允许|使用|用|看|查看|检查|分析|审查|访问|读取|读查询|查询|限|在)?本地|"
     r"(?<![a-z])(?:private|confidential|internal[ -]only|non[ -]public|do not (?:access|use) (?:the )?(?:internet|network)|"
     r"no (?:internet|network|web)|offline|local[ -]only)(?![a-z])")
@@ -257,7 +257,14 @@ def select(task, rows, names, *, offline=False, stack=()):
                            r"(?:请|再|也)?(?:只改文案|仅改文案|核对|验收|补|写|修复|排查|实现|设计|重构|开发|新增|\$))", task)
         task = ";".join(c for c in clauses if not contains(c, ["只改文案", "仅改文案"]))
     projects = project_intents(task)
-    eligible = [r for r in rows if r["primary"] not in denied and not contains(task, r.get("exclude", []))
+    independent = ";".join(p for p in re.split(r"[,;。!?]|另外|另行", task)
+                           if not re.fullmatch(r"(?:前端|客户端|后端|服务端|移动端)(?:只|仅)(?:补|写)测试", p))
+
+    def excluded(row):
+        scope = independent if row["primary"] in {"project-acceptance", "systematic-debugging"} else task
+        return contains(scope, row.get("exclude", []))
+
+    eligible = [r for r in rows if r["primary"] not in denied and not excluded(r)
                 and (r["primary"] != "project-creation" or projects["project-creation"])
                 and not (offline and names[r["primary"]].get("network") == "public")]
     explicit = dict.fromkeys(n for n in re.findall(r"\$([a-z0-9-]+)", task) if n in names)

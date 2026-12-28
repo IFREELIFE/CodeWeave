@@ -1,6 +1,7 @@
 """Read-only milestone check for trusted Git workspaces and explicit local evidence."""
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -13,6 +14,21 @@ SKILLS = HERE.parents[1]
 acceptance = runpy.run_path(str(HERE / "assess.py"))
 continuity = runpy.run_path(str(SKILLS / "project-continuity/scripts/baseline.py"))
 planning = runpy.run_path(str(SKILLS / "project-planning/scripts/progress.py"))
+
+
+def policy(tasks, plan, days):
+    """Exclude changing progress and run data, retain the agreed delivery scope."""
+    if not isinstance(tasks, dict) or not tasks or not 1 <= days <= 36500:
+        raise ValueError("scope")
+    checks = acceptance["validate"](plan)
+    fixed = {}
+    for name, task in tasks.items():
+        if not isinstance(task, dict) or not all(planning["strings"](task.get(k))
+                                                for k in ("checks", "needs", "files")):
+            raise ValueError("incomplete task")
+        fixed[name] = {k: sorted(task[k]) for k in ("checks", "needs", "files")}
+    payload = dict(version=1, checks=checks, tasks=fixed, max_age_days=days)
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def verify(args):
@@ -36,6 +52,8 @@ def verify(args):
     covered = sorted(k for k, v in first["files"].items() if v and old["files"].get(k))
     delta = dict(changes=changes, conflicts=first["conflicts"], covered=covered, revision=current)
     tasks, plan, results = (acceptance["load"](v) for v in (args.tasks, args.plan, args.results))
+    if policy(tasks, plan, args.max_age_days) != args.policy_sha256:
+        raise ValueError("scope differs from approved policy")
     now = datetime.now(timezone.utc)
     progress = planning["summarize"](tasks, delta, max_age_days=args.max_age_days, now=now)
     required = acceptance["validate"](plan)
@@ -81,6 +99,16 @@ def verify(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:2] == ["--freeze"]:
+        parser.add_argument("--freeze", nargs=2, metavar=("TASKS", "PLAN"))
+        parser.add_argument("--max-age-days", required=True, type=int)
+        args = parser.parse_args()
+        try:
+            print(policy(*(acceptance["load"](p) for p in args.freeze), args.max_age_days))
+        except (ValueError, OSError, RecursionError):
+            parser.error("检查预定任务、映射和计划")
+        sys.exit(0)
+    parser.add_argument("--policy-sha256", required=True, help="执行前独立保存的计划摘要")
     for name in ("root", "baseline", "tasks", "plan", "results"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--files", nargs="+", required=True, help="approved module-relative files")
@@ -91,6 +119,6 @@ if __name__ == "__main__":
     try:
         result = verify(args)
     except (ValueError, OSError, RecursionError, ET.ParseError, subprocess.TimeoutExpired):
-        parser.error("核对可信 Git 根、已选文件、任务对应的必验项、日期和报告格式及摘要")
+        parser.error("核对预先冻结的计划摘要、可信 Git 根、已选文件、任务对应的必验项、日期和报告格式及摘要")
     print(json.dumps(result, sort_keys=True))
     sys.exit(int(not result["ok"]))

@@ -14,7 +14,7 @@ def token(value):
     return isinstance(value, str) and bool(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", value))
 
 
-def read(path, limit, expected=None):
+def read(path, limit, expected=None, seen=None):
     path = Path(path).absolute()
     if ".." in path.parts:
         raise ValueError("path")
@@ -28,7 +28,12 @@ def read(path, limit, expected=None):
         data = f.read(limit + 1)
     if len(data) > limit:
         raise ValueError("size")
-    if expected is not None and hashlib.sha256(data).hexdigest() != expected:
+    digest = hashlib.sha256(data).hexdigest()
+    if seen is not None:
+        if digest in seen:
+            raise ValueError("duplicate report content")
+        seen.add(digest)
+    if expected is not None and digest != expected:
         raise ValueError("report digest")
     return data.decode("utf-8-sig")
 
@@ -63,8 +68,8 @@ class ReportTree(ET.TreeBuilder):
             self.totals[match[1]] = int(match[2])
 
 
-def junit(path, expected=None):
-    raw = read(path, 8 << 20, expected)
+def junit(path, expected=None, *, seen_reports=None, node=False):
+    raw = read(path, 8 << 20, expected, seen_reports)
     if re.search(r"<!\s*(?:DOCTYPE|ENTITY)|\x00", raw, re.I):
         raise ValueError("declaration")
     tree = ReportTree()
@@ -140,7 +145,7 @@ def junit(path, expected=None):
     failed = counts["failure"] + counts["error"]
     skipped = counts["skipped"]
     totals = tree.totals
-    if totals.keys() & {"cancelled", "skipped", "todo", "fail"}:
+    if totals or node:
         if (set(totals) != {"tests", "pass", "fail", "cancelled", "skipped", "todo"}
                 or totals["tests"] != sum(v for k, v in totals.items() if k != "tests")
                 or totals["pass"] < counts["passed"]):
@@ -170,7 +175,7 @@ def assess(plan, results, reports=None, *, digests=None):
     revision_ok = plan["revision"] == results["revision"]
     extra = sorted(observed.keys() - required.keys())
     details = {}
-    used = set()
+    used, sources, contents = set(), set(), set()
     for key, rule in required.items():
         if (set(rule) != {"minimum", "kind", "source"} or rule["source"] not in ("summary", "junit")
                 or type(rule["minimum"]) is not int or rule["minimum"] < 1):
@@ -188,6 +193,11 @@ def assess(plan, results, reports=None, *, digests=None):
                 issues.append("kind")
             if not isinstance(item.get("evidence"), str) or not item["evidence"].strip():
                 issues.append("evidence")
+            else:
+                source = item["evidence"].strip()
+                if source in sources:
+                    raise ValueError("use a distinct evidence locator for each check")
+                sources.add(source)
             if rule["source"] == "junit":
                 if set(item) - {"kind", "evidence", "exit_code"}:
                     raise ValueError("unexpected fields")
@@ -200,7 +210,8 @@ def assess(plan, results, reports=None, *, digests=None):
                     if path in used:
                         raise ValueError("reused report")
                     used.add(path)
-                    counts = junit(path, (digests or {}).get(key))
+                    counts = junit(path, (digests or {}).get(key), seen_reports=contents,
+                                   node=rule["kind"].casefold() in {"node", "nodejs", "node.js"})
             else:
                 fields = ("passed", "failed", "skipped")
                 if (set(item) - {"kind", "evidence", *fields}

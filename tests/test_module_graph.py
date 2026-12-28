@@ -53,3 +53,12 @@ class ModuleGraph(unittest.TestCase):
         self.assertNotIn("private-demo", json.dumps(report))
         self.assertEqual(report["dependencies"]["graph"]["."], [])
         self.assertEqual(len(report["dependencies"]["unresolved"]), 3)
+
+    def test_commented_project_is_not_dependency(self):
+        self.write("settings.gradle.kts", 'include(":a",":b")')
+        self.write("a/build.gradle.kts", 'dependencies { implementation(project(":b")) }')
+        self.write("b/build.gradle.kts", 'plugins { java } // implementation(project(":a"))\n'
+                   '/* dependencies {\nimplementation(project(":a")) } */\n'
+                   'val url="https://service" /* project(":a") */')
+        info = scan(self.root)["dependencies"]
+        self.assertEqual(plan(info["graph"], ["b"])["batches"], [["b"], ["a"]])

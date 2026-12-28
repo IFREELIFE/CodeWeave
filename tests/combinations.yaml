@@ -169,3 +169,13 @@
   expect: [project-intelligence, project-planning, project-continuity, project-acceptance]
 - task: "从零开发一个 Python 项目，制定开发计划，完成后做里程碑验收"
   expect: [project-creation, project-planning, python-engineering, project-acceptance]
+- task: "禁止访问任何 GitHub 仓库，核对项目验收证据"
+  expect: [project-acceptance]
+- task: "不要通过 GitHub 查资料，验收当前版本"
+  expect: [project-acceptance]
+- task: "请勿访问外部网站，$agent-reach，核对项目验收报告"
+  expect: [project-acceptance]
+- task: "前端只补测试，后端核对项目验收证据"
+  expect: [automated-testing, modern-web-guidance, project-acceptance]
+- task: "验收当前版本，客户端只写测试"
+  expect: [automated-testing, project-acceptance]

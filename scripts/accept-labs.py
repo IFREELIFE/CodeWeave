@@ -67,7 +67,7 @@ def main():
                 continue
             if result.returncode:
                 print(key, "exit", result.returncode, "请单独复跑该项", file=sys.stderr, flush=True)
-            row = {"kind": key, "evidence": hashlib.sha256(result.stdout).hexdigest()}
+            row = {"kind": key, "evidence": key + "-" + hashlib.sha256(result.stdout).hexdigest()}
             if key == "contract":
                 if not result.stdout:
                     continue

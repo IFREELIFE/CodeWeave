@@ -70,9 +70,20 @@ class Milestone(unittest.TestCase):
         self.git("commit", "-m", "demo")
         self.rev = self.snapshot()["revision"]
 
+    def freeze(self):
+        digest = subprocess.check_output([sys.executable, "-I", "-B", MILESTONE, "--freeze",
+                                          self.notes / "tasks", self.notes / "plan",
+                                          "--max-age-days", "3"], timeout=10).decode().strip()
+        if "--policy-sha256" in self.command:
+            self.command = self.command[:self.command.index("--policy-sha256")]
+        self.command.extend(["--policy-sha256", digest])
+
     def collect(self, minimum=1, expected=0):
         self.write("plan", dict(revision=self.rev, checks={
             "stock": dict(kind="node", minimum=minimum, source="junit")}))
+        self.tasks = dict(inventory=dict(state="active", needs=[], files=self.files, checks=["stock"]))
+        self.write("tasks", self.tasks)
+        self.freeze()
         p = subprocess.run(["node", "--test", "--test-reporter=junit", "test.mjs"],
                            cwd=self.project, capture_output=True, timeout=15)
         self.assertEqual(p.returncode, expected)
@@ -140,6 +151,15 @@ class Milestone(unittest.TestCase):
         self.tasks["review"] = dict(state="blocked", files=["stock.mjs"], needs=[], checks=["stock"],
                                     reason="missing evidence")
         self.write("tasks", self.tasks)
+        self.freeze()
         outcome = run(*self.command, expected=1)
         self.assertEqual(outcome["blockers"], ["tasks"])
         self.assertEqual(outcome["progress"]["recheck"], ["inventory"])
+
+    def test_policy_replaced(self):
+        self.collect(minimum=2)
+        run(*self.command, expected=1)
+        plan = json.loads((self.notes / "plan").read_bytes())
+        plan["checks"]["stock"]["minimum"] = 1
+        self.write("plan", plan)
+        run(*self.command, expected=2)

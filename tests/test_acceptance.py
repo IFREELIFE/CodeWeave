@@ -31,6 +31,25 @@ class Acceptance(unittest.TestCase):
     def check(self):
         return assess(self.plan, self.result, {"api": self.xml})
 
+    def test_partial_node_totals_and_copies(self):
+        raw = self.xml.read_text()
+        other = self.root / "browser.xml"
+        other.write_text(raw)
+        self.plan["checks"]["page"]["source"] = "junit"
+        self.result["checks"]["page"] = dict(kind="chrome", evidence="other", exit_code=0)
+        with self.assertRaises(ValueError):
+            assess(self.plan, self.result, {"api": self.xml, "page": other})
+        other.write_text(raw.replace('name="x"', 'name="y"'))
+        self.assertTrue(assess(self.plan, self.result, {"api": self.xml, "page": other})["ok"])
+        self.result["checks"]["page"]["evidence"] = "run-11"
+        with self.assertRaises(ValueError):
+            assess(self.plan, self.result, {"api": self.xml, "page": other})
+
+    def test_partial_totals(self):
+        self.xml.write_text('<testsuites><testcase name="leaf"/><!-- tests 2 --><!-- pass 1 --></testsuites>')
+        with self.assertRaises(ValueError):
+            self.check()
+
     def test_nested_and_flat(self):
         self.assertEqual(self.check()["passed_checks"], 2)
         self.xml.write_text('<testsuites xmlns="urn:example" tests="1"><testsuite tests="1">'

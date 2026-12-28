@@ -6,6 +6,15 @@ import re
 import xml.etree.ElementTree as ET
 
 
+def gradle_refs(data):
+    # Consume string literals as single tokens. Never treat a URL as a comment.
+    tokens = re.compile(r"""//[^\n]*|/\*[\s\S]*?(?:\*/|\Z)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|"""
+                        r"""\bproject\(\s*["']:([\w.:-]+)["']\s*\)""")
+    for match in tokens.finditer(data):
+        if match[1]:
+            yield match[1].replace(":", "/")
+
+
 class LocalDependencies:
     def __init__(self):
         self.names = defaultdict(set)
@@ -54,10 +63,8 @@ class LocalDependencies:
             self.gradle_roots.add(source)
         elif name.startswith("build.gradle"):
             self.gradle_modules.add(source)
-            for line in data.splitlines():
-                if not line.lstrip().startswith(("//", "*", "/*")):
-                    for ref in re.findall(r"""\bproject\(\s*["']:([\w.:-]+)["']\s*\)""", line):
-                        request("gradle", ref.replace(":", "/"))
+            for ref in gradle_refs(data):
+                request("gradle", ref)
         elif name == "pom.xml":
             if re.search(r"<!\s*(DOCTYPE|ENTITY)", data, re.I):
                 raise ValueError("declarations")
