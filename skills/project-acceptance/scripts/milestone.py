@@ -27,6 +27,12 @@ def policy(tasks, plan, days):
                                                 for k in ("checks", "needs", "files")):
             raise ValueError("incomplete task")
         fixed[name] = {k: sorted(task[k]) for k in ("checks", "needs", "files")}
+        for field in ("requirements", "decisions"):
+            values = task.get(field, [])
+            if not planning["strings"](values) or not all(acceptance["token"](v) for v in values):
+                raise ValueError("invalid policy reference")
+            if values:
+                fixed[name][field] = sorted(values)
     payload = dict(version=1, checks=checks, tasks=fixed, max_age_days=days)
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 

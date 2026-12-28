@@ -182,6 +182,7 @@ skills:
     resources:
       - skills/project-continuity/agents/openai.yaml
       - skills/project-continuity/scripts/baseline.py
+      - skills/project-continuity/scripts/scope_diff.py
   change-impact-analysis:
     category: development
     origin: personal
