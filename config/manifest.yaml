@@ -304,3 +304,5 @@ skills:
       - skills/project-acceptance/agents/openai.yaml
       - skills/project-acceptance/references/evidence.md
       - skills/project-acceptance/scripts/assess.py
+      - skills/project-acceptance/scripts/milestone.py
+      - skills/project-acceptance/references/milestone.md

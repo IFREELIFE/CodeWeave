@@ -1,6 +1,7 @@
 """Read a project-owned acceptance plan and evidence. No execution, uploads or writes."""
 import argparse
 from collections import Counter
+import hashlib
 import json
 import posixpath
 from pathlib import Path
@@ -13,7 +14,7 @@ def token(value):
     return isinstance(value, str) and bool(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", value))
 
 
-def read(path, limit):
+def read(path, limit, expected=None):
     path = Path(path).absolute()
     if ".." in path.parts:
         raise ValueError("path")
@@ -27,6 +28,8 @@ def read(path, limit):
         data = f.read(limit + 1)
     if len(data) > limit:
         raise ValueError("size")
+    if expected is not None and hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError("report digest")
     return data.decode("utf-8-sig")
 
 
@@ -60,8 +63,8 @@ class ReportTree(ET.TreeBuilder):
             self.totals[match[1]] = int(match[2])
 
 
-def junit(path):
-    raw = read(path, 8 << 20)
+def junit(path, expected=None):
+    raw = read(path, 8 << 20, expected)
     if re.search(r"<!\s*(?:DOCTYPE|ENTITY)|\x00", raw, re.I):
         raise ValueError("declaration")
     tree = ReportTree()
@@ -158,7 +161,7 @@ def validate(doc):
     return doc["checks"]
 
 
-def assess(plan, results, reports=None):
+def assess(plan, results, reports=None, *, digests=None):
     required = validate(plan)
     observed = validate(results)
     reports = reports or {}
@@ -197,7 +200,7 @@ def assess(plan, results, reports=None):
                     if path in used:
                         raise ValueError("reused report")
                     used.add(path)
-                    counts = junit(path)
+                    counts = junit(path, (digests or {}).get(key))
             else:
                 fields = ("passed", "failed", "skipped")
                 if (set(item) - {"kind", "evidence", *fields}

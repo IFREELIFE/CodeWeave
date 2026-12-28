@@ -98,5 +98,5 @@ architecture-evolution:
   include: [设计旧系统迁移步骤, 排定技术债清理顺序, 制定大规模重构计划, 对比重构前后依赖图]
   exclude: [评审系统架构, 数据库迁移与回滚]
 project-acceptance:
-  include: [项目综合验收, 核对测试报告, 版本验收和交付证据, 检查里程碑验收]
+  include: [项目综合验收, 核对测试报告, 版本验收和交付证据, 检查里程碑验收, 核对里程碑是否可交付]
   exclude: [只补测试, 评审 Git 提交, 编写单元测试, 修复 Rust 借用错误]

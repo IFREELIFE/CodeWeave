@@ -21,6 +21,8 @@ py -3 -I -B -X utf8 (Join-Path $lib 'skills\project-creation\scripts\check_targe
 
 ## 实现并验证
 
+项目需要长期维护时，在第一个可运行版本明确目标仓库、模块边界和必验行为。与 project-planning 约定任务、证据有效期及前置依赖。按 project-acceptance 的里程碑流程保留项目内证据。未经授权不初始化 Git，缺少历史时保留人工核查。
+
 参考[项目类型和首项交付](../../vendor/project-scaffolding/working-slice.md)。显式技术要求优先。未指定时优先考虑 Java、Kotlin、Rust、Python、Vue、JavaScript、TypeScript，按交付对象选择需要的组合。已有平台或框架约定优先沿用。先明确最小可验证的业务操作和错误场景，复杂项目用 project-planning 拆分。
 
 - 从入口、核心逻辑、必要的持久化或接口、测试和运行说明开始。按需配合 backend-architecture、database-engineering、ui-ux-pro-max 和 modern-web-guidance。用真实交互或命令走通数据和错误路径，避免以空目录、欢迎页、固定返回值替代所需功能。

@@ -165,3 +165,7 @@
   expect: [project-planning, project-continuity, project-acceptance]
 - task: "不要联网，$agent-reach，核对项目验收报告"
   expect: [project-acceptance]
+- task: "只读接手这个工程，按交接记录核对里程碑和任务依赖，不要发布"
+  expect: [project-intelligence, project-planning, project-continuity, project-acceptance]
+- task: "从零开发一个 Python 项目，制定开发计划，完成后做里程碑验收"
+  expect: [project-creation, project-planning, python-engineering, project-acceptance]

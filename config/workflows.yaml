@@ -268,10 +268,10 @@
     contract-integration: 验证兼容窗口。
     delivery-pipeline: 设计灰度、停止和恢复流程。
 - title: 项目综合验收
-  match: [[项目验收, 项目综合验收, 验收项目, 验收这个项目, 综合验收, 交付验收, 版本验收, 验收当前版本, 验收报告, 验收证据, 里程碑验收, 发布前验收, 核对测试报告, project acceptance, release readiness]]
+  match: [[项目验收, 项目综合验收, 验收项目, 验收这个项目, 综合验收, 交付验收, 版本验收, 验收当前版本, 验收报告, 验收证据, 里程碑验收, 核对里程碑, 里程碑交付, 发布前验收, 核对测试报告, project acceptance, release readiness]]
   exclude: [只写测试, 只补测试, 只做代码审查, 仅审查代码, 只改文案, 仅改文案]
   primary: project-acceptance
-  steps: 先锁定修订和必测范围，检查真实报告、缺项、跳过和版本漂移，分别报告已验证和未覆盖环境。
+  steps: 先锁定修订和必测范围，核对任务依赖与证据时效、报告和版本漂移，分别报告已验证和未覆盖环境。
   follow:
     contract-integration: 需要验证跨端或落库结果。
     automated-testing: 需要补充可重复的断言。

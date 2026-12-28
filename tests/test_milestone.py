@@ -1,0 +1,145 @@
+"""Run a new local project through a handoff, follow-up implementation and acceptance."""
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from doctor import ROOT
+
+TOOLS = ROOT / "skills"
+CREATE = TOOLS / "project-creation/scripts/check_target.py"
+SCAN = TOOLS / "project-intelligence/scripts/inspect_project.py"
+BASE = TOOLS / "project-continuity/scripts/baseline.py"
+PROGRESS = TOOLS / "project-planning/scripts/progress.py"
+MILESTONE = TOOLS / "project-acceptance/scripts/milestone.py"
+
+
+def run(*args, expected=0):
+    p = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", *args],
+                       capture_output=True, timeout=15)
+    if p.returncode != expected:
+        raise AssertionError((p.returncode, p.stderr[-400:], p.stdout[-300:]))
+    return json.loads(p.stdout) if p.stdout else None
+
+
+class Milestone(unittest.TestCase):
+    def git(self, *args):
+        subprocess.run(["git", "--no-pager", "-c", "core.hooksPath=NUL", "-c", "commit.gpgsign=false",
+                        "-c", "user.name=Demo", "-c", "user.email=demo@example.invalid", *args],
+                       cwd=self.project, capture_output=True, timeout=12, check=True)
+
+    def write(self, name, obj):
+        (self.notes / name).write_text(json.dumps(obj), encoding="utf8")
+
+    def snapshot(self):
+        self.write("base", run(BASE, self.project, *self.files))
+        return self.delta()
+
+    def delta(self, expected=0):
+        return run(BASE, self.project, *self.files, "--previous", self.notes / "base", expected=expected)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.project = Path(tmp.name).resolve() / "demo"
+        self.assertEqual(run(CREATE, self.project)["state"], "absent")
+        self.project.mkdir()
+        self.git("init", "-b", "main")
+        self.notes = self.project / ".work"
+        self.notes.mkdir()
+        (self.project / ".gitignore").write_text(".work/\n")
+        (self.project / "package.json").write_text('{"type":"module"}')
+        self.files = ["stock.mjs", "test.mjs", "package.json"]
+        self.src = self.project / self.files[0]
+        self.src.write_text("export const allowed = n => n > 0 && n < 5;\n")
+        self.suite = self.project / self.files[1]
+        self.suite.write_text("import test from 'node:test'; import assert from 'node:assert/strict';"
+                              "import {allowed} from './stock.mjs';"
+                              "test('reject',()=>assert.equal(allowed(6),false));\n")
+        self.report = self.notes / "report.xml"
+        self.command = [MILESTONE, self.project, *(self.notes / k for k in ("base", "tasks", "plan", "result")),
+                        "--files", *self.files, "--max-age-days", "3", "--junit", "stock", self.report]
+        self.commit()
+
+    def commit(self):
+        self.git("add", ".gitignore", *self.files)
+        self.git("commit", "-m", "demo")
+        self.rev = self.snapshot()["revision"]
+
+    def collect(self, minimum=1, expected=0):
+        self.write("plan", dict(revision=self.rev, checks={
+            "stock": dict(kind="node", minimum=minimum, source="junit")}))
+        p = subprocess.run(["node", "--test", "--test-reporter=junit", "test.mjs"],
+                           cwd=self.project, capture_output=True, timeout=15)
+        self.assertEqual(p.returncode, expected)
+        self.report.write_bytes(p.stdout)
+        self.assertEqual(self.delta()["revision"], self.rev)
+        stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.result = dict(revision=self.rev, checks={
+            "stock": dict(kind="node", exit_code=p.returncode, evidence="node-run", executed_at=stamp,
+                          report_sha256=hashlib.sha256(p.stdout).hexdigest())})
+        self.write("result", self.result)
+        self.tasks = dict(inventory=dict(state="verified", needs=[], files=self.files, checks=["stock"],
+                                         verified_at=stamp, verified_revision=self.rev, evidence="node-run"))
+        if expected:
+            self.tasks["inventory"]["state"] = "active"
+        self.write("tasks", self.tasks)
+
+    def test_complete_then_resume(self):
+        self.collect()
+        self.assertTrue(run(*self.command)["ok"])
+        report = run(SCAN, self.project)
+        self.assertEqual(report["modules"][0]["stack_hints"], ["javascript"])
+        self.assertEqual(run(CREATE, self.project, expected=2), None)
+        with self.suite.open("a") as stream:
+            stream.write("test('exact',()=>assert.equal(allowed(5),true));")
+        self.write("delta", self.delta(expected=1))
+        state = run(PROGRESS, self.notes / "tasks", "--delta", self.notes / "delta", "--max-age-days", "3")
+        self.assertEqual(state["recheck"], ["inventory"])
+        self.assertIn("workspace", run(*self.command, expected=1)["blockers"])
+        self.rev = self.snapshot()["revision"]
+        self.collect(2, expected=1)
+        self.assertIn("checks", run(*self.command, expected=1)["blockers"])
+        self.src.write_text("export const allowed = n => n > 0 && n <= 5;\n")
+        self.commit()
+        self.collect(2)
+        final = run(*self.command)
+        self.assertTrue(final["ok"])
+        self.assertEqual(final["acceptance"]["checks"]["stock"]["passed"], 2)
+
+    def test_revision_branch_and_undeclared_checks(self):
+        self.collect()
+        self.tasks["inventory"]["checks"] = ["other"]
+        self.write("tasks", self.tasks)
+        run(*self.command, expected=2)
+        self.collect()
+        self.git("switch", "-c", "other")
+        outcome = run(*self.command, expected=1)
+        self.assertIn("revision", outcome["blockers"])
+        self.assertIn("workspace", outcome["blockers"])
+
+    def test_report_replaced_or_expired(self):
+        self.collect()
+        original = self.report.read_bytes()
+        self.report.write_bytes(original + b"\n")
+        run(*self.command, expected=2)
+        self.report.write_bytes(original)
+        self.result["checks"]["stock"]["executed_at"] = "2000-01-01T00:00:00Z"
+        self.write("result", self.result)
+        outcome = run(*self.command, expected=1)
+        self.assertEqual(outcome["evidence_issues"]["stock"], ["expired"])
+        self.assertNotIn("node-run", str(outcome))
+
+    def test_waiting_on_dependency_blocks_milestone(self):
+        self.collect()
+        self.tasks["inventory"]["needs"] = ["review"]
+        self.tasks["review"] = dict(state="blocked", files=["stock.mjs"], needs=[], checks=["stock"],
+                                    reason="missing evidence")
+        self.write("tasks", self.tasks)
+        outcome = run(*self.command, expected=1)
+        self.assertEqual(outcome["blockers"], ["tasks"])
+        self.assertEqual(outcome["progress"]["recheck"], ["inventory"])
