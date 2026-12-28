@@ -10,7 +10,7 @@ import threading
 import time
 
 
-def verify(binary, tmp):
+def verify(binary, tmp, extra=None):
     server = binary / "mysqld.exe"
     client = binary / "mysql.exe"
     data = tmp / "data"
@@ -35,13 +35,14 @@ def verify(binary, tmp):
     instance = subprocess.Popen([*flags, "--shared-memory", "--shared-memory-base-name=" + channel,
                                  f"--init-file={init}"], **opts, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+    session = [client, f"--defaults-file={auth}", "--protocol=MEMORY", "--host=localhost",
+               "--shared-memory-base-name=" + channel, "--user=drill", "--batch",
+               "--raw", "--skip-column-names", "--connect-timeout=2", "--database=drill"]
+
     def request(query):
         if instance.poll() is not None:
             raise RuntimeError("isolated server stopped")
-        return subprocess.run([client, f"--defaults-file={auth}", "--protocol=MEMORY", "--host=localhost",
-                               "--shared-memory-base-name=" + channel, "--user=drill", "--batch",
-                               "--raw", "--skip-column-names", "--connect-timeout=2", "--database=drill"],
-                              input=query.encode(), **opts, timeout=15, capture_output=True)
+        return subprocess.run(session, input=query.encode(), **opts, timeout=15, capture_output=True)
 
     def sql(query):
         result = request(query)
@@ -82,6 +83,8 @@ def verify(binary, tmp):
         snapshot = sql("SELECT qty,(SELECT COUNT(*) FROM receipt) FROM stock;")
         if snapshot != "1\t1":
             raise RuntimeError("unexpected committed state")
+        if extra:
+            extra(sql, session, env)
     finally:
         try:
             if ready and instance.poll() is None:

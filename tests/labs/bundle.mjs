@@ -6,7 +6,7 @@ const built = await build({
   // Library mode leaves the Vue build-time flag for the consumer by default.
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   plugins: [vue()],
-  build: { write: false, lib: { entry: 'browser.ts', formats: ['es'] },
+  build: { write: false, lib: { entry: process.argv.includes('--dispatch') ? 'dispatch.ts' : 'browser.ts', formats: ['es'] },
            rollupOptions: { output: { inlineDynamicImports: true } } }
 })
 const chunk = built[0].output.find(item => item.isEntry)

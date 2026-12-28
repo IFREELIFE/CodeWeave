@@ -9,3 +9,7 @@ path = "stock.rs"
 
 [dependencies]
 tokio = { version = "=1.54.2", features = ["macros", "rt", "sync", "time"] }
+
+[[bin]]
+name = "batches"
+path = "batches.rs"

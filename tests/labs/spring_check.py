@@ -18,11 +18,7 @@ GROUPS = {
 }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--java-home", type=Path, required=True)
-    args = parser.parse_args()
-    java = args.java_home.resolve() / "bin"
+def classpath():
     repository = Path.home() / ".m2/repository"
     jars = []
     for (group, version), artifacts in GROUPS.items():
@@ -31,6 +27,15 @@ def main():
             if not path.is_file():
                 raise ValueError(f"missing {artifact} {version}")
             jars.append(str(path))
+    return jars
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--java-home", type=Path, required=True)
+    args = parser.parse_args()
+    java = args.java_home.resolve() / "bin"
+    jars = classpath()
     env = {k: v for k, v in os.environ.items() if k.upper() in
            {"PATH", "SYSTEMROOT", "TEMP", "TMP", "USERPROFILE", "LANG", "HOME", "WINDIR"}}
     with tempfile.TemporaryDirectory() as work:
