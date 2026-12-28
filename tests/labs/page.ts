@@ -11,5 +11,5 @@ export async function mount() {
   await router.push('/stock/A')
   const app = createApp({ render: () => h(RouterView) })
   app.use(createPinia()).use(router).mount('#app')
-  return { app, nextTick }
+  return { app, nextTick, router }
 }

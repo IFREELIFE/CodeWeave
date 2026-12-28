@@ -1,4 +1,5 @@
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -22,6 +23,16 @@ class Stock {
 
 fun main() = runBlocking {
     withTimeout(5_000) {
+        val states = MutableStateFlow(5)
+        val seen = mutableListOf<Int>()
+        val watching = launch(start = CoroutineStart.UNDISPATCHED) { states.collect { seen.add(it) } }
+        states.value = 5
+        yield()
+        states.value = 1
+        yield()
+        watching.cancelAndJoin()
+        states.value = 0
+        check(seen == listOf(5, 1) && states.first() == 0 && states.subscriptionCount.value == 0)
         val stock = Stock()
         val start = CompletableDeferred<Unit>()
         val waiting = launch(start = CoroutineStart.UNDISPATCHED) {

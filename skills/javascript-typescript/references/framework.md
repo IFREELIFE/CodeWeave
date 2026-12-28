@@ -8,6 +8,8 @@
 
 ## TS 消费端
 
+参考库内 `tests/labs/contract.test.mjs`，用回环服务分别返回正常数据、形状合法的 HTTP 503 和类型错误的 HTTP 200。先核对状态，再处理 JSON。限定时间，测试结束时等待服务关闭。
+
 核对实际 tsconfig 的 extends、模块解析和 project references。类型问题先看 tsc --showConfig，必要时针对最小样例查看 --traceResolution。Vite 转译与 vue-tsc 类型检查分别执行。
 
 把接口 JSON 当作 unknown。验证类型、可选性、精度和枚举后构造业务值，错误分支也要校验。用穷尽 switch 处理状态。对读请求分别控制新旧 Promise 的完成顺序，迟到的成功和失败都不得覆盖新页面。写请求遇到响应丢失时用原业务键核实，不能换键自动重发。

@@ -1,5 +1,9 @@
 # 审查与资料检索工具
 
+## v3.8 框架复跑
+
+在 v3.5 环境基础上增加 SQLAlchemy 2.1.10 与 [Spring Boot 本机依赖清单](../tests/labs/spring_check.py)。按 Maven 标准布局从当前用户的 `.m2/repository` 选择已核实的指定版本 JAR，使用 JDK 25 编译为 Java 21 目标。只执行已知类路径，不运行 Maven 插件，不下载依赖。复跑前自行核实缓存来源。新增两项独立验收，缺少环境时报告失败，不能沿用上次成绩。
+
 ## v3.5 工程验收依赖
 
 从 v3.2 起按 [pnpm 锁文件](../tests/labs/pnpm-lock.yaml)固定 Node 传递依赖。本机验收使用 Node 24.24.0、pnpm 11.25.0、JDK 25、带协程库的 Kotlin/JVM 编译器、Cargo 与 Clippy，Rust 按 [Cargo.lock](../tests/labs/Cargo.lock) 离线构建。契约用例通过 Node 内置测试器直接导入 TS，另有独立的编译与类型检查。

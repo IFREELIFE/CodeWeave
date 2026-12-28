@@ -48,13 +48,15 @@ def main():
     python = [sys.executable, "-I", "-B", "-X", "utf8"]
     cases = {
         "contract": ["node", "--test", "--test-reporter=junit", "contract.test.mjs"],
+        "spring": [*python, "spring_check.py", "--java-home", args.java_home.resolve()],
+        "orm": [*python, "orm_check.py"],
         "languages": [*python, "run.py", "--java-home", args.java_home.resolve(),
                       "--kotlin-home", args.kotlin_home.resolve()],
         "chrome": [*python, "browser_check.py", "--channel", "chrome"],
         "edge": [*python, "browser_check.py", "--channel", "msedge"],
     }
     rules = {k: dict(kind=k, minimum=1, source="summary") for k in cases}
-    rules["contract"].update(minimum=3, source="junit")
+    rules["contract"].update(minimum=4, source="junit")
     observed, reports = {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         for key, cmd in cases.items():

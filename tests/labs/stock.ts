@@ -1,5 +1,10 @@
 export type Stock = Readonly<{ left: number }>
 
+export async function readStock(response: Response): Promise<Stock> {
+  if (!response.ok) throw new Error("HTTP " + response.status)
+  return parse(await response.json())
+}
+
 export function parse(input: unknown): Stock {
   if (typeof input !== "object" || input === null || !("left" in input) ||
       typeof input.left !== "number" || !Number.isSafeInteger(input.left) || input.left < 0) {
